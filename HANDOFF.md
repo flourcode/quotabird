@@ -566,3 +566,12 @@ Below the Ask Mark hero and above "Run the numbers", `home.src.html` has a `#mar
 - Print: More > Print this page. Print rules live in the app's own styles and in a small style block in the page head (`port.py`).
 - Company names: `BRAND` in `market.src.html` holds correct casing (ServiceNow, CrowdStrike, immixGroup). Add names there.
 - Money shows three significant figures at every size ($417M, $66.7M, $4.92B).
+
+## Market Check: what changed since the last look
+
+- Each account keeps a snapshot in localStorage (`fs.snap.<account id>`): the ids of the new awards already shown (largest 50 of the last 90 days) and each contract's end date. Opening the account compares against it, shows a "Since your last look" card (new awards, moved end dates) or a quiet "Nothing new" line, then moves the snapshot forward. What was found stays marked for the rest of that day.
+- It compares ids, not dates, so an award an agency reports late still counts as new.
+- Other accounts' chips get an "N new" count (one small request each, up to eight).
+- The home page does the same check for up to six accounts when a returning visitor opens it, and links each line to `/market/?view=territory&acct=<id>`. That is the home page's only call to USAspending.gov. It does not move the snapshot.
+- Each account also stores the filter it last searched with (`flt`) so the home page can run that check without the app.
+- Calculator pages: the dek is hidden at phone widths (`site.css`, last rule) so the first field shares the first screen with the example.

@@ -28,7 +28,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FFFFFF">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0B1215">
-<link rel="stylesheet" href="/site.4cd8880a.css">
+<link rel="stylesheet" href="/site.82cfce24.css">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-BG9NR9GXQZ"></script>
 <script src="/analytics.a5a3ef9d.js" defer></script>
 <script src="/ux.e8451ef9.js" defer></script>
@@ -158,9 +158,15 @@ a{color:var(--stamp)}
   .tcard,.chan,.viz{break-inside:avoid;border:1px solid #bbb!important;background:none!important}
   .qrow{break-inside:avoid}
 }
+.vacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+@media print{.vacts{display:none}}
 .abar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
 .abar .chip{min-height:40px;text-align:left}
 .abar .add{border-style:dashed}
+.abar .nb,.tsince h3::after{font-size:.75rem;font-weight:700;border-radius:999px;padding:2px 8px;margin-left:8px;background:var(--stamp);color:var(--on-stamp,#fff);vertical-align:1px}
+.tsince h3::after{content:"New"}
+.tsince{outline:2px solid var(--stamp);outline-offset:-2px}
+.tquiet{margin:10px 0 0;color:var(--muted);font-size:.9375rem}
 .aform .afield{display:block;margin-top:12px}
 .aform .afield span{display:block;font-weight:600;font-size:.9375rem;margin-bottom:4px}
 .aform input{width:100%;max-width:28rem;font-size:1.0625rem;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
@@ -507,6 +513,7 @@ footer{padding-bottom:8px}
       </div>
       <div id="v-chart"></div>
       <ul class="vlegend" id="v-legend" aria-label="Agency colors"></ul>
+      <div class="vacts"><button class="primary" id="v-save">Save as an account</button><button class="plain" id="v-share">Share this view</button></div>
       <p class="vnote" id="v-note"></p>
     </section>
 
@@ -672,12 +679,42 @@ store.set("fs.watch", []);
 terr = accts.find(a => a.id === store.get("fs.acct", "")) || accts[0] || null;
 const saveAccts = () => { store.set("fs.accts", accts); store.set("fs.acct", terr ? terr.id : ""); if (terr) store.set("fs.terr", terr); else { store.del ? store.del("fs.terr") : store.set("fs.terr", null); store.set("fs.terrSum", null); } };
 let tNew = [], tHeld = null, tAdd = false, tErr = "";
+/* What changed since the last visit. Each account keeps a small snapshot in this browser (fs.snap.<id>): the ids of the new awards it has
+   already shown and the end date of each contract. The next visit compares against it. Comparing ids, not dates, catches awards that agencies report late. */
+const changeMemo = {}, badge = {};            // this session's findings per account; "N new" counts for the other accounts
+const NEW_FIELDS = ["Award ID","Recipient Name","Award Amount","generated_internal_id"];
+const newBody = (flt, fields, limit) => { const since = new Date(); since.setDate(since.getDate() - 90);
+  return {filters: {...flt, time_period: [{start_date: iso(since), end_date: iso(new Date()), date_type: "new_awards_only"}]}, fields, sort: "Award Amount", order: "desc", limit, page: 1, subawards: false}; };
+function noteChanges(a, fresh, rowsNow) {      // compare with the snapshot, then move the snapshot forward
+  const snap = store.get("fs.snap." + a.id, null), today = iso(new Date());
+  let c = changeMemo[a.id] || null;
+  if (snap && !c) {
+    c = {since: snap.at, day: today, fresh: fresh.filter(r => !snap.n.includes(r.id)).map(r => r.id),
+      moved: rowsNow.filter(r => snap.e[r.id] && r.endDate && snap.e[r.id] !== r.endDate).map(r => ({id: r.id, was: snap.e[r.id]}))};
+    const kept = snap.c && snap.c.day === today ? snap.c : null;      // what was found earlier today stays marked for the rest of the day
+    if (kept) { c.since = kept.since; c.fresh = [...new Set([...kept.fresh, ...c.fresh])]; c.moved = [...kept.moved.filter(m => !c.moved.some(x => x.id === m.id)), ...c.moved]; }
+    changeMemo[a.id] = c;
+  }
+  const e = {}; for (const r of rowsNow.slice(0, 300)) if (r.endDate) e[r.id] = r.endDate;
+  store.set("fs.snap." + a.id, {at: today, n: [...new Set([...fresh.map(r => r.id), ...(snap ? snap.n : [])])].slice(0, 300), e, c: c && (c.fresh.length || c.moved.length) ? c : null});
+  delete badge[a.id];
+}
+async function checkOthers() {                 // a quiet count on the other accounts' chips, so a manager sees where to look
+  for (const a of accts.filter(x => x !== terr && x.flt && !(x.id in badge)).slice(0, 8)) {
+    const snap = store.get("fs.snap." + a.id, null); if (!snap) continue;
+    badge[a.id] = 0;
+    try { const d = await awardSearch(newBody(a.flt, NEW_FIELDS, 50), new AbortController().signal);
+      badge[a.id] = (d.results || []).filter(r => !snap.n.includes(r.generated_internal_id || String(r.internal_id))).length; } catch {}
+    const chip = $("terr").querySelector('.abar [data-acct="' + a.id + '"]'); if (chip && badge[a.id]) chip.append(el("b", {class:"nb"}, badge[a.id] + " new"));
+  }
+}
 let tRows = [], tScanned = 0, tState = "idle", tOpen = "", tCtl = null, tFor = "";
 let tAll = false;
 const dealAns = {};
 const QB = "";
 let vizRows = [], vz = {chart:"tree", dim:0, ...store.get("fs.viz", {})};
 let view = "search";
+const BASE_TITLE = document.title;
 try { if (new URLSearchParams(location.search).get("view") === "territory" || (!location.search && accts.length)) view = "territory"; } catch {}      // someone with accounts opens on them
 let rows = [], page = 1, hasNext = false, loading = false, appending = false, ctl = null, current = null;
 const seen = new Set();
@@ -1105,9 +1142,9 @@ function drawChannel(data, total, sub) {       // a product or keyword search, t
   };
   let all = false;
   const paint = () => box.replaceChildren(el("h2", {}, "Who carries " + name), el("p", {}, lead),
-    el("ol", {}, ...(all ? recs.slice(0, 40) : recs.slice(0, 6)).map(row)),
-    recs.length > 6 ? el("button", {class:"plain more", onclick: () => { all = !all; paint(); }}, all ? "Show fewer" : "Show " + Math.min(recs.length, 40) + " companies") : null);
-  if (q.canon || maker) $("market").before(box); else $("take").after(box);      // a product search is asking who carries it, so that comes first
+    el("ol", {}, ...(all ? recs.slice(0, 40) : recs.slice(0, 4)).map(row)),
+    recs.length > 4 ? el("button", {class:"plain more", onclick: () => { all = !all; paint(); }}, all ? "Show fewer" : "Show " + Math.min(recs.length, 40) + " companies") : null);
+  if (q.canon || maker) $("market").after(box); else $("take").after(box);      // the treemap always leads; for a product search this list comes straight after it
   paint(); box.hidden = false;
 }
 function drawAlso(data) {                       // searches worth trying next, taken from what this one returned
@@ -1318,7 +1355,9 @@ function render(error) {
   root.querySelector(".sheet").hidden = view === "territory"; $("terr").hidden = view !== "territory";
   $("query").hidden = $("tabs").hidden = $("sortsel").hidden = $("btn-copy").hidden = $("btn-terr").hidden = !searching;
   $("searchform").parentElement.hidden = view === "territory";
-  try { document.body.classList.toggle("mc-returning", accts.length > 0); } catch {}
+  try { document.body.classList.toggle("mc-returning", accts.length > 0 || !!f.kw.trim() || !!f.recipient);     // once there's something to look at, the page title steps back
+    const q = parseKw(), what = view === "territory" ? (terr ? terr.name : "Your accounts") : q.canon || f.kw.trim() || nice(f.recipientName) || "";
+    document.title = what ? what + (view === "territory" ? ": account" : ": who's buying and who holds it") + " | " + BASE_TITLE.split(":")[0] : BASE_TITLE; } catch {}
   if (view === "territory") { $("market").hidden = $("take").hidden = $("also").hidden = true; renderTerritory(); return; }
   renderTabs();
   for (const c of root.querySelectorAll("#starts .chip[data-i]")) {
@@ -1398,7 +1437,7 @@ function parseMoney(t) {
 function setTerritory() {
   const q = {}; for (const k of ["rtype","state","agency","min","naics","kw","office","officeTop"]) if (f[k]) q[k] = f[k];
   const name = describe({...DEFAULTS, ...q}).replace(/^Active contracts,?\s*/, "") || "All federal contracts";
-  terr = {id: "a" + Date.now().toString(36), q, name, quota: qbNumbers().quota || 0, at: iso(new Date())};
+  terr = {id: "a" + Date.now().toString(36), q, name: name.replace(/^"([^"]+)"$/, "$1"), quota: qbNumbers().quota || 0, at: iso(new Date())};
   track("market_territory_set");
   accts.push(terr); saveAccts(); tFor = ""; tOpen = ""; view = "territory"; render(); window.scrollTo(0, 0);
   toast("Account added");
@@ -1421,6 +1460,7 @@ function shareAccounts(list) {
   const u = location.href.split(/[?#]/)[0] + "?view=territory&accts=" + encodeURIComponent(list.filter(a => a.src).map(a => a.src.join("|")).join(";"));
   navigator.clipboard.writeText(u).then(() => toast(list.length === 1 ? "Link to this account copied" : "Link to all " + list.length + " accounts copied"), () => toast("Couldn't copy the link."));
 }
+try { const want = new URLSearchParams(location.search).get("acct"), hit = want && accts.find(a => a.id === want); if (hit) { terr = hit; saveAccts(); view = "territory"; } } catch {}
 try { const inc = new URLSearchParams(location.search).get("accts");     // a shared link adds its accounts to the ones already here
   if (inc) { let first = null; for (const part of inc.split(";").slice(0, 30)) { const [a = "", b = "", c = ""] = part.split("|"), m = makeAccount(a, b, c);
       if (m.acct) { const have = accts.find(x => x.name === m.acct.name); if (!have) { m.acct.id += accts.length; accts.push(m.acct); } first = first || have || m.acct; } }
@@ -1440,15 +1480,16 @@ async function scanTerritory() {
     }
     const lim = new Date(); lim.setMonth(lim.getMonth() + 24);
     tRows = got.filter(r => r.endDate && r.endDate >= today && r.endDate <= iso(lim)).sort((a, b) => a.endDate.localeCompare(b.endDate));
-    tScanned = n; tNew = []; tHeld = null;
+    tScanned = n; tNew = []; tHeld = null; let tNewOk = false; const acct = terr;
     const since = new Date(); since.setDate(since.getDate() - 90);
-    const extra = [awardSearch({filters: {...flt, time_period: [{start_date: iso(since), end_date: iso(new Date()), date_type: "new_awards_only"}]}, fields: [...BASE_FIELDS, K.date, K.amount, ...K.extra], sort: K.amount, order:"desc", limit:10, page:1, subawards:false}, signal)
-      .then(d => { tNew = (d.results || []).map(r => normalize(r, "contracts")).filter(r => !tKeep || tKeep(r)); }).catch(() => {})];
+    const extra = [awardSearch({filters: {...flt, time_period: [{start_date: iso(since), end_date: iso(new Date()), date_type: "new_awards_only"}]}, fields: [...BASE_FIELDS, K.date, K.amount, ...K.extra], sort: K.amount, order:"desc", limit:50, page:1, subawards:false}, signal)
+      .then(d => { tNewOk = true; tNew = (d.results || []).map(r => normalize(r, "contracts")).filter(r => !tKeep || tKeep(r)); }).catch(() => {})];
     if (flt.recipient_search_text && flt.keywords) { const all = {...flt}; delete all.keywords;      // growth room: everything the partner holds here, product named or not
       extra.push(awardSearch({filters: all, fields: [...BASE_FIELDS, K.date, K.amount, ...K.extra], sort: K.amount, order:"desc", limit:100, page:1, subawards:false}, signal)
         .then(d => { const act = (d.results || []).map(r => normalize(r, "contracts")).filter(r => !r.endDate || r.endDate >= today); tHeld = {sum: act.reduce((t, r) => t + (r.amount || 0), 0), n: act.length};
           tHeld.named = got.filter(r => !r.endDate || r.endDate >= today).reduce((t, r) => t + (r.amount || 0), 0); }).catch(() => {})); }
     await Promise.all(extra); if (signal.aborted) return;
+    if (tNewOk && acct) { const base = {...flt}; delete base.time_period; acct.flt = base; saveAccts(); noteChanges(acct, tNew, tRows); }
     tState = "ready";
   } catch (e) { if (e.name === "AbortError") return; tState = "error"; }
   if (view === "territory") renderTerritory();
@@ -1513,7 +1554,7 @@ function renderTerritory() {
     return fm;
   };
   if (accts.length) box.append(el("div", {class:"abar", role:"group", "aria-label":"Your accounts"},
-    ...accts.map(a => el("button", {class:"chip", "aria-pressed": String(a === terr), onclick: () => pickAccount(a)}, a.name)),
+    ...accts.map(a => el("button", {class:"chip", "data-acct": a.id, "aria-pressed": String(a === terr), onclick: () => pickAccount(a)}, a.name, a !== terr && badge[a.id] ? el("b", {class:"nb"}, badge[a.id] + " new") : null)),
     el("button", {class:"chip add", onclick: () => { tAdd = !tAdd; tErr = ""; renderTerritory(); }}, "+ Add")));
   if (tAdd || !terr) {
     box.append(form());
@@ -1537,7 +1578,7 @@ function renderTerritory() {
       el("button", {onclick: () => { tFor = ""; renderTerritory(); }}, "Refresh"),
       terr.src ? el("button", {onclick: () => shareAccounts([terr])}, "Copy a link to this account") : null,
       accts.filter(a => a.src).length > 1 ? el("button", {onclick: () => shareAccounts(accts)}, "Copy a link to all accounts") : null,
-      el("button", {class:"danger", onclick: () => { const gone = terr, at = accts.indexOf(gone); accts.splice(at, 1); terr = accts[0] || null; saveAccts(); tFor = ""; renderTerritory();
+      el("button", {class:"danger", onclick: () => { const gone = terr, at = accts.indexOf(gone); accts.splice(at, 1); terr = accts[0] || null; saveAccts(); try { localStorage.removeItem("fs.snap." + gone.id); } catch {} tFor = ""; renderTerritory();
         toast("Account removed", () => { accts.splice(at, 0, gone); pickAccount(gone); }); }}, "Remove this account")];
   const menu = items => { const d = el("details", {class:"more"}, el("summary", {class:"plain"}, "More"), el("div", {class:"menu"}, ...items.filter(Boolean))); d.lastChild.addEventListener("click", () => { d.open = false; }); return d; };
   actBox.replaceChildren(menu(baseItems()));
@@ -1559,12 +1600,23 @@ function renderTerritory() {
     const card = el("div", {class:"tcard"}, el("h3", {}, "Your starred contracts")), list = el("div", {class:"qlist"});
     for (const r of saved.slice(0, 12)) list.append(rowNode(r));
     card.append(list, el("p", {class:"tnote"}, saved.length > 12 ? "Showing 12 of " + saved.length + ". Stars stay in this browser." : "Stars stay in this browser.")); box.append(card); };
+  const sinceCard = () => {
+    const c = changeMemo[terr.id]; if (!c) return;
+    const fresh = tNew.filter(r => c.fresh.includes(r.id)), moved = c.moved.map(m => ({...m, r: tRows.find(r => r.id === m.id)})).filter(m => m.r);
+    if (!fresh.length && !moved.length) { box.append(el("p", {class:"tquiet"}, "Nothing new since your last look on " + day(c.since) + ".")); return; }
+    const card = el("div", {class:"tcard tsince"}, el("h3", {}, "Since your last look on " + day(c.since)));
+    if (fresh.length) { const list = el("div", {class:"qlist"}); for (const r of fresh.slice(0, 8)) list.append(rowNode(r));
+      card.append(el("p", {class:"sub"}, fresh.length + (fresh.length === 1 ? " new award has appeared." : " new awards have appeared.")), list); }
+    if (moved.length) card.append(el("p", {class:"sub", style:"margin-top:12px"}, moved.length + (moved.length === 1 ? " end date moved." : " end dates moved.")),
+      el("ul", {class:"tlist"}, moved.slice(0, 8).map(m => el("li", {}, el("span", {class:"l"}, el("button", {onclick: () => openDrawer(m.r)}, nice(m.r.vendor)), el("small", {}, "Was " + day(m.was) + ", now " + day(m.r.endDate) + (m.r.endDate > m.was ? ". Extended." : ". Pulled in."))), el("span", {class:"r"}, money(m.r.amount))))));
+    box.append(card);
+  };
   const newCard = () => {
     if (tNew.length) { const card = el("div", {class:"tcard"}, el("h3", {}, "Won in the last 90 days")), list = el("div", {class:"qlist"});
       for (const r of tNew.slice(0, 6)) list.append(rowNode(r));
       card.append(list, el("p", {class:"tnote"}, "The largest new contracts here. Defense awards appear about 90 days late.")); box.append(card); }
   };
-  if (!tRows.length) { box.append(el("div", {class:"tcard"}, el("h3", {}, "Nothing is ending here in the next two years"), el("p", {class:"sub"}, "None of the " + tScanned + " largest contracts in this account has an end date in that window. Widen the account, or open it as a search to see what's active."))); newCard(); roomCard(); starCard(); return; }
+  if (!tRows.length) { box.append(el("div", {class:"tcard"}, el("h3", {}, "Nothing is ending here in the next two years"), el("p", {class:"sub"}, "None of the " + tScanned + " largest contracts in this account has an end date in that window. Widen the account, or open it as a search to see what's active."))); sinceCard(); newCard(); roomCard(); starCard(); checkOthers(); return; }
 
   box.append(el("p", {class:"tsum"}, el("b", {}, money(t.sum)), " reaches its current end date in the next 12 months, across " + t.yr.length + (t.yr.length === 1 ? " contract and " : " contracts and ") + t.holders.length + (t.holders.length === 1 ? " incumbent." : " incumbents.")));
   const quotaCard = el("div", {class:"tcard"},
@@ -1600,7 +1652,7 @@ function renderTerritory() {
   }
   actBox.replaceChildren(...mainActs, menu([el("button", {onclick: () => window.print()}, "Print this page"),
     el("button", {onclick: terrCsv}, tOpen ? "Download " + tOpen + " for Pipeline Check" : "Download for Pipeline Check"), ...links, ...baseItems()]));
-  newCard(); box.append(cal);
+  sinceCard(); newCard(); box.append(cal); checkOthers();
 
   const lead = o => nice(Object.keys(o.who).sort((a, b) => o.who[b] - o.who[a])[0] || "");
   box.append(el("div", {class:"tgrid"},
@@ -1885,6 +1937,12 @@ $("btn-csv").addEventListener("click", downloadCsv);
 $("nav-search").addEventListener("click", () => { view = "search"; render(); drawViz(); if (!rows.length && !loading) search(); });
 $("nav-terr").addEventListener("click", () => { view = "territory"; render(); window.scrollTo(0, 0); });
 $("btn-terr").addEventListener("click", setTerritory);
+$("v-save").addEventListener("click", setTerritory);
+$("v-share").addEventListener("click", async () => {
+  const url = shareUrl(), title = document.title;
+  try { if (navigator.share && matchMedia("(pointer:coarse)").matches) { await navigator.share({title, url}); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(url); toast("Link copied. Anyone who opens it sees this view, live."); } catch { toast("Couldn't copy. Copy the address bar instead."); }
+});
 $("d-close").addEventListener("click", () => $("drawer").close());
 $("d-save").addEventListener("click", () => current && toggleSave(current));
 $("drawer").addEventListener("click", e => { if (e.target === $("drawer")) $("drawer").close(); });

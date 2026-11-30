@@ -1392,3 +1392,5 @@ details.fold-row > summary:hover .more-h { text-decoration:underline; text-under
 .appbar .menu summary .chip { background:transparent !important; }   /* the summary is the button; at 320px the inner chip showed as a second shape */
 @media (max-height:600px) { .menu-list { max-height:calc(100vh - 76px); max-height:calc(100dvh - 76px); overflow-y:auto; overscroll-behavior:contain; } }   /* a phone on its side */
 .sitefoot .foot-nav a { min-height:44px; box-sizing:border-box; display:inline-flex; align-items:center; } .appbar .logo { min-height:44px; min-width:44px; }
+/* Phones: on the calculators the example verdict and the first field share the first screen. The dek says what "Example numbers. Type yours over them." already says. */
+@media (max-width:600px) { .calc-screen > .dek { display:none; } .calc-screen > h1 { margin-bottom:14px; } }

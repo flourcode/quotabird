@@ -207,7 +207,7 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="site.4cd8880a.css">
+<link rel="stylesheet" href="site.82cfce24.css">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-BG9NR9GXQZ"></script>
 <script src="analytics.a5a3ef9d.js" defer></script>
 <script src="ask.e6bc1a44.js" defer></script>
@@ -244,6 +244,11 @@
     /* less between the hero and the market: no example questions on this page, and the section starts sooner */
     .front-ask .home-sec.mh { margin-top:26px; }
     .front-ask .ask-examples { margin:0; }
+    .mh-new { margin-top:12px; padding:14px 16px; border-radius:var(--shape-m,16px); background:var(--card); }
+    .mh-new p { margin:0; color:var(--mut); } .mh-new .mh-new-h { color:var(--ink); font-weight:700; }
+    .mh-new ul { list-style:none; margin:8px 0 0; padding:0; display:grid; gap:8px; }
+    .mh-new li { display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 12px; }
+    .mh-new a { font-weight:600; color:var(--ink); } .mh-new li span { color:var(--mut); }
     .mh-top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px; }
     .mh-yours { margin:16px 0 0; font-weight:600; }
     .mh-card .mh-form { margin-top:8px; } .mh-card .mh-form input { background:var(--page); }
@@ -398,7 +403,31 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
         (() => { const b = el('button', { class: 'mh-btn', type: 'button' }, 'Ask Mark about it');
           b.addEventListener('click', () => askMark("Here's one of my federal accounts: " + sum.name + '. ' + money(sum.sum) + ' in contracts ends in the next 12 months across ' + sum.n + ' contracts and ' + sum.offices + ' buying offices.' + (sum.quota ? ' My quota is ' + money(sum.quota) + '.' : '') + ' What would you do first?', 'home_market_ask')); return b; })())));
     document.getElementById('mh-q').placeholder = 'Check another market';
-    document.getElementById('mh-note').textContent = 'From your last visit to Market Check on ' + day(sum.at) + ". Saved in this browser only. It counts full contract values, so it's a ceiling, not a forecast.";
+    /* what's new in each account since it was last opened: the same comparison Market Check makes, against the snapshot it keeps in this browser */
+    (async () => {
+      let accts = []; try { accts = JSON.parse(localStorage.getItem('fs.accts') || '[]') || []; } catch (e) {}
+      const iso = (d) => d.toISOString().slice(0, 10), since = new Date(); since.setDate(since.getDate() - 90);
+      const found = []; let checked = 0, oldest = '';
+      for (const a of accts.filter(x => x && x.flt).slice(0, 6)) {
+        let snap = null; try { snap = JSON.parse(localStorage.getItem('fs.snap.' + a.id) || 'null'); } catch (e) {}
+        if (!snap || !Array.isArray(snap.n)) continue;
+        try {
+          const res = await fetch('https://api.usaspending.gov/api/v2/search/spending_by_award/', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ filters: Object.assign({}, a.flt, { time_period: [{ start_date: iso(since), end_date: iso(new Date()), date_type: 'new_awards_only' }] }), fields: ['Award ID', 'Recipient Name', 'Award Amount', 'generated_internal_id'], sort: 'Award Amount', order: 'desc', limit: 50, page: 1, subawards: false }) });
+          if (!res.ok) continue;
+          const fresh = ((await res.json()).results || []).filter(r => !snap.n.includes(r.generated_internal_id || String(r.internal_id)));
+          checked++; if (!oldest || snap.at < oldest) oldest = snap.at;
+          if (fresh.length) found.push({ a, n: fresh.length, top: fresh[0] });
+        } catch (e) {}
+      }
+      if (!checked) return;
+      const box = el('div', { class: 'mh-new' });
+      if (!found.length) box.append(el('p', {}, 'Nothing new in your accounts since ' + day(oldest) + '.'));
+      else box.append(el('p', { class: 'mh-new-h' }, 'New since your last look'), el('ul', {}, found.map(x => el('li', {},
+        el('a', { href: '/market/?view=territory&acct=' + encodeURIComponent(x.a.id) }, x.a.name), el('span', {}, x.n + (x.n === 1 ? ' new award' : ' new awards') + (x.top && x.top['Award Amount'] ? ', largest ' + money(x.top['Award Amount']) : '')))))); 
+      body.append(box); track('home_market_new_' + (found.length ? 'some' : 'none'));
+    })();
+    document.getElementById('mh-note').textContent = 'From your last visit to Market Check on ' + day(sum.at) + ". Saved in this browser only. It counts full contract values, so it's a ceiling, not a forecast. New awards are checked against USAspending.gov when you open this page.";
     return;
   }
   /* one example or several: {asOf, markets:[{label, kw, what, naics, naicsLabel, scanned, rows}]}; the older single-market shape still works */
