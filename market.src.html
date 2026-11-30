@@ -634,7 +634,7 @@ let rows = [], page = 1, hasNext = false, loading = false, appending = false, ct
 const seen = new Set();
 const visible = () => {
   const must = parseKw().must; if (!must.length && !f.bo) return rows;
-  return rows.filter(r => { if (f.bo && r.office !== f.bo) return false; const t = (r.recipient + " " + r.description + " " + (r.prime || "")).toLowerCase(); return must.every(g => g.some(w => t.includes(w))); });
+  return rows.filter(r => { if (f.bo && r.office !== f.bo) return false; const t = hayOf(r); return must.every(g => g.some(w => wordRe(w).test(t))); });
 };
 const tShown = () => tOpen ? tRows.filter(r => fq(r.endDate).key === tOpen) : tRows;
 const listNow = () => view === "saved" ? saved : view === "territory" ? tShown() : sorted(visible());
@@ -736,19 +736,65 @@ async function awardSearch(body, signal) {      // "Awarding Office" is the one 
   try { return await send(); }
   catch (e) { if (!noOffice && (e.status === 400 || e.status === 422) && body.fields.includes("Awarding Office")) { noOffice = true; return send(); } throw e; }
 }
-const ALIAS = {ai:["artificial intelligence","machine learning","generative AI"], "gen ai":["generative AI","large language model"], genai:["generative AI","large language model"], ml:["machine learning"],
-  aws:["amazon web services","AWS"], azure:["microsoft azure","azure"], gcp:["google cloud"], m365:["microsoft 365","office 365"], o365:["microsoft 365","office 365"],
-  cyber:["cybersecurity","cyber security"], "zero trust":["zero trust","zero-trust"], ztna:["zero trust"], palo:["palo alto networks"], "palo alto":["palo alto networks"]};
-const MAKER = {"amazon web services":"amazon", aws:"amazon", "microsoft azure":"microsoft", azure:"microsoft", "microsoft 365":"microsoft", "office 365":"microsoft", "google cloud":"google", "palo alto networks":"palo alto"};
+/* What sellers type, and what contracts say. The rules come from fedmo and fedhoo:
+   search the long form of a name; never trust a short acronym on its own, because USAspending matches it inside other words;
+   a contract found by an acronym is kept only when the acronym stands as a whole word; integrators are looked up as the contract holder. */
+const ent = (name, kw, o) => ({name, kw, ...(o || {})});
+const ENTS = [
+  [["aws","amazon web services"], ent("Amazon Web Services", ["amazon web services"], {acr:["AWS"], maker:"amazon"})],
+  [["azure","microsoft azure"], ent("Microsoft Azure", ["microsoft azure","azure"], {maker:"microsoft"})],
+  [["m365","o365","office 365","microsoft 365"], ent("Microsoft 365", ["microsoft 365","office 365"], {acr:["M365","O365"], maker:"microsoft"})],
+  [["defender","microsoft defender"], ent("Microsoft Defender", ["microsoft defender"], {maker:"microsoft"})],
+  [["sentinel","microsoft sentinel"], ent("Microsoft Sentinel", ["microsoft sentinel"], {maker:"microsoft"})],
+  [["gcp","google cloud"], ent("Google Cloud", ["google cloud"], {acr:["GCP"], maker:"google"})],
+  [["gws","google workspace"], ent("Google Workspace", ["google workspace"], {maker:"google"})],
+  [["oci","oracle cloud"], ent("Oracle Cloud", ["oracle cloud"], {maker:"oracle"})],
+  [["ibm"], ent("IBM", ["international business machines"], {acr:["IBM"], maker:"international business machines|ibm"})],
+  [["sap"], ent("SAP", ["SAP ERP","SAP S/4","SAP software","SAP licenses"], {maker:"sap "})],
+  [["hpe"], ent("Hewlett Packard Enterprise", ["hewlett packard enterprise"], {acr:["HPE"], maker:"hewlett packard"})],
+  [["red hat","redhat","rhel","openshift"], ent("Red Hat", ["red hat","openshift"], {acr:["RHEL"], maker:"red hat"})],
+  [["palo","palo alto","pan","palo alto networks"], ent("Palo Alto Networks", ["palo alto networks","prisma cloud","cortex xdr"], {maker:"palo alto"})],
+  [["atlassian","jira","confluence"], ent("Atlassian", ["atlassian","jira","confluence"], {maker:"atlassian"})],
+  [["akamai","guardicore"], ent("Akamai", ["akamai","guardicore"], {maker:"akamai"})],
+  [["sentinelone","sentinel one","s1"], ent("SentinelOne", ["sentinelone","sentinel one"], {maker:"sentinelone"})],
+  [["sfdc","salesforce"], ent("Salesforce", ["salesforce"], {maker:"salesforce"})],
+  [["openai","chatgpt"], ent("OpenAI", ["openai","chatgpt"], {maker:"openai"})],
+  [["ai"], ent("AI", ["artificial intelligence","machine learning","generative AI"])],
+  [["ml"], ent("machine learning", ["machine learning"])],
+  [["genai","gen ai","llm","llms"], ent("generative AI", ["generative AI","large language model"])],
+  [["cyber"], ent("cybersecurity", ["cybersecurity","cyber security"])],
+  [["zero trust","zt","ztna"], ent("zero trust", ["zero trust","zero-trust"])],
+  [["gdit"], ent("General Dynamics Information Technology", [], {recip:["General Dynamics Information Technology"]})],
+  [["saic"], ent("SAIC", [], {recip:["Science Applications International"]})],
+  [["bah","booz"], ent("Booz Allen Hamilton", [], {recip:["Booz Allen Hamilton"]})],
+  [["afs"], ent("Accenture Federal Services", [], {recip:["Accenture Federal Services"]})],
+  [["wwt"], ent("World Wide Technology", [], {recip:["World Wide Technology"]})],
+  [["cdw","cdwg","cdw-g"], ent("CDW Government", [], {recip:["CDW Government"]})],
+  [["dlt"], ent("DLT Solutions", [], {recip:["DLT Solutions"]})],
+  [["immix","immixgroup"], ent("immixGroup", [], {recip:["immixGroup"]})],
+  [["four points","fourpoints"], ent("Four Points Technology", [], {recip:["Four Points Technology"]})],
+  [["tcat","thundercat"], ent("ThunderCat Technology", [], {recip:["ThunderCat Technology"]})],
+  [["ngc"], ent("Northrop Grumman", [], {recip:["Northrop Grumman"]})],
+  [["lmco"], ent("Lockheed Martin", [], {recip:["Lockheed Martin"]})],
+  [["rtx"], ent("RTX", [], {recip:["RTX Corporation","Raytheon"]})],
+];
+const ENT = {}; for (const [keys, e] of ENTS) for (const k of keys) ENT[k] = e;
+const wordRe = w => new RegExp("(^|[^A-Za-z0-9])" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "($|[^A-Za-z0-9])", "i");
+const hayOf = r => [r.description, r.recipient, r.prime || "", r.naics, r.vehicle].join(" ");
+let looseFor = null, strictHidden = 0;         // "show them anyway" for one search; how many contracts the whole-word rule hid
+function strictKeep(q) {            // null when nothing needs checking
+  if (!q.whole.length || looseFor === f.kw) return null;
+  const long = q.keywords.filter(k => !q.whole.includes(k)).map(k => k.toLowerCase()), res = q.whole.map(wordRe);
+  return r => { const t = hayOf(r), low = t.toLowerCase(); return long.some(k => low.includes(k)) || res.some(re => re.test(t)); };
+}
 const GENERIC = new Set(["cloud","cyber","cybersecurity","security","data","software","zero","artificial","machine","generative","network","digital","information","federal","technology","systems","services","support","analytics","identity","enterprise","managed"]);
-function makerOf(terms) {           // the company that makes what was searched, when the search is a product name: its own contracts are direct, the rest is the channel
-  for (const t of terms) { const k = t.toLowerCase(); if (MAKER[k]) return MAKER[k]; }
+function makerOf(terms) {           // a single distinctive word is treated as a product name: its maker's own contracts are direct, the rest is the channel
   if (terms.length !== 1) return "";
   const w = terms[0].toLowerCase().split(/\s+/)[0];
   return w.length >= 4 && !GENERIC.has(w) ? w : "";
 }
 function parseKw() {              // reads the keyword box: commas = or, AND narrows, codes and agency names are recognised
-  const out = {keywords:[], naics:[], psc:[], agencies:[], must:[], notes:[]};
+  const out = {keywords:[], naics:[], psc:[], agencies:[], must:[], notes:[], recipients:[], acr:[], whole:[], canon:"", maker:""};
   let text = false;
   for (const part of f.kw.split(/\s+AND\s+/).map(x => x.trim()).filter(Boolean)) {
     const low = part.toLowerCase();
@@ -757,10 +803,20 @@ function parseKw() {              // reads the keyword box: commas = or, AND nar
     else if (TERR[low]) { for (const n of TERR[low].names) out.agencies.push({type:"awarding", tier:"toptier", name:n}); out.notes.push("Agencies: " + TERR[low].label); }
     else if (resolveAgency(part)) { const a = resolveAgency(part); out.agencies.push(a); out.notes.push((a.tier === "subtier" ? "Office: " : "Agency: ") + a.name); }
     else {
-      const terms = [...new Set(part.split(",").map(t => t.trim()).flatMap(t => ALIAS[t.toLowerCase()] || [t]))].filter(t => t.length >= 3);
-      if (!terms.length) continue;
-      if (!text) { text = true; out.keywords = terms; if (terms.length > 1) out.notes.push("Any of: " + terms.join(", ")); }
-      else { out.must.push(terms.map(t => t.toLowerCase())); out.notes.push("Loaded rows that also mention " + terms.join(" or ")); }
+      const typed = part.split(",").map(t => t.trim()).filter(Boolean), terms = [], also = [];
+      for (const t of typed) {
+        const e = ENT[t.toLowerCase()];
+        if (!e) { if (t.length >= 3) { terms.push(t); if (!text && t.length <= 4 && /^[A-Za-z0-9]+$/.test(t)) out.whole.push(t); } continue; }
+        terms.push(...e.kw); also.push(...(e.acr || []));
+        if (text) continue;
+        if (e.recip) { out.recipients.push(...e.recip); out.notes.push("Company: " + e.name); continue; }
+        out.acr.push(...(e.acr || []));      // long-form matches are trusted as returned; the acronym pass checks whole words itself
+        if (typed.length === 1) { out.canon = e.name; out.maker = e.maker || ""; }
+        if (e.name.toLowerCase() !== t.toLowerCase()) out.notes.push("Searching for " + e.name);
+      }
+      const uniq = [...new Set(terms)];
+      if (!text) { if (!uniq.length && !out.recipients.length) continue; text = true; out.keywords = uniq; if (uniq.length > 1) out.notes.push("Any of: " + uniq.join(", ")); }
+      else if (uniq.length || also.length) { out.must.push([...uniq, ...also]); out.notes.push("Loaded rows that also mention " + [...uniq, ...also].join(" or ")); }
     }
   }
   return out;
@@ -791,6 +847,7 @@ function filters(withKind) {
   if (naics.length) x.naics_codes = {require: naics};
   if (q.psc.length) x.psc_codes = q.psc;
   if (f.recipient) x.recipient_search_text = [f.recipient];
+  else if (q.recipients.length) x.recipient_search_text = q.recipients;
   if (q.keywords.length) x.keywords = q.keywords;
   return x;
 }
@@ -843,6 +900,8 @@ async function search(append) {
     sort: pooled || f.sort === "amount" ? K.amount : K.date,
     order: "desc", limit: pooled ? 100 : PAGE, page: p, subawards: !!K.sub,
   });
+  const q = parseKw(), keep = strictKeep(q), strict = list => { if (!keep) return list; const ok = list.filter(keep); strictHidden += list.length - ok.length; return ok; };
+  if (!append) strictHidden = 0;
   try {
     let got = [], next = false;
     if (pooled) {
@@ -855,12 +914,18 @@ async function search(append) {
         const res = data.results || []; n += res.length; got.push(...res.map(r => normalize(r, kind)));
         if (!(data.page_metadata && data.page_metadata.hasNext)) break;
       }
+      if (q.acr.length && !K.sub) {             // acronyms get their own request, so junk can't crowd out the long-form matches, and only whole-word hits are kept
+        const b = body(1); b.filters = {...b.filters, keywords: q.acr};
+        const data = await awardSearch(b, signal), have = new Set(got.map(r => r.id)), res = q.acr.map(wordRe);
+        for (const r of (data.results || []).map(r => normalize(r, kind))) if (!have.has(r.id) && res.some(re => re.test(hayOf(r)))) got.push(r);
+      }
       scanned = n;
       got = got.filter(r => ending ? r.endDate && r.endDate >= today && r.endDate <= until : !r.endDate || r.endDate >= today);
+      got = strict(got);
       vizRows = got; drawViz();
     } else {
       const data = await awardSearch(body(page), signal);
-      got = (data.results || []).map(r => normalize(r, kind));
+      got = strict((data.results || []).map(r => normalize(r, kind)));
       next = !!(data.page_metadata && data.page_metadata.hasNext);
     }
     rows = append ? rows.concat(got) : got;
@@ -897,7 +962,8 @@ async function loadViz(signal) {
       sort: K.amount, order: "desc", limit: 100, page: 1, subawards: !!K.sub,
     }, signal);
     if (signal.aborted) return;
-    vizRows = (d.results || []).map(r => normalize(r, kind));
+    const keep = strictKeep(parseKw());
+    vizRows = (d.results || []).map(r => normalize(r, kind)).filter(r => !keep || keep(r));
   } catch (e) { if (e.name === "AbortError") return; vizRows = []; }
   drawViz();
 }
@@ -954,12 +1020,12 @@ function drawTake(data, total, sub) {          // four plain facts computed from
   box.hidden = !cards.length;
 }
 function drawChannel(data, total, sub) {       // a product or keyword search, turned around: who holds the contracts, and which agencies buy through each
-  const box = $("chan"), terms = parseKw().keywords;
+  const box = $("chan"), q = parseKw(), terms = q.keywords;
   if (sub || !terms.length || f.recipient || f.kind !== "contracts" || data.length < 3) { box.hidden = true; return; }
   const recs = agg(data, 2); if (recs.length < 2) { box.hidden = true; return; }
-  const maker = makerOf(terms), isDirect = o => maker && nice(o.name).toLowerCase().startsWith(maker);
+  const makers = (q.maker || makerOf(terms)).split("|").filter(Boolean), maker = makers.length, isDirect = o => makers.some(m => (nice(o.name).toLowerCase() + " ").startsWith(m));
   const direct = recs.filter(isDirect).reduce((t, o) => t + o.value, 0), pct = v => (Math.round(v / total * 100) || "<1") + "%";
-  const typed = f.kw.trim(), name = terms.length === 1 ? "\u201c" + terms[0] + "\u201d" : typed.length <= 24 && !/,| AND /.test(typed) ? "\u201c" + typed + "\u201d" : "it";
+  const typed = f.kw.trim(), name = q.canon ? "\u201c" + q.canon + "\u201d" : terms.length === 1 ? "\u201c" + terms[0] + "\u201d" : typed.length <= 24 && !/,| AND /.test(typed) ? "\u201c" + typed + "\u201d" : "it";
   const lead = !maker ? recs.length + " companies hold the contracts that mention " + name + ". Tap one to see its contracts, or an agency to see what it buys through that company."
     : direct > 0 ? pct(total - direct) + " of the money goes through partners and " + pct(direct) + " is bought direct. Tap a company to see its contracts, or an agency to see what it buys through that company."
     : "None of these contracts is held by the maker itself: it's all bought through partners. Tap a company to see its contracts, or an agency to see what it buys through that company.";
@@ -1098,7 +1164,7 @@ function drawViz() {
   for (const a of ags) if (!(a.name in hueOf)) hueOf[a.name] = hueN < 8 ? ++hueN : 0;
   drawTake(data, total, sub); drawChannel(data, total, sub); drawAlso(data);
   $("v-total").textContent = money(total);
-  $("v-sub").textContent = ags.length + (ags.length === 1 ? " agency, " : " agencies, ") + recs.length + " " + (recs.length === 1 ? labels[2].slice(0, -1) : labels[2]).toLowerCase() + ", " + data.length + " " + (data.length === 1 ? K.noun : K.label.toLowerCase()) + (f.kw.trim() ? " mentioning \u201c" + f.kw.trim() + "\u201d" : "") + ".";
+  $("v-sub").textContent = ags.length + (ags.length === 1 ? " agency, " : " agencies, ") + recs.length + " " + (recs.length === 1 ? labels[2].slice(0, -1) : labels[2]).toLowerCase() + ", " + data.length + " " + (data.length === 1 ? K.noun : K.label.toLowerCase()) + (() => { const q = parseKw(), who = q.notes.filter(n => n.startsWith("Company: ")).map(n => n.slice(9)); return q.keywords.length ? " mentioning \u201c" + (q.canon || f.kw.trim()) + "\u201d" : who.length ? " held by " + who.join(" or ") : ""; })() + ".";
   $("v-note").textContent = (f.mode === "ending" ? "Covers the " + K.label.toLowerCase() + " listed below, ending " + optText("f-horizon", f.horizon).replace("the next", "within") + "."
     : f.mode === "market" ? "Covers the " + K.label.toLowerCase() + " listed below: " + (sub ? "the largest from the past 12 months." : "still running, from the " + scanned + " largest funded in the past 12 months.")
     : data.length >= 100 ? "Covers the 100 largest " + K.label.toLowerCase() + " in this search, not every match." : "Covers every " + K.noun + " in this search.") +
@@ -1223,6 +1289,8 @@ function render(error) {
     else if (f.office) only.append(chip("Office: " + f.office, () => { f.office = f.officeTop = ""; commit(); }));
     if (f.recipient) only.append(chip("Only " + (nice(f.recipientName) || f.recipient), () => onlyRecipient("", "")));
     for (const n of q.notes) only.append(el("span", {class:"tag"}, n));
+    if (strictHidden && !loading) only.append(el("span", {class:"tag"}, "Hid " + strictHidden + (strictHidden === 1 ? " contract" : " contracts") + " where the term is only part of another word. ",
+      el("button", {class:"plain", onclick: () => { looseFor = f.kw; search(); }}, "Show")));
   }
   const watching = watches.some(x => urlFor(x.q) === urlFor(f));
   $("btn-watch").textContent = watching ? "★ Watching" : "Watch search";
@@ -1300,12 +1368,12 @@ async function scanTerritory() {
   if (tCtl) tCtl.abort(); tCtl = new AbortController(); const signal = tCtl.signal;
   tState = "loading"; tRows = []; tFor = JSON.stringify(terr.q); renderTerritory();
   const keep = f; f = {...DEFAULTS, ...terr.q, kind:"contracts", mode:"ending"};     // borrow the search's filter builder for the territory's own filters
-  let flt; try { flt = filters(true); } finally { f = keep; }
+  let flt, tKeep; try { flt = filters(true); tKeep = strictKeep(parseKw()); } finally { f = keep; }
   try {
     const K = KINDS.contracts, got = []; let n = 0;
     for (let p = 1; p <= 3; p++) {
       const d = await awardSearch({filters: flt, fields: [...BASE_FIELDS, K.date, K.amount, ...K.extra], sort: K.amount, order:"desc", limit:100, page:p, subawards:false}, signal);
-      const res = d.results || []; n += res.length; got.push(...res.map(r => normalize(r, "contracts")));
+      const res = d.results || []; n += res.length; got.push(...res.map(r => normalize(r, "contracts")).filter(r => !tKeep || tKeep(r)));
       if (!(d.page_metadata && d.page_metadata.hasNext)) break;
     }
     const today = iso(new Date()), lim = new Date(); lim.setMonth(lim.getMonth() + 24);

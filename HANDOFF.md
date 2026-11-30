@@ -541,5 +541,10 @@ Below the Ask Mark hero and above "Run the numbers", `home.src.html` has a `#mar
 
 - A keyword search on contracts shows a "Who carries it" list under the quick take: the companies holding the matching contracts, each with its share and the agencies buying through it. Tapping a company or an agency narrows the search.
 - When the search is a product name, contracts held by the maker itself are tagged Direct and the summary splits direct from partner money. The maker is read from `MAKER` in `market.src.html`, or from the first word of a single keyword unless it's in `GENERIC`.
-- `ALIAS` expands what sellers type into what contracts say: AI, AWS, Azure, GCP, cyber, M365 and a few more. Add to it there.
+- `ENTS` in `market.src.html` maps what sellers type to what contracts say. The rules come from fedmo and fedhoo:
+  - Search the long form ("amazon web services"), never a short acronym on its own. USAspending matches "aws" inside "laws" and "draws".
+  - An acronym (`acr`) gets its own request, and a contract from it is kept only when the acronym stands as a whole word. Long-form matches are trusted as returned.
+  - Integrators and resellers typed as an acronym (GDIT, SAIC, WWT, CDW) are looked up as the contract holder (`recip`), not as a keyword.
+  - Any typed term of four characters or fewer (SIEM, XDR, SASE) is checked for a whole-word match in the loaded rows. Hidden rows are counted with a Show button.
+  - Don't add acronyms that mean other things in contracts: OCI, SAP, PAN are deliberately long-form only.
 - End dates from USAspending are the current period of performance. Copy says "current end date", never "expires".
