@@ -205,15 +205,21 @@
     <h1>Ask the hard questions before your boss does.</h1>
     <div class="mark-intro"><img src="mark.jpg" alt="Mark Flournoy" width="44" height="44" loading="eager"><p class="dek">Deal going sideways? Pipeline looking thin? Quota, comp, partners? Tell the digital version of me what's going on. It'll tell you what I'd do.</p></div>
 __CHAT__
-    <p class="home-more mh-jump"><a href="#market">Or see who's buying what you sell</a></p>
     <style>
-    .mh-jump { margin-top:14px; }
+    /* less between the hero and the market: example questions sit two across on a phone, and the section starts sooner */
+    .front-ask .home-sec.mh { margin-top:26px; }
+    @media (max-width:600px) { .front-ask .ask-examples { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:12px; align-items:stretch; }
+      .front-ask .ask-examples .ask-ex { width:100%; font-size:14px; padding:8px 12px; } }
+    .mh-top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px; }
+    .mh-yours { margin:16px 0 0; font-weight:600; }
+    .mh-card .mh-form { margin-top:8px; } .mh-card .mh-form input { background:var(--page); }
+    .mh-card .mh-try a { background:var(--page); }
     .mh { scroll-margin-top:16px; }
     .mh-card { background:var(--card); border-radius:var(--shape-m,16px); padding:20px; }
     .mh-big { font-size:56px; line-height:1; font-weight:700; letter-spacing:-.04em; margin:0; font-variant-numeric:tabular-nums; }
-    .mh-sub { margin:8px 0 0; color:var(--mut); font-size:17px; }
+    .mh-sub { margin:6px 0 0; color:var(--mut); font-size:16px; line-height:1.3; }
     .mh-verdict { margin:12px 0 0; font-weight:600; }
-    .mh-tree { position:relative; height:300px; margin-top:16px; }
+    .mh-tree { position:relative; height:300px; margin-top:12px; }
     .mh-tile { position:absolute; display:flex; flex-direction:column; justify-content:space-between; overflow:hidden; padding:7px 9px; border-radius:8px;
       color:var(--ink); text-decoration:none; background:color-mix(in srgb, var(--c) 52%, var(--card)); opacity:0; transform:scale(.94);
       transition:opacity .45s var(--ease-out), transform .45s var(--ease-out); transition-delay:var(--d,0ms); }
@@ -231,8 +237,8 @@ __CHAT__
     .mh-q .tr { height:10px; background:var(--seg); border-radius:3px; }
     .mh-q .tr i { display:block; height:100%; background:var(--ink); border-radius:3px; }
     .mh-q .am { font-weight:700; text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
-    .mh-tabs { display:inline-flex; gap:2px; padding:3px; margin-bottom:14px; background:var(--seg); border-radius:999px; }
-    .mh-tabs button { min-height:38px; padding:0 18px; border:0; border-radius:999px; background:transparent; color:var(--mut); font:600 15px/1 var(--font); cursor:pointer; }
+    .mh-tabs { display:inline-flex; gap:2px; padding:3px; background:var(--seg); border-radius:999px; }
+    .mh-tabs button { min-height:38px; padding:0 14px; border:0; border-radius:999px; background:transparent; color:var(--mut); font:600 15px/1 var(--font); cursor:pointer; }
     .mh-tabs button[aria-pressed="true"] { background:var(--sel, var(--ink)); color:var(--on-sel, var(--page)); }
     .mh-try { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:12px 0 0; color:var(--mut); font:500 15px/1.3 var(--font); }
     .mh-try a { display:inline-flex; align-items:center; min-height:36px; padding:0 12px; border-radius:999px; background:var(--card); color:var(--ink); font-weight:600; text-decoration:none; }
@@ -243,16 +249,16 @@ __CHAT__
     .mh-form input:focus { border-color:var(--ink); }
     .mh-go { height:50px; padding:0 20px; border:0; border-radius:999px; background:var(--btn); color:var(--on-btn); font:600 16px/1 var(--font); cursor:pointer; white-space:nowrap; }
     .mh-note { margin:10px 2px 0; font-size:14px; color:var(--mut); }
-    @media (max-width:600px) { .mh-big { font-size:44px; } .mh-tree { height:280px; } .mh-card { padding:16px; } .mh-go { padding:0 14px; } }
+    @media (max-width:600px) { .mh-big { font-size:34px; } .mh-tabs button { padding:0 11px; min-height:36px; font-size:14px; } .mh-top { flex-wrap:nowrap; } .mh-form input { font-size:16px; padding:0 12px; } .mh-tree { height:280px; } .mh-card { padding:16px; } .mh-go { padding:0 14px; } }
     @media (prefers-reduced-motion:reduce) { .mh-tile { transition:none; opacity:1; transform:none; } }
     </style>
     <section class="home-sec mh" id="market" aria-labelledby="market-h">
-      <span class="overline" id="mh-over">Selling to the government?</span>
+      <span class="overline" id="mh-over" hidden></span>
       <h2 class="home-h" id="market-h">Who's buying what you sell?</h2>
       <div id="mh-body"></div>
       <form class="mh-form" id="mh-form" action="/market/" method="get">
-        <input id="mh-q" name="kw" type="search" enterkeyhint="search" placeholder="AI, cloud, cyber" aria-label="What do you sell?" autocomplete="off" autocapitalize="off" spellcheck="false">
-        <button class="mh-go" type="submit">See your market</button>
+        <input id="mh-q" name="kw" type="search" enterkeyhint="search" placeholder="Company, product, agency" aria-label="Your company, product or agency" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button class="mh-go" type="submit">Search</button>
       </form>
       <p class="mh-try">Or a product: <a href="/market/?kw=AWS">AWS</a> <a href="/market/?kw=ServiceNow">ServiceNow</a> <a href="/market/?kw=Zscaler">Zscaler</a> <a href="/market/?kw=Splunk">Splunk</a> <a href="/market/?kw=CrowdStrike">CrowdStrike</a></p>
       <p class="mh-note" id="mh-note">Type a product, a company or an agency. Searches go to USAspending.gov.</p>
@@ -313,7 +319,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
 
   let sum = null; try { sum = JSON.parse(localStorage.getItem('fs.terrSum') || 'null'); } catch (e) {}
   if (sum && sum.name && sum.sum >= 0) {            /* a returning visitor: their territory */
-    document.getElementById('mh-over').textContent = 'Your account';
+    const over = document.getElementById('mh-over'); over.textContent = 'Your account'; over.hidden = false;
     document.getElementById('market-h').textContent = sum.name;
     const max = Math.max(1, ...(sum.quarters || []).map(q => q.s));
     body.append(el('div', { class: 'mh-card' },
@@ -371,9 +377,10 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
     const top3 = Math.round(vendors.slice(0, 3).reduce((t, o) => t + o.v, 0) / total * 100);
     cur = { ags, link, ask: "Here are the federal " + what + ': ' + money(total) + ' in active contracts across ' + ags.length + ' agencies and ' + vendors.length + ' vendors. ' +
       (exp.length ? money(expSum) + ' of it reaches its current end date in the next 12 months. ' : '') + 'The top 3 vendors hold ' + top3 + '%. Where would you start if you were selling into it?' };
-    big.textContent = money(total); sub.textContent = 'in active federal ' + what + ', across ' + ags.length + ' agencies and ' + vendors.length + ' vendors.';
+    big.textContent = money(total); sub.textContent = 'in active federal ' + what + '.';
     tree.setAttribute('aria-label', 'Agencies with ' + what + ', sized by contract value');
     facts.replaceChildren(...[
+      el('li', {}, ags.length + ' agencies buy it, from ' + vendors.length + ' vendors.'),
       exp.length ? el('li', {}, money(expSum) + ' of it reaches its current end date in the next 12 months. Some will be extended, some recompeted.') : null,
       vendors.length > 3 ? el('li', {}, 'The top 3 vendors hold ' + top3 + '%. ' + cap(vendors[0].name) + ' leads with ' + money(vendors[0].v) + '.') : null].filter(Boolean));
     open.href = link;
@@ -386,7 +393,9 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
     b.addEventListener('click', () => { for (const o of tabs.children) o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); show(m); track('home_market_tab'); });
     return b; })) : null;
   body.append(el('div', { class: 'mh-card', style: '--mhc0:#9AA6A0;--mhc1:#257de0;--mhc2:#f47230;--mhc3:#00b894;--mhc4:#f2a600;--mhc5:#ee7fac;--mhc6:#008a17;--mhc7:#6a4ce2;--mhc8:#ec4647' },
-    tabs, big, sub, tree, facts, el('div', { class: 'mh-acts' }, open, askBtn)));
+    el('div', { class: 'mh-top' }, big, tabs), sub, tree,
+    el('p', { class: 'mh-yours' }, 'Now try yours'), document.getElementById('mh-form'), document.querySelector('.mh-try'),
+    facts, el('div', { class: 'mh-acts' }, open, askBtn)));
   show(MARKETS[0]);
   let rw = tree.clientWidth, rt; addEventListener('resize', () => { if (tree.clientWidth !== rw) { rw = tree.clientWidth; clearTimeout(rt); rt = setTimeout(draw, 120); } });
   if ('IntersectionObserver' in window) { const io = new IntersectionObserver((es) => { if (es.some(e => e.isIntersecting)) { tree.classList.add('in'); io.disconnect(); } }, { threshold: .25 }); io.observe(tree); }
