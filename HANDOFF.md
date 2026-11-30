@@ -548,3 +548,21 @@ Below the Ask Mark hero and above "Run the numbers", `home.src.html` has a `#mar
   - Any typed term of four characters or fewer (SIEM, XDR, SASE) is checked for a whole-word match in the loaded rows. Hidden rows are counted with a Show button.
   - Don't add acronyms that mean other things in contracts: OCI, SAP, PAN are deliberately long-form only.
 - End dates from USAspending are the current period of performance. Copy says "current end date", never "expires".
+
+## Market Check: accounts
+
+- The Territory tab is now Accounts. An account is any mix of three boxes: what you sell, the partner you sell through, and where (agencies, sub-agencies, or the groups DoD, FedCiv, FedHealth, FedFin). Examples: "AWS through GDIT", "Zscaler at DoD", "Leidos at NASA".
+- Accounts live in localStorage `fs.accts` (active id in `fs.acct`). The old single `fs.terr` is migrated to the first account and is still written for the home page.
+- Each account page adds two cards to the old territory page: "Won in the last 90 days" (one extra request) and, when the account has both a partner and a product, "Room to grow" (the partner's active contracts here that don't name the product).
+- Share and Share all copy a link (`?view=territory&accts=sell|partner|where;...`). Opening it adds those accounts to the browser. Nothing is stored on a server.
+
+## Market Check: layout rules (UI pass)
+
+- Two tabs only: Search and Accounts. The Saved tab is gone. Watched searches from earlier versions are migrated to accounts on first load; starred contracts show in a card on every account page.
+- A browser with accounts opens on Accounts (unless the link carries a search), and the page title shrinks (`body.mc-returning`).
+- Account pages run in meeting-prep order: won in the last 90 days, what's ending by quarter, who holds it, room to grow, then quota. One primary action (Copy the brief), Ask Mark, and everything else under More.
+- For a product search, "Who carries it" sits above the treemap. For a general keyword it stays below the quick take.
+- The search bar is hidden on Accounts.
+- Print: More > Print this page. Print rules live in the app's own styles and in a small style block in the page head (`port.py`).
+- Company names: `BRAND` in `market.src.html` holds correct casing (ServiceNow, CrowdStrike, immixGroup). Add names there.
+- Money shows three significant figures at every size ($417M, $66.7M, $4.92B).

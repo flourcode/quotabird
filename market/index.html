@@ -32,6 +32,11 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-BG9NR9GXQZ"></script>
 <script src="/analytics.a5a3ef9d.js" defer></script>
 <script src="/ux.e8451ef9.js" defer></script>
+<style>
+  .mc-returning .dek, .mc-returning .tool-name { display:none; }
+  .mc-returning h1 { font-size:1.5rem; margin-bottom:8px; }
+  @media print { .appbar, .band, .sitefoot, .dek, .tool-name, .wrap > h1 { display:none !important; } body { background:#fff !important; } }
+</style>
 </head>
 <body class="wide-page">
 
@@ -138,6 +143,27 @@ a{color:var(--stamp)}
 .chan .via{display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--muted);font-size:.875rem}
 .chan .via .chip{padding:4px 10px;font-size:.875rem;min-height:32px}
 .chan .more{margin-top:10px}
+.more{position:relative;display:inline-block}
+.more>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center}
+.more>summary::-webkit-details-marker{display:none}
+.more>summary::after{content:"";margin-left:8px;border:4px solid transparent;border-top-color:currentColor;transform:translateY(2px)}
+.more .menu{position:absolute;right:0;top:calc(100% + 6px);z-index:8;min-width:15rem;display:flex;flex-direction:column;padding:6px;background:var(--paper);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.14)}
+.more .menu button,.more .menu a{display:block;width:100%;min-height:44px;padding:10px 12px;border:0;border-radius:6px;background:none;color:var(--ink);font:inherit;font-weight:550;text-align:left;text-decoration:none;cursor:pointer}
+.more .menu button:hover,.more .menu a:hover{background:var(--hover,var(--ground))}
+.more .menu .danger{color:var(--bad)}
+.tsum{margin:10px 0 0;font-size:1.0625rem;max-width:60ch}
+.tsum b{font-size:1.5rem;letter-spacing:-.02em;margin-right:6px}
+@media print{
+  .mast nav,.searchwrap,.query,.more,.abar,.aform,.tacts,.save,.toast,footer,.quota-row,.qrow[disabled]{display:none!important}
+  .tcard,.chan,.viz{break-inside:avoid;border:1px solid #bbb!important;background:none!important}
+  .qrow{break-inside:avoid}
+}
+.abar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.abar .chip{min-height:40px;text-align:left}
+.abar .add{border-style:dashed}
+.aform .afield{display:block;margin-top:12px}
+.aform .afield span{display:block;font-weight:600;font-size:.9375rem;margin-bottom:4px}
+.aform input{width:100%;max-width:28rem;font-size:1.0625rem;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
 .tcard{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:16px 18px;margin-top:14px;min-width:0}
 .tcard h3{margin:0 0 10px;font-size:1.05rem;font-stretch:108%}
 .tbig{font-size:clamp(1.9rem,1.3rem + 2.2vw,3rem);font-weight:780;font-stretch:112%;letter-spacing:-.02em;line-height:1.05;margin:0}
@@ -399,8 +425,7 @@ footer{padding-bottom:8px}
   <header class="mast">
     <nav aria-label="Views">
       <button class="navbtn" id="nav-search" aria-pressed="true">Search</button>
-      <button class="navbtn" id="nav-terr" aria-pressed="false">Territory</button>
-      <button class="navbtn" id="nav-saved" aria-pressed="false">Saved <span id="saved-n">0</span></button>
+      <button class="navbtn" id="nav-terr" aria-pressed="false">Accounts</button>
     </nav>
   </header>
 
@@ -487,7 +512,7 @@ footer{padding-bottom:8px}
 
     <section class="take" id="take" aria-label="Quick take" hidden></section>
     <section class="chan" id="chan" aria-label="Who carries it" hidden></section>
-    <section class="terr" id="terr" aria-label="Your territory" hidden></section>
+    <section class="terr" id="terr" aria-label="Your accounts" hidden></section>
 
     <section class="sheet" aria-label="Results">
       <div class="shead">
@@ -503,10 +528,8 @@ footer{padding-bottom:8px}
             <option value="amount">Largest first</option>
           </select>
         </span>
-        <button class="plain" id="btn-terr">Make this your territory</button>
-        <button class="plain" id="btn-watch">Watch search</button>
-        <button class="plain" id="btn-copy">Copy link</button>
-        <button class="plain" id="btn-csv">Download CSV</button>
+        <button class="plain" id="btn-terr">Add as an account</button>
+        <details class="more"><summary class="plain">More</summary><div class="menu"><button id="btn-copy">Copy link</button><button id="btn-csv">Download CSV</button></div></details>
         </div>
       </div>
       </div>
@@ -641,15 +664,21 @@ try {                              // a shared link wins over what this browser 
 const tidy = () => { if (!KINDS[f.kind] || (f.mode === "ending" && !CAN_END.includes(f.kind))) f.kind = "contracts"; };
 tidy();
 let saved = store.get("fs.saved", []);
-let watches = store.get("fs.watch", []);
 let scanned = 0;
-let terr = store.get("fs.terr", null), tRows = [], tScanned = 0, tState = "idle", tOpen = "", tCtl = null, tFor = "";
+let accts = store.get("fs.accts", null), terr = null;
+if (!Array.isArray(accts)) { const old = store.get("fs.terr", null); accts = old ? [{id:"a1", ...old}] : []; }       // the single territory from earlier versions becomes the first account
+for (const w of store.get("fs.watch", []) || []) if (w && w.q && !accts.some(a => a.name === w.name)) accts.push({id: "w" + accts.length + Date.now().toString(36), q: w.q, name: String(w.name || "Saved search").replace(/^Active contracts,?\s*/, "") || "Saved search", quota: 0, at: w.at});
+store.set("fs.watch", []);
+terr = accts.find(a => a.id === store.get("fs.acct", "")) || accts[0] || null;
+const saveAccts = () => { store.set("fs.accts", accts); store.set("fs.acct", terr ? terr.id : ""); if (terr) store.set("fs.terr", terr); else { store.del ? store.del("fs.terr") : store.set("fs.terr", null); store.set("fs.terrSum", null); } };
+let tNew = [], tHeld = null, tAdd = false, tErr = "";
+let tRows = [], tScanned = 0, tState = "idle", tOpen = "", tCtl = null, tFor = "";
 let tAll = false;
 const dealAns = {};
 const QB = "";
 let vizRows = [], vz = {chart:"tree", dim:0, ...store.get("fs.viz", {})};
 let view = "search";
-try { if (new URLSearchParams(location.search).get("view") === "territory") view = "territory"; } catch {}
+try { if (new URLSearchParams(location.search).get("view") === "territory" || (!location.search && accts.length)) view = "territory"; } catch {}      // someone with accounts opens on them
 let rows = [], page = 1, hasNext = false, loading = false, appending = false, ctl = null, current = null;
 const seen = new Set();
 const visible = () => {
@@ -657,7 +686,7 @@ const visible = () => {
   return rows.filter(r => { if (f.bo && r.office !== f.bo) return false; const t = hayOf(r); return must.every(g => g.some(w => wordRe(w).test(t))); });
 };
 const tShown = () => tOpen ? tRows.filter(r => fq(r.endDate).key === tOpen) : tRows;
-const listNow = () => view === "saved" ? saved : view === "territory" ? tShown() : sorted(visible());
+const listNow = () => view === "territory" ? tShown() : sorted(visible());
 
 const root = document.getElementById("market-app").attachShadow({mode:"open"});
 root.append(document.getElementById("market-tpl").content.cloneNode(true));
@@ -681,9 +710,9 @@ const iso = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") 
 const money = n => {
   if (n == null || n === "" || isNaN(n)) return "";
   const a = Math.abs(n), s = n < 0 ? "-" : "";
-  const trim = (v, d) => v.toFixed(d).replace(/\.?0+$/, "");
-  if (a >= 1e9) return s + "$" + trim(a/1e9, a >= 1e10 ? 1 : 2) + "B";
-  if (a >= 1e6) return s + "$" + trim(a/1e6, a >= 1e7 ? 1 : 2) + "M";
+  const trim = (v, d) => d ? v.toFixed(d).replace(/\.?0+$/, "") : v.toFixed(0);
+  if (a >= 9.995e8) return s + "$" + trim(a/1e9, a >= 1e11 ? 0 : a >= 1e10 ? 1 : 2) + "B";      // three significant figures at every size
+  if (a >= 1e6) return s + "$" + trim(a/1e6, a >= 1e8 ? 0 : a >= 1e7 ? 1 : 2) + "M";
   if (a >= 1e4) return s + "$" + Math.round(a/1e3) + "K";
   return s + "$" + Math.round(a).toLocaleString("en-US");
 };
@@ -706,13 +735,18 @@ const untilText = s => {
   const days = Math.round((new Date(+m[1], +m[2]-1, +m[3]) - new Date().setHours(0,0,0,0)) / 864e5);
   return days < 0 ? "" : days === 0 ? "today" : days < 60 ? "in " + days + (days === 1 ? " day" : " days") : "in " + Math.round(days / 30.4) + " months";
 };
-const KEEP = new Set(["LLC","LLP","LP","PLLC","PC","USA","US","U.S.","IT","II","III","IV","JV","DBA","NA","N.A.","IBM","AT&T","SAIC","CACI","BAE","KBR","UPS","AECOM","RTX","L3HARRIS","NASA","VA","USDA","SSA","DHS","CISA","DOL","DOJ","DOD","DOE","HHS","GSA","NIH","CDC","FDA","IRS","DISA","DARPA","NOAA","OCIO","AQM","JPL","USAF","EPA","FEMA","CMS","OASAM","ACC","AFLCMC","GDIT","AWS","HQ"]);
+const KEEP = new Set(["LLC","LLP","LP","PLLC","PC","USA","US","U.S.","IT","II","III","IV","JV","DBA","NA","N.A.","IBM","AT&T","SAIC","CACI","BAE","KBR","UPS","AECOM","RTX","L3HARRIS","NASA","VA","USDA","SSA","DHS","CISA","DOL","DOJ","DOD","DOE","HHS","GSA","NIH","CDC","FDA","IRS","DISA","DARPA","NOAA","OCIO","AQM","JPL","USAF","EPA","FEMA","CMS","OASAM","ACC","AFLCMC","GDIT","AWS","HQ","AG","AI","PBC","DLT","FCN","CDW","WWT","HPE","SAP","ICF","DLH","NSS","MVH","CGI","DXC","KPMG","HII","NCI","SMX","ASRC","NR","DNI"]);
+const BRAND = {SERVICENOW:"ServiceNow", CROWDSTRIKE:"CrowdStrike", SENTINELONE:"SentinelOne", IMMIXGROUP:"immixGroup", THUNDERCAT:"ThunderCat", GOVSMART:"GovSmart", V3GATE:"V3Gate", GITLAB:"GitLab", GITHUB:"GitHub", VMWARE:"VMware",
+  MANTECH:"ManTech", OPENAI:"OpenAI", NVIDIA:"NVIDIA", PWC:"PwC", MCKINSEY:"McKinsey", NETAPP:"NetApp", SAILPOINT:"SailPoint", CYBERARK:"CyberArk", BEYONDTRUST:"BeyondTrust", SOLARWINDS:"SolarWinds", DOCUSIGN:"DocuSign",
+  FEDSTORE:"FedStore", GOVPLACE:"GovPlace", FEDTEC:"FedTec", TECHTREND:"TechTrend", TRUSSWORKS:"TrussWorks", SHOREPOINT:"ShorePoint", ACCELGOV:"AccelGov", CLEARAVENUE:"ClearAvenue", SKYEPOINT:"SkyePoint", IGNITEACTION:"IgniteAction",
+  CLOUDSHAPE:"CloudShape", EPATHUSA:"ePathUSA", MINDPETAL:"MindPetal", TREKFED:"TrekFed", SEV1TECH:"Sev1Tech", "3CHIEF":"3Chief", AMVET:"AMVET", ARETECSBD:"AretecSBD", HUMANIT:"HumanIT", LECOR:"LeCor", WESTWIND:"WestWind"};
 const SMALL = new Set(["of","the","and","for","in","at","on","de","la"]);
 const nice = s => {            // USAspending names arrive in capitals
   if (!s) return "";
   if (s !== s.toUpperCase()) return s;
   return s.split(/\s+/).map((w, i) => {
     const bare = w.replace(/[,.]+$/, "");
+    if (BRAND[bare]) return w.replace(bare, BRAND[bare]);
     if (KEEP.has(bare) || /\d/.test(bare) || (bare.length <= 3 && !/[AEIOUY]/.test(bare))) return w;
     const lw = w.toLowerCase();
     if (i && SMALL.has(lw)) return lw;
@@ -813,6 +847,14 @@ function makerOf(terms) {           // a single distinctive word is treated as a
   const w = terms[0].toLowerCase().split(/\s+/)[0];
   return w.length >= 4 && !GENERIC.has(w) ? w : "";
 }
+const WHERE_ALIAS = {dod:"dod", defense:"dod", "fed dod":"dod", feddod:"dod", fedciv:"fedciv", civilian:"fedciv", "fed civ":"fedciv", fedhealth:"fedhealth", health:"fedhealth", fedfin:"fedfin"};
+function whereOf(raw) {             // one place a seller covers: an agency, a sub-agency, or a group like DoD or FedCiv
+  const t = String(raw).trim(), low = t.toLowerCase(), g = TERR[WHERE_ALIAS[low] || low];
+  if (!t) return null;
+  if (g) return {label: t.length <= 9 ? t : g.label, list: g.names.map(n => ({type:"awarding", tier:"toptier", name:n}))};
+  const a = resolveAgency(t) || resolveAgency(t.toUpperCase());
+  return a ? {label: a.name, list: [a]} : null;
+}
 function parseKw() {              // reads the keyword box: commas = or, AND narrows, codes and agency names are recognised
   const out = {keywords:[], naics:[], psc:[], agencies:[], must:[], notes:[], recipients:[], acr:[], whole:[], canon:"", maker:""};
   let text = false;
@@ -822,6 +864,7 @@ function parseKw() {              // reads the keyword box: commas = or, AND nar
     else if (/^[A-Z][A-Z0-9]\d{2}$/.test(part)) { out.psc.push(part); out.notes.push("PSC " + part); }
     else if (TERR[low]) { for (const n of TERR[low].names) out.agencies.push({type:"awarding", tier:"toptier", name:n}); out.notes.push("Agencies: " + TERR[low].label); }
     else if (resolveAgency(part)) { const a = resolveAgency(part); out.agencies.push(a); out.notes.push((a.tier === "subtier" ? "Office: " : "Agency: ") + a.name); }
+    else if (part.includes(",") && part.split(",").every(x => whereOf(x))) { for (const x of part.split(",")) out.agencies.push(...whereOf(x).list); out.notes.push("Agencies: " + part.split(",").map(x => whereOf(x).label).join(", ")); }
     else {
       const typed = part.split(",").map(t => t.trim()).filter(Boolean), terms = [], also = [];
       for (const t of typed) {
@@ -1064,6 +1107,7 @@ function drawChannel(data, total, sub) {       // a product or keyword search, t
   const paint = () => box.replaceChildren(el("h2", {}, "Who carries " + name), el("p", {}, lead),
     el("ol", {}, ...(all ? recs.slice(0, 40) : recs.slice(0, 6)).map(row)),
     recs.length > 6 ? el("button", {class:"plain more", onclick: () => { all = !all; paint(); }}, all ? "Show fewer" : "Show " + Math.min(recs.length, 40) + " companies") : null);
+  if (q.canon || maker) $("market").before(box); else $("take").after(box);      // a product search is asking who carries it, so that comes first
   paint(); box.hidden = false;
 }
 function drawAlso(data) {                       // searches worth trying next, taken from what this one returned
@@ -1267,34 +1311,14 @@ function describe(q) {             // a short plain-words name for a search
     q.min && optText("f-min", q.min), q.naics && optText("f-naics", q.naics), q.recipient && nice(q.recipientName || q.recipient), q.kw && '"' + q.kw + '"',
   ].filter(Boolean).join(", ");
 }
-function savedView(box) {
-  box.replaceChildren();
-  $("market").hidden = $("take").hidden = $("also").hidden = true;
-  const n = saved.length, w = watches.length;
-  $("status").textContent = n || w ? [w && w + (w === 1 ? " watched search" : " watched searches"), n && n + (n === 1 ? " saved award" : " saved awards")].filter(Boolean).join(", ") : "";
-  if (!n && !w) { box.append(noteNode("Nothing saved yet", "Star an award to keep it here, or use Watch search to keep a search you want to re-run. Both stay in this browser.", el("button", {class:"primary", onclick: () => { view = "search"; render(); if (!rows.length) search(); }}, "Go to search"))); return; }
-  if (w) {
-    const listText = watches.map(x => x.name + "\n" + urlFor(x.q)).join("\n\n");
-    box.append(el("div", {class:"grp"}, "Watched searches, re-run live each time you open one"));
-    for (const x of watches) box.append(el("div", {class:"watch"},
-      el("button", {class:"run", onclick: () => { f = {...DEFAULTS, ...x.q}; view = "search"; commit(); window.scrollTo(0, 0); }}, x.name),
-      el("span", {class:"when"}, "watched since " + day(x.at)),
-      el("button", {class:"plain", onclick: () => { const i = watches.indexOf(x); watches.splice(i, 1); store.set("fs.watch", watches); render(); toast("Stopped watching", () => { watches.splice(i, 0, x); store.set("fs.watch", watches); render(); }); }}, "Remove")));
-    box.append(el("div", {class:"watch"},
-      el("a", {class:"plain", style:"text-decoration:none;color:inherit", href:"mailto:?subject=" + encodeURIComponent("Federal award searches to watch") + "&body=" + encodeURIComponent(listText)}, "Email this list"),
-      el("button", {class:"plain", onclick: async () => { try { await navigator.clipboard.writeText(listText); toast("List copied"); } catch { toast("Couldn't copy the list."); } }}, "Copy list"),
-      el("span", {class:"when"}, "Each link opens the live search for anyone.")));
-  }
-  if (n) { if (w) box.append(el("div", {class:"grp"}, "Saved awards")); fill(box, saved); }
-}
 function render(error) {
   const K = KINDS[f.kind], searching = view === "search", loan = searching && f.kind === "loans", ending = searching && f.mode !== "new" && !K.sub, market = f.mode === "market";
   $("nav-search").setAttribute("aria-pressed", String(searching));
-  $("nav-saved").setAttribute("aria-pressed", String(view === "saved"));
   $("nav-terr").setAttribute("aria-pressed", String(view === "territory"));
   root.querySelector(".sheet").hidden = view === "territory"; $("terr").hidden = view !== "territory";
-  $("saved-n").textContent = saved.length + watches.length;
-  $("query").hidden = $("tabs").hidden = $("sortsel").hidden = $("btn-copy").hidden = $("btn-watch").hidden = $("btn-terr").hidden = !searching;
+  $("query").hidden = $("tabs").hidden = $("sortsel").hidden = $("btn-copy").hidden = $("btn-terr").hidden = !searching;
+  $("searchform").parentElement.hidden = view === "territory";
+  try { document.body.classList.toggle("mc-returning", accts.length > 0); } catch {}
   if (view === "territory") { $("market").hidden = $("take").hidden = $("also").hidden = true; renderTerritory(); return; }
   renderTabs();
   for (const c of root.querySelectorAll("#starts .chip[data-i]")) {
@@ -1312,9 +1336,6 @@ function render(error) {
     if (strictHidden && !loading) only.append(el("span", {class:"tag"}, "Hid " + strictHidden + (strictHidden === 1 ? " contract" : " contracts") + " where the term is only part of another word. ",
       el("button", {class:"plain", onclick: () => { looseFor = f.kw; search(); }}, "Show")));
   }
-  const watching = watches.some(x => urlFor(x.q) === urlFor(f));
-  $("btn-watch").textContent = watching ? "★ Watching" : "Watch search";
-  $("btn-watch").setAttribute("aria-pressed", String(watching));
   const cd = $("col-date"), ca = $("col-amt"), sub = searching && K.sub;
   cd.textContent = (ending ? "Ends" : loan ? "Issued" : sub ? "Date" : "Start date") + (searching && f.sort === "date" ? (ending ? " ↑" : " ↓") : "");
   ca.textContent = (loan ? "Loan value" : "Amount") + (searching && f.sort === "amount" ? " ↓" : "");
@@ -1326,7 +1347,6 @@ function render(error) {
   const box = $("rows"); box.classList.remove("busy");
   $("more").hidden = true;
 
-  if (!searching) return savedView(box);
   if (error) {
     box.replaceChildren();
     $("market").hidden = $("take").hidden = $("also").hidden = true;
@@ -1378,11 +1398,33 @@ function parseMoney(t) {
 function setTerritory() {
   const q = {}; for (const k of ["rtype","state","agency","min","naics","kw","office","officeTop"]) if (f[k]) q[k] = f[k];
   const name = describe({...DEFAULTS, ...q}).replace(/^Active contracts,?\s*/, "") || "All federal contracts";
-  terr = {q, name, quota: (terr && terr.quota) || qbNumbers().quota || 0, at: iso(new Date())};
+  terr = {id: "a" + Date.now().toString(36), q, name, quota: qbNumbers().quota || 0, at: iso(new Date())};
   track("market_territory_set");
-  store.set("fs.terr", terr); tFor = ""; tOpen = ""; view = "territory"; render(); window.scrollTo(0, 0);
-  toast("Territory set");
+  accts.push(terr); saveAccts(); tFor = ""; tOpen = ""; view = "territory"; render(); window.scrollTo(0, 0);
+  toast("Account added");
 }
+function makeAccount(sell, partner, where) {   // an account is any mix of what you sell, the partner you sell through, and where
+  sell = sell.trim(); partner = partner.trim(); where = where.trim();
+  if (!sell && !partner && !where) return {error: "Fill in at least one box."};
+  const places = where ? where.split(",").map(x => x.trim()).filter(Boolean) : [], bad = places.find(x => !whereOf(x));
+  if (bad) return {error: "\u201c" + bad + "\u201d isn't an agency this page knows. Try its full name, or a group: DoD, FedCiv, FedHealth, FedFin."};
+  const pe = ENT[partner.toLowerCase()], pName = pe && pe.recip ? pe.recip[0] : partner, se = ENT[sell.toLowerCase()], sName = se && !se.recip ? se.name : sell;
+  const wKw = places.map(x => { const k = x.toLowerCase(); return TERR[WHERE_ALIAS[k] || k] ? (WHERE_ALIAS[k] || k) : x.length <= 5 ? x.toUpperCase() : x; });
+  const q = {}; const kw = [wKw.length > 1 ? wKw.join(", ") : wKw[0], sell].filter(Boolean).join(" AND ");
+  if (kw) q.kw = kw; if (pName) { q.recipient = pName; q.recipientName = pe ? pe.name : partner; }
+  const short = t => t.length <= 5 && !/\s/.test(t) ? t.toUpperCase() : t === t.toLowerCase() ? t.replace(/\b[a-z]/g, c => c.toUpperCase()) : t;      // the name is the seller's own shorthand: AWS through GDIT at NASA
+  const name = [sell && short(sell), partner && (sell ? "through " : "") + short(partner), places.length ? "at " + places.map(x => TERR[WHERE_ALIAS[x.toLowerCase()] || x.toLowerCase()] ? whereOf(x).label : short(x)).join(", ") : ""].filter(Boolean).join(" ");
+  return {acct: {id: "a" + Date.now().toString(36), q, name, quota: 0, at: iso(new Date()), sell: sName, partner: pName, where: places.join(", "), src: [sell, partner, where]}};
+}
+function pickAccount(a) { terr = a; saveAccts(); tFor = ""; tOpen = ""; tAdd = false; renderTerritory(); }
+function shareAccounts(list) {
+  const u = location.href.split(/[?#]/)[0] + "?view=territory&accts=" + encodeURIComponent(list.filter(a => a.src).map(a => a.src.join("|")).join(";"));
+  navigator.clipboard.writeText(u).then(() => toast(list.length === 1 ? "Link to this account copied" : "Link to all " + list.length + " accounts copied"), () => toast("Couldn't copy the link."));
+}
+try { const inc = new URLSearchParams(location.search).get("accts");     // a shared link adds its accounts to the ones already here
+  if (inc) { let first = null; for (const part of inc.split(";").slice(0, 30)) { const [a = "", b = "", c = ""] = part.split("|"), m = makeAccount(a, b, c);
+      if (m.acct) { const have = accts.find(x => x.name === m.acct.name); if (!have) { m.acct.id += accts.length; accts.push(m.acct); } first = first || have || m.acct; } }
+    if (first) { terr = first; saveAccts(); } } } catch {}
 async function scanTerritory() {
   if (!terr) return;
   if (tCtl) tCtl.abort(); tCtl = new AbortController(); const signal = tCtl.signal;
@@ -1390,15 +1432,24 @@ async function scanTerritory() {
   const keep = f; f = {...DEFAULTS, ...terr.q, kind:"contracts", mode:"ending"};     // borrow the search's filter builder for the territory's own filters
   let flt, tKeep; try { flt = filters(true); tKeep = strictKeep(parseKw()); } finally { f = keep; }
   try {
-    const K = KINDS.contracts, got = []; let n = 0;
+    const K = KINDS.contracts, got = [], today = iso(new Date()); let n = 0;
     for (let p = 1; p <= 3; p++) {
       const d = await awardSearch({filters: flt, fields: [...BASE_FIELDS, K.date, K.amount, ...K.extra], sort: K.amount, order:"desc", limit:100, page:p, subawards:false}, signal);
       const res = d.results || []; n += res.length; got.push(...res.map(r => normalize(r, "contracts")).filter(r => !tKeep || tKeep(r)));
       if (!(d.page_metadata && d.page_metadata.hasNext)) break;
     }
-    const today = iso(new Date()), lim = new Date(); lim.setMonth(lim.getMonth() + 24);
+    const lim = new Date(); lim.setMonth(lim.getMonth() + 24);
     tRows = got.filter(r => r.endDate && r.endDate >= today && r.endDate <= iso(lim)).sort((a, b) => a.endDate.localeCompare(b.endDate));
-    tScanned = n; tState = "ready";
+    tScanned = n; tNew = []; tHeld = null;
+    const since = new Date(); since.setDate(since.getDate() - 90);
+    const extra = [awardSearch({filters: {...flt, time_period: [{start_date: iso(since), end_date: iso(new Date()), date_type: "new_awards_only"}]}, fields: [...BASE_FIELDS, K.date, K.amount, ...K.extra], sort: K.amount, order:"desc", limit:10, page:1, subawards:false}, signal)
+      .then(d => { tNew = (d.results || []).map(r => normalize(r, "contracts")).filter(r => !tKeep || tKeep(r)); }).catch(() => {})];
+    if (flt.recipient_search_text && flt.keywords) { const all = {...flt}; delete all.keywords;      // growth room: everything the partner holds here, product named or not
+      extra.push(awardSearch({filters: all, fields: [...BASE_FIELDS, K.date, K.amount, ...K.extra], sort: K.amount, order:"desc", limit:100, page:1, subawards:false}, signal)
+        .then(d => { const act = (d.results || []).map(r => normalize(r, "contracts")).filter(r => !r.endDate || r.endDate >= today); tHeld = {sum: act.reduce((t, r) => t + (r.amount || 0), 0), n: act.length};
+          tHeld.named = got.filter(r => !r.endDate || r.endDate >= today).reduce((t, r) => t + (r.amount || 0), 0); }).catch(() => {})); }
+    await Promise.all(extra); if (signal.aborted) return;
+    tState = "ready";
   } catch (e) { if (e.name === "AbortError") return; tState = "error"; }
   if (view === "territory") renderTerritory();
 }
@@ -1419,7 +1470,7 @@ function spendVerdict(sum, quota) {            // QuotaBird's territory test: is
 }
 function terrText() {
   const t = terrFacts(), L = [];
-  L.push("Territory: " + terr.name, "Contracts ending in the next 12 months: " + moneyFull(t.sum) + " across " + t.yr.length + " contracts and " + t.offices.length + " buying offices.");
+  L.push("Account: " + terr.name, "Contracts reaching their current end date in the next 12 months: " + moneyFull(t.sum) + " across " + t.yr.length + " contracts and " + t.offices.length + " buying offices.");
   if (terr.quota) L.push("Quota: " + moneyFull(terr.quota) + ". " + spendVerdict(t.sum, terr.quota));
   L.push("", "By fiscal quarter:");
   for (const q of quarters()) L.push("  " + q.key + " (" + q.label + "): " + (q.rows.length ? money(q.sum) + " in " + q.rows.length + (q.rows.length === 1 ? " contract" : " contracts") : "nothing ending"));
@@ -1427,6 +1478,8 @@ function terrText() {
   t.offices.slice(0, 10).forEach((o, i) => L.push("  " + (i + 1) + ". " + nice(o.name) + ": " + money(o.value) + " in " + o.count + ", held mostly by " + nice(Object.keys(o.who).sort((a, b) => o.who[b] - o.who[a])[0])));
   L.push("", "Who holds it:");
   t.holders.slice(0, 8).forEach(o => L.push("  " + nice(o.name) + ": " + money(o.value) + " in " + o.count + ", first ending " + day(o.next)));
+  if (tHeld && tHeld.sum > 0) L.push("", "Room to grow: " + nice(terr.q.recipientName || terr.partner) + " holds " + money(tHeld.sum) + " here; " + money(tHeld.named) + " of it names " + (terr.sell || "the product") + ".");
+  if (tNew.length) { L.push("", "Won in the last 90 days:"); tNew.slice(0, 6).forEach(r => L.push("  " + nice(r.vendor) + ", " + money(r.amount) + ", " + nice(svc(r)) + ": " + sentence(r.description).slice(0, 80))); }
   L.push("", "Source: USAspending.gov, " + day(iso(new Date())) + ". Figures are full contract values for the " + tScanned + " largest matching contracts funded in the past 12 months. They're a ceiling, not a forecast.");
   return L.join("\n");
 }
@@ -1443,50 +1496,93 @@ function terrCsv() {               // columns Pipeline Check reads: amount, stag
   const lines = [["Opportunity","Account","Owner","Stage","Amount","Close Date","Incumbent","Source"].join(",")];
   for (const r of tShown()) lines.push([sentence(r.description).slice(0, 90) || r.awardId, nice(r.office || r.subAgency || r.agency), "", "Recompete target", Math.round(r.amount || 0), r.endDate, nice(r.vendor), SITE + "/award/" + r.id].map(cell).join(","));
   const url = URL.createObjectURL(new Blob(["﻿" + lines.join("\r\n")], {type:"text/csv"}));
-  const a = el("a", {href:url, download:"territory-recompetes-" + iso(new Date()) + ".csv"}); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  const a = el("a", {href:url, download:"account-contracts-" + iso(new Date()) + ".csv"}); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   toast("Downloaded " + tShown().length + " contracts");
 }
 function renderTerritory() {
   const box = $("terr"); box.replaceChildren();
-  if (!terr) {
-    box.append(el("div", {class:"tcard"}, el("h2", {}, "Set your territory"),
-      el("p", {class:"sub"}, "Your territory is the slice of the federal market you cover: the agencies, keywords or codes you sell into. Set it once and this page shows what's ending in it by fiscal quarter, who holds it, and whether the spend supports your number."),
-      el("div", {class:"tacts"}, el("button", {class:"primary", onclick: () => { view = "search"; render(); drawViz(); $("f-kw").focus(); }}, "Search for it first"),
-        el("button", {class:"plain", onclick: setTerritory}, "Use your current search"))));
-    return;
+  const form = () => {
+    const inp = (id, label, ph) => el("label", {class:"afield"}, el("span", {}, label), el("input", {id, type:"text", placeholder: ph, autocomplete:"off", autocapitalize:"off", spellcheck:"false"}));
+    const go = () => { const m = makeAccount($("a-sell").value, $("a-partner").value, $("a-where").value);
+      if (m.error) { tErr = m.error; renderTerritory(); return; } tErr = ""; track("market_account_add"); accts.push(m.acct); pickAccount(m.acct); toast("Account added"); };
+    const fm = el("form", {class:"tcard aform", onsubmit: e => { e.preventDefault(); go(); }}, el("h3", {}, "Add an account"),
+      el("p", {class:"sub"}, "Fill in what fits. One box is enough."),
+      inp("a-sell", "What you sell", "AWS, Zscaler, cloud"), inp("a-partner", "Partner you sell through", "GDIT, Carahsoft, Leidos"), inp("a-where", "Where", "NASA, CMS, DoD, FedCiv"),
+      tErr ? el("p", {class:"sub", role:"alert", style:"color:var(--bad)"}, tErr) : null,
+      el("div", {class:"tacts"}, el("button", {class:"primary", type:"submit"}, "Add account"), accts.length ? el("button", {class:"plain", type:"button", onclick: () => { tAdd = false; tErr = ""; renderTerritory(); }}, "Cancel") : null));
+    return fm;
+  };
+  if (accts.length) box.append(el("div", {class:"abar", role:"group", "aria-label":"Your accounts"},
+    ...accts.map(a => el("button", {class:"chip", "aria-pressed": String(a === terr), onclick: () => pickAccount(a)}, a.name)),
+    el("button", {class:"chip add", onclick: () => { tAdd = !tAdd; tErr = ""; renderTerritory(); }}, "+ Add")));
+  if (tAdd || !terr) {
+    box.append(form());
+    if (!terr) box.append(el("div", {class:"tcard"}, el("h3", {}, "What's an account?"),
+      el("p", {class:"sub"}, "The slice you're measured on. A partner at an agency (Leidos at NASA). A product through a partner (AWS through GDIT). A product across a market (Zscaler at DoD). Add each one and this page shows what the partner holds, what's ending by fiscal quarter, what was won in the last 90 days, and whether the spend supports your number."),
+      el("div", {class:"tacts"}, el("button", {class:"plain", onclick: setTerritory}, "Or use your current search"))));
+    if (!terr || tAdd) return;
   }
   if (tFor !== JSON.stringify(terr.q) || tState === "idle") { scanTerritory(); return; }
   const quotaIn = el("input", {class:"quota-in", id:"t-quota", type:"text", inputmode:"decimal", placeholder:"$4,000,000", value: terr.quota ? moneyFull(terr.quota) : "", "aria-label":"Your quota for the year", autocomplete:"off"});
-  quotaIn.addEventListener("change", () => { terr.quota = parseMoney(quotaIn.value); store.set("fs.terr", terr);
+  quotaIn.addEventListener("change", () => { terr.quota = parseMoney(quotaIn.value); saveAccts();
     if (terr.quota) try { localStorage.setItem("qb-numbers", JSON.stringify({...qbNumbers(), quota: terr.quota})); } catch {}
     renderTerritory(); });
   quotaIn.addEventListener("keydown", e => { if (e.key === "Enter") quotaIn.blur(); });
+  const actBox = el("div", {class:"tacts", style:"margin:0"});
   box.append(el("div", {class:"thead"},
-    el("div", {}, el("h2", {}, "Your territory"), el("p", {class:"sub"}, terr.name)),
-    el("div", {class:"tacts", style:"margin:0"},
-      el("button", {class:"plain", onclick: () => { f = {...DEFAULTS, ...terr.q}; view = "search"; commit(); }}, "Open as a search"),
-      el("button", {class:"plain", onclick: () => { tFor = ""; renderTerritory(); }}, "Refresh"))));
-  if (tState === "loading") { box.append(el("div", {class:"tcard"}, el("p", {class:"sub", role:"status"}, "Pulling the largest contracts in your territory from USAspending.gov…"), el("div", {class:"skel", style:"margin-top:12px"}), el("div", {class:"skel"}))); return; }
-  if (tState === "error") { box.append(el("div", {class:"tcard"}, el("h3", {style:"color:var(--bad)"}, "Couldn't reach USAspending.gov"), el("p", {class:"sub"}, "The territory couldn't be loaded. Check your connection, then try again."), el("div", {class:"tacts"}, el("button", {class:"primary", onclick: () => { tFor = ""; renderTerritory(); }}, "Try again")))); return; }
+    el("div", {}, el("h2", {}, terr.name), el("p", {class:"sub"}, "From USAspending.gov. Saved in this browser only.")),
+    actBox));
+  const baseItems = () => [
+      el("button", {onclick: () => { f = {...DEFAULTS, ...terr.q}; view = "search"; commit(); }}, "Open as a search"),
+      el("button", {onclick: () => { tFor = ""; renderTerritory(); }}, "Refresh"),
+      terr.src ? el("button", {onclick: () => shareAccounts([terr])}, "Copy a link to this account") : null,
+      accts.filter(a => a.src).length > 1 ? el("button", {onclick: () => shareAccounts(accts)}, "Copy a link to all accounts") : null,
+      el("button", {class:"danger", onclick: () => { const gone = terr, at = accts.indexOf(gone); accts.splice(at, 1); terr = accts[0] || null; saveAccts(); tFor = ""; renderTerritory();
+        toast("Account removed", () => { accts.splice(at, 0, gone); pickAccount(gone); }); }}, "Remove this account")];
+  const menu = items => { const d = el("details", {class:"more"}, el("summary", {class:"plain"}, "More"), el("div", {class:"menu"}, ...items.filter(Boolean))); d.lastChild.addEventListener("click", () => { d.open = false; }); return d; };
+  actBox.replaceChildren(menu(baseItems()));
+  if (tState === "loading") { box.append(el("div", {class:"tcard"}, el("p", {class:"sub", role:"status"}, "Pulling the largest contracts in this account from USAspending.gov…"), el("div", {class:"skel", style:"margin-top:12px"}), el("div", {class:"skel"}))); return; }
+  if (tState === "error") { box.append(el("div", {class:"tcard"}, el("h3", {style:"color:var(--bad)"}, "Couldn't reach USAspending.gov"), el("p", {class:"sub"}, "This account couldn't be loaded. Check your connection, then try again."), el("div", {class:"tacts"}, el("button", {class:"primary", onclick: () => { tFor = ""; renderTerritory(); }}, "Try again")))); return; }
   const t = terrFacts(), qs = quarters(), max = Math.max(1, ...qs.map(q => q.sum));
   // a short summary other pages can show without calling the API again
   store.set("fs.terrSum", {name: terr.name, sum: t.sum, n: t.yr.length, offices: t.offices.length, holders: t.holders.length, quota: terr.quota || 0,
     verdict: spendVerdict(t.sum, terr.quota), quarters: qs.slice(0, 4).map(q => ({k:q.key, l:q.label, s:q.sum, n:q.rows.length})), scanned: tScanned, at: iso(new Date())});
-  if (!tRows.length) { box.append(el("div", {class:"tcard"}, el("h3", {}, "Nothing is ending in this territory in the next two years"), el("p", {class:"sub"}, "None of the " + tScanned + " largest contracts here has an end date in that window. Widen the territory, or open it as a search to see what's active."))); return; }
+  const roomCard = () => {
+    if (tHeld && tHeld.sum > 0) { const room = Math.max(0, tHeld.sum - tHeld.named), share = Math.round(tHeld.named / tHeld.sum * 100);
+      box.append(el("div", {class:"tcard"}, el("h3", {}, "Room to grow with " + nice(terr.q.recipientName || terr.partner)),
+        el("p", {class:"tbig"}, money(room)),
+        el("p", {class:"sub"}, "of the " + money(tHeld.sum) + " " + nice(terr.q.recipientName || terr.partner) + " holds here doesn't name " + (terr.sell || "it") + ". " + (share || "<1") + "% of their work does."),
+        el("p", {class:"tnote"}, "From their " + tHeld.n + " largest active contracts. A contract can use a product without naming it, so treat this as where to ask, not what's missing."),
+        el("div", {class:"tacts"}, el("button", {class:"plain", onclick: () => { f = {...DEFAULTS, ...terr.q, kw: (terr.q.kw || "").split(" AND ").slice(0, -1).join(" AND ")}; view = "search"; commit(); }}, "See everything they hold here")))); }
+  };
+  const starCard = () => { if (!saved.length) return;
+    const card = el("div", {class:"tcard"}, el("h3", {}, "Your starred contracts")), list = el("div", {class:"qlist"});
+    for (const r of saved.slice(0, 12)) list.append(rowNode(r));
+    card.append(list, el("p", {class:"tnote"}, saved.length > 12 ? "Showing 12 of " + saved.length + ". Stars stay in this browser." : "Stars stay in this browser.")); box.append(card); };
+  const newCard = () => {
+    if (tNew.length) { const card = el("div", {class:"tcard"}, el("h3", {}, "Won in the last 90 days")), list = el("div", {class:"qlist"});
+      for (const r of tNew.slice(0, 6)) list.append(rowNode(r));
+      card.append(list, el("p", {class:"tnote"}, "The largest new contracts here. Defense awards appear about 90 days late.")); box.append(card); }
+  };
+  if (!tRows.length) { box.append(el("div", {class:"tcard"}, el("h3", {}, "Nothing is ending here in the next two years"), el("p", {class:"sub"}, "None of the " + tScanned + " largest contracts in this account has an end date in that window. Widen the account, or open it as a search to see what's active."))); newCard(); roomCard(); starCard(); return; }
 
-  box.append(el("div", {class:"tcard"},
+  box.append(el("p", {class:"tsum"}, el("b", {}, money(t.sum)), " reaches its current end date in the next 12 months, across " + t.yr.length + (t.yr.length === 1 ? " contract and " : " contracts and ") + t.holders.length + (t.holders.length === 1 ? " incumbent." : " incumbents.")));
+  const quotaCard = el("div", {class:"tcard"},
     el("h3", {}, "Is there enough spend to make your number?"),
     el("p", {class:"tbig"}, money(t.sum)),
-    el("p", {class:"sub"}, "ends in the next 12 months, across " + t.yr.length + (t.yr.length === 1 ? " contract, " : " contracts, ") + t.offices.length + " buying offices and " + t.holders.length + " incumbents."),
+    el("p", {class:"sub"}, "reaches its current end date in the next 12 months, across " + t.yr.length + (t.yr.length === 1 ? " contract, " : " contracts, ") + t.offices.length + " buying offices and " + t.holders.length + " incumbents."),
     el("div", {class:"quota-row"}, el("label", {for:"t-quota"}, "Your quota for the year"), quotaIn),
     terr.quota ? el("p", {class:"tverdict"}, spendVerdict(t.sum, terr.quota)) : null,
     el("p", {class:"tnote"}, "This is a ceiling, not a forecast. It counts the full value of each contract, only the " + tScanned + " largest funded in the past 12 months, and an end date doesn't guarantee a recompete."),
     t.starred.length ? el("p", {class:"tnote"}, "You've starred " + t.starred.length + " of these as targets, worth " + money(t.starSum) + ".") : el("p", {class:"tnote"}, "Star the contracts you'll chase and they become your named targets here."),
-    el("div", {class:"tacts"},
-      el("button", {class:"plain", onclick: async () => { try { await navigator.clipboard.writeText(terrText()); toast("One-pager copied"); } catch { toast("Couldn't copy the one-pager."); } }}, "Copy the one-pager"),
-      el("a", {class:"plain", href: askMark("Here's my federal territory" + (terr.quota ? " and my number" : "") + ". What would you do first?\n\n" + terrText()), onclick: () => track("market_ask_territory")}, "Ask Mark about this territory"),
-      el("a", {class:"plain", href: QB + "/quota-case/#territory"}, "The five territory questions"),
-      terr.quota ? el("a", {class:"plain", href: QB + "/pipeline/#t=" + terr.quota + (t.starSum ? "&p=" + Math.round(t.starSum) : "")}, t.starSum ? "Check coverage of your targets" : "Open Pipeline Check with your quota") : null)));
+  );
+  const mainActs = [
+      el("button", {class:"primary", onclick: async () => { try { await navigator.clipboard.writeText(terrText()); toast("Brief copied"); } catch { toast("Couldn't copy the brief."); } }}, "Copy the brief"),
+      el("a", {class:"plain", href: askMark("Here's one of my federal accounts" + (terr.quota ? " and my number" : "") + ". What would you do first?\n\n" + terrText()), onclick: () => track("market_ask_territory")}, "Ask Mark about this account"),
+  ];
+  const links = [
+      el("a", {href: QB + "/quota-case/#territory"}, "The five territory questions"),
+      terr.quota ? el("a", {class:"plain", href: QB + "/pipeline/#t=" + terr.quota + (t.starSum ? "&p=" + Math.round(t.starSum) : "")}, t.starSum ? "Check coverage of your targets" : "Open Pipeline Check with your quota") : null];
 
   const cal = el("div", {class:"tcard"}, el("h3", {}, "What's ending, by federal fiscal quarter"));
   for (const q of qs) {
@@ -1502,8 +1598,9 @@ function renderTerritory() {
       cal.append(list);
     }
   }
-  cal.append(el("div", {class:"tacts"}, el("button", {class:"plain", onclick: terrCsv}, tOpen ? "Download " + tOpen + " for Pipeline Check" : "Download all for Pipeline Check")));
-  box.append(cal);
+  actBox.replaceChildren(...mainActs, menu([el("button", {onclick: () => window.print()}, "Print this page"),
+    el("button", {onclick: terrCsv}, tOpen ? "Download " + tOpen + " for Pipeline Check" : "Download for Pipeline Check"), ...links, ...baseItems()]));
+  newCard(); box.append(cal);
 
   const lead = o => nice(Object.keys(o.who).sort((a, b) => o.who[b] - o.who[a])[0] || "");
   box.append(el("div", {class:"tgrid"},
@@ -1513,7 +1610,8 @@ function renderTerritory() {
     el("div", {class:"tcard"}, el("h3", {}, "Buying offices to name"), el("ul", {class:"tlist"}, t.offices.slice(0, 10).map(o => el("li", {},
       el("span", {class:"l"}, nice(o.name), el("small", {}, "Held mostly by " + lead(o))),
       el("span", {class:"r"}, money(o.value))))))));
-  if (t.vehicles.length) box.append(el("div", {class:"tcard"}, el("h3", {}, "Vehicles this territory buys through"),
+  roomCard(); box.append(quotaCard); starCard();
+  if (t.vehicles.length) box.append(el("div", {class:"tcard"}, el("h3", {}, "Vehicles this account buys through"),
     el("ul", {class:"tlist"}, t.vehicles.slice(0, 6).map(o => el("li", {}, el("span", {class:"l"}, o.name), el("span", {class:"r"}, o.count + (o.count === 1 ? " contract" : " contracts"))))),
     el("p", {class:"tnote"}, "Recognized from award numbers. Contracts on other vehicles aren't listed.")));
 }
@@ -1567,7 +1665,7 @@ function toggleSave(r) {
   const after = () => { store.set("fs.saved", saved); render(); if (current) { syncDrawerSave(); syncDrawerNav(); } };
   const i = saved.findIndex(s => s.id === r.id);
   if (i >= 0) { const [gone] = saved.splice(i, 1); after(); toast("Removed from saved", () => { saved.splice(i, 0, gone); after(); }); }
-  else { saved.unshift(r); after(); toast("Saved"); }
+  else { saved.unshift(r); after(); toast("Starred. It's on your Accounts tab."); }
 }
 function onlyRecipient(key, name) {
   f.recipient = key; f.recipientName = name; view = "search";
@@ -1687,7 +1785,7 @@ function downloadCsv() {
   const cell = v => { v = String(v ?? ""); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
   const csv = [cols.map(c => c[0]).join(","), ...list.map(r => cols.map(c => cell(c[1](r))).join(","))].join("\r\n");
   const url = URL.createObjectURL(new Blob(["﻿" + csv], {type:"text/csv"}));
-  const a = el("a", {href:url, download:"federal-awards-" + (view === "saved" ? "saved" : f.kind) + "-" + iso(new Date()) + ".csv"});
+  const a = el("a", {href:url, download:"federal-awards-" + f.kind + "-" + iso(new Date()) + ".csv"});
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   toast("Downloaded " + list.length + (list.length === 1 ? " row" : " rows"));
 }
@@ -1767,12 +1865,6 @@ filt.open = store.get("fs.filt", window.matchMedia("(min-width:821px)").matches)
 filt.addEventListener("toggle", () => { store.set("fs.filt", filt.open); if (filt.open) syncControls(); });
 $("col-date").addEventListener("click", () => { f.sort = "date"; commit(); });
 $("col-amt").addEventListener("click", () => { f.sort = "amount"; commit(); });
-$("btn-watch").addEventListener("click", () => {
-  const i = watches.findIndex(x => urlFor(x.q) === urlFor(f));
-  if (i >= 0) { watches.splice(i, 1); toast("Stopped watching this search"); }
-  else { const q = {}; for (const k in DEFAULTS) if (f[k] !== DEFAULTS[k]) q[k] = f[k]; q.kind = f.kind; watches.unshift({name: describe(f), q, at: iso(new Date())}); toast("Watching. Find it under Saved."); }
-  store.set("fs.watch", watches); render();
-});
 for (const b of $("v-kind").children) b.addEventListener("click", () => { vz.chart = b.dataset.chart; store.set("fs.viz", vz); drawViz(); });
 let vw = 0, vt;
 new ResizeObserver(() => { const w = $("v-chart").clientWidth; if (w && w !== vw) { vw = w; clearTimeout(vt); vt = setTimeout(drawViz, 120); } }).observe($("v-chart"));
@@ -1791,7 +1883,6 @@ document.addEventListener("keydown", e => {
 $("btn-more").addEventListener("click", () => { page++; search(true); });
 $("btn-csv").addEventListener("click", downloadCsv);
 $("nav-search").addEventListener("click", () => { view = "search"; render(); drawViz(); if (!rows.length && !loading) search(); });
-$("nav-saved").addEventListener("click", () => { view = "saved"; render(); });
 $("nav-terr").addEventListener("click", () => { view = "territory"; render(); window.scrollTo(0, 0); });
 $("btn-terr").addEventListener("click", setTerritory);
 $("d-close").addEventListener("click", () => $("drawer").close());
