@@ -128,6 +128,37 @@
       }
     },
     {
+      "identifier": "urn:air:quotabird.com:tools:market-check",
+      "displayName": "Market Check",
+      "type": "text/html",
+      "url": "https://quotabird.com/market/",
+      "description": "Market Check: search any federal market by keyword, agency, company or code and see who buys, who holds the work and what ends by fiscal quarter, from live USAspending.gov data. Save a territory to check whether the spend supports your number. Searches go to USAspending.gov.",
+      "tags": [
+        "your-number",
+        "sales",
+        "free",
+        "no-login"
+      ],
+      "capabilities": [
+        "MarketCheck"
+      ],
+      "representativeQueries": [
+        "who holds this federal contract",
+        "federal contracts expiring this fiscal year",
+        "which agencies buy cloud services",
+        "size a federal sales territory",
+        "federal recompete calendar by quarter"
+      ],
+      "version": "2026.11.18",
+      "updatedAt": "2026-11-18T00:00:00Z",
+      "metadata": {
+        "runsInBrowser": true,
+        "storesData": false,
+        "usesAI": false,
+        "audience": "Your number"
+      }
+    },
+    {
       "identifier": "urn:air:quotabird.com:tools:pay-check",
       "displayName": "Pay Check",
       "type": "text/html",

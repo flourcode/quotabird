@@ -9,6 +9,7 @@ TOOLS = [   # the one map: the menu, /tools/, the home page and the 404 shelf al
     ('Your number', '/quota-case/', 'Quota Case', 'When you need to push back, or a new territory'),
     ('Your number', '/pipeline/', 'Pipeline Check', 'Before the review: the size and the shape'),
     ('Your number', '/discount/', 'Discount Check', 'When they ask you to sharpen the pencil'),
+    ('Your number', '/market/', 'Market Check', 'Before you size a federal territory'),
     ('Your pay', '/pay/', 'Pay Check', 'What the plan really pays, and the fine print'),
     ('Your pay', '/commission/', 'Commission Check', 'When it closes'),
     ('Your pay', '/offer/', 'Offer Check', 'Is the offer worth the jump?'),
@@ -26,6 +27,7 @@ TOOL_Q = {   # the question each tool answers, as the cards show it
     '/discount/': 'They want a discount.', '/pay/': 'What does this plan actually pay?', '/commission/': 'It closed. What do you actually keep?',
     '/offer/': 'Is this offer worth the jump?', '/deal/': 'Is it real, or is it hopium?', '/meeting-prep/': 'Got a meeting that matters?',
     '/account-plan/': 'Do you have a plan for this account?', '/commit/': 'Will they burn the commit?', '/federal-readiness/': 'Is there a federal business here?',
+    '/market/': "Who's buying, and what's ending?",
     '/rep/': 'Is it the rep, or the territory?', '/update-upward/': 'What are you telling your boss?', '/partner/': 'Is this partner doing anything?'}
 HOME_PICKS = ['/quota/', '/pipeline/', '/pay/', '/offer/', '/deal/', '/meeting-prep/', '/rep/', '/update-upward/']   # two per group on the home page
 GROUP_ORDER = ['Your number', 'Your pay', 'Your deal', 'Your team']
@@ -1016,6 +1018,9 @@ open('tools/index.html', 'w').write(open('tools.src.html').read().replace('__BUI
 os.makedirs('pipeline', exist_ok=True)
 open('pipeline/index.html', 'w').write(open('pipeline.src.html').read().replace('__BUILD__', BUILD))
 open('deal/index.html', 'w').write(open('deal.src.html', encoding='utf-8').read())   # Deal Check's page is hand-written in deal.src.html (Nov 18)
+# Market Check: live USAspending.gov search, charts and the territory view. market.src.html is produced from the standalone app.
+os.makedirs('market', exist_ok=True)
+open('market/index.html', 'w', encoding='utf-8').write(open('market.src.html', encoding='utf-8').read().replace('__BUILD__', BUILD))
 inject_folds('pipeline/index.html', [FOLD_RISK])                   # the shape of the pipeline, after the size
 inject_folds('deal/index.html', [FOLD_ACCOUNT, FOLD_COMPETITION])   # the account and the competition, after the deal
 
@@ -3151,7 +3156,7 @@ def chrome(path):
         s = re.sub(r'<section class="band" id="(?:about|mark)"[^>]*>.*?</section>\n*', lambda m: mark, s, count=1, flags=re.S)
     open(path, 'w').write(s)
 exec(open('make-ask.py', encoding='utf-8').read())   # Ask Mark, the workflow pages, tools/*.js, lambda/quotabird-catalog.mjs
-PAGES = ['index.html', 'tools/index.html', 'pipeline/index.html', 'deal/index.html', 'about/index.html'] + [f'{t["slug"]}/index.html' for t in (REP,)] \
+PAGES = ['index.html', 'tools/index.html', 'pipeline/index.html', 'deal/index.html', 'market/index.html', 'about/index.html'] + [f'{t["slug"]}/index.html' for t in (REP,)] \
         + [f'{c["slug"]}/index.html' for c in CALCS] + ['notes/index.html'] + [f'notes/{n["slug"]}/index.html' for n in NOTES] + ['math/index.html'] + [f'math/{p["slug"]}/index.html' for p in MATH] + ['kits/index.html', 'seller/index.html', 'kit/index.html', 'leader/index.html', 'stuff/index.html', 'how-quotas-get-built/index.html', 'shorts/index.html', 'quota-by-the-numbers/index.html', 'methodology/index.html', 'privacy/index.html', 'work-with-mark/index.html', 'federal/index.html'] + ASK_PAGES + ['404.html']
 for _p in PAGES:
     chrome(_p)
@@ -3215,12 +3220,14 @@ for _p in PAGES:
 # llms.txt follows llmstxt.org (H1, blockquote summary, H2 sections of "- [name](url): description").
 # ai-catalog.json follows the ARD ai-catalog schema 1.0 (ards-project/ard-spec); each tool is a text/html entry.
 DESC = {'/pipeline/': 'Pipeline Check: target, pipeline and win rate in, the gap out. 3X is a rule of thumb; your win rate says what you actually need. Then five questions on the shape: spread, motion, next steps, timing, creation.',
-        '/deal/': 'Deal Check: five questions (customer, money, power, path, now) that separate proof from hopium in a federal deal, then whether you know the account and why they would pick you.'}
+        '/deal/': 'Deal Check: five questions (customer, money, power, path, now) that separate proof from hopium in a federal deal, then whether you know the account and why they would pick you.',
+        '/market/': 'Market Check: search any federal market by keyword, agency, company or code and see who buys, who holds the work and what ends by fiscal quarter, from live USAspending.gov data. Save a territory to check whether the spend supports your number. Searches go to USAspending.gov.'}
 for t in (REP,): DESC['/' + t['slug'] + '/'] = t['name'] + ': ' + t['desc']
 for c in CALCS: DESC['/' + c['slug'] + '/'] = c['name'] + ': ' + c['desc']
 for w in WORKFLOWS: DESC[w['url']] = w['name'] + ': ' + w['desc']
 DESC['/ask-mark/'] = 'Ask Mark: the AI version of Mark Flournoy answers sales questions, mostly federal cloud and SaaS: deals, partners, vehicles, quota, comp, your boss. Blunt and useful, and it says it is AI.'
-QUERIES = {'/federal-readiness/': ['is my company ready to sell to the federal government', 'federal go-to-market readiness', 'do I need a prime contractor', 'how do federal agencies buy software', 'federal sales readiness checklist'],
+QUERIES = {'/market/': ['who holds this federal contract', 'federal contracts expiring this fiscal year', 'which agencies buy cloud services', 'size a federal sales territory', 'federal recompete calendar by quarter'],
+           '/federal-readiness/': ['is my company ready to sell to the federal government', 'federal go-to-market readiness', 'do I need a prime contractor', 'how do federal agencies buy software', 'federal sales readiness checklist'],
            '/offer/': ['is this sales job offer worth it', 'should I take the sales job offer', 'current job vs new offer calculator', 'sales offer OTE vs realistic earnings', 'sales job offer ramp guarantee', 'year one pay cut changing sales jobs'],
            '/pay/': ['how much will my sales comp plan pay at 150% of quota', 'sales accelerator calculator', 'does my commission cap limit my upside', 'what does OTE really pay', 'comp plan payout curve', 'comp plan red flags', 'is my sales commission plan fair', 'questions to ask about a sales comp plan', 'commission clawback rules', 'who gets credit on a split deal'],
            '/commit/': ['will my customer burn their cloud commit', 'committed spend vs actual consumption', 'EDP commit burn down calculator', 'customer is behind on their committed spend', 'how much monthly spend to use a cloud commitment'],

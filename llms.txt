@@ -1,6 +1,6 @@
 # QuotaBird
 
-> QuotaBird is a free set of quota, pipeline and comp-plan calculators for B2B sellers and sales managers at cloud providers and SaaS companies, built by Mark Flournoy, who spent six years leading federal partner sales teams at Amazon. 15 one-minute tools for the number they gave you and what they will pay you for it, plus short Field Notes, printable Field Kits and a methodology page that labels every benchmark as published data, a rule of thumb, or a QuotaBird working range.
+> QuotaBird is a free set of quota, pipeline and comp-plan calculators for B2B sellers and sales managers at cloud providers and SaaS companies, built by Mark Flournoy, who spent six years leading federal partner sales teams at Amazon. 16 one-minute tools for the number they gave you and what they will pay you for it, plus short Field Notes, printable Field Kits and a methodology page that labels every benchmark as published data, a rule of thumb, or a QuotaBird working range.
 
 The tools are plain web pages. Each takes a few numbers or asks five questions (yes / sort of / no), then gives a verdict, the question a manager will ask, and one thing to do first. The math runs in the browser and nothing typed is sent anywhere; base, variable and quota can be remembered in the visitor's own browser so other tools can prefill them. Shared results are encoded in the URL fragment; no accounts, no uploads, no AI. The AI pages are the exception: Ask Mark (https://quotabird.com/ask-mark/) and the chat on the home page, Meeting Prep, Account Plan, Update Upward, Partner Check and Federal Readiness Check send what the visitor types to Google Gemini through QuotaBird's own server, which stores nothing; the AI writes coaching advice and points to the calculators, which still run in the browser. Privacy: https://quotabird.com/privacy/
 
@@ -10,6 +10,7 @@ The tools are plain web pages. Each takes a few numbers or asks five questions (
 - [Quota Case](https://quotabird.com/quota-case/): Find the gap between last year and this year's quota: run rate or ARR, pipeline at your real win rate, headcount, one-time deals. Then push back with it, or close it with growth in existing accounts and net-new ones. (when you need to push back, or a new territory.)
 - [Pipeline Check](https://quotabird.com/pipeline/): Target, pipeline and win rate in, the gap out. 3X is a rule of thumb; your win rate says what you actually need. Then five questions on the shape: spread, motion, next steps, timing, creation. (before the review: the size and the shape.)
 - [Discount Check](https://quotabird.com/discount/): How much discount is too much? See what it costs in your commission and the company's margin before you say yes. (when they ask you to sharpen the pencil.)
+- [Market Check](https://quotabird.com/market/): Search any federal market by keyword, agency, company or code and see who buys, who holds the work and what ends by fiscal quarter, from live USAspending.gov data. Save a territory to check whether the spend supports your number. Searches go to USAspending.gov. (before you size a federal territory.)
 
 ## Your pay
 
