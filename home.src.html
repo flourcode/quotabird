@@ -205,6 +205,58 @@
     <h1>Ask the hard questions before your boss does.</h1>
     <div class="mark-intro"><img src="mark.jpg" alt="Mark Flournoy" width="44" height="44" loading="eager"><p class="dek">Deal going sideways? Pipeline looking thin? Quota, comp, partners? Tell the digital version of me what's going on. It'll tell you what I'd do.</p></div>
 __CHAT__
+    <p class="home-more mh-jump"><a href="#market">Or see who's buying what you sell</a></p>
+    <style>
+    .mh-jump { margin-top:14px; }
+    .mh { scroll-margin-top:16px; }
+    .mh-card { background:var(--card); border-radius:var(--shape-m,16px); padding:20px; }
+    .mh-big { font-size:56px; line-height:1; font-weight:700; letter-spacing:-.04em; margin:0; font-variant-numeric:tabular-nums; }
+    .mh-sub { margin:8px 0 0; color:var(--mut); font-size:17px; }
+    .mh-verdict { margin:12px 0 0; font-weight:600; }
+    .mh-tree { position:relative; height:300px; margin-top:16px; }
+    .mh-tile { position:absolute; display:flex; flex-direction:column; justify-content:space-between; overflow:hidden; padding:7px 9px; border-radius:8px;
+      color:var(--ink); text-decoration:none; background:color-mix(in srgb, var(--c) 52%, var(--card)); opacity:0; transform:scale(.94);
+      transition:opacity .45s var(--ease-out), transform .45s var(--ease-out); transition-delay:var(--d,0ms); }
+    .mh-tree.in .mh-tile { opacity:1; transform:none; }
+    .mh-tile:hover, .mh-tile:focus-visible { filter:brightness(.94) saturate(1.15); }
+    .mh-tile b { font-weight:600; line-height:1.15; overflow:hidden; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; }
+    .mh-tile span { font-weight:700; letter-spacing:-.02em; white-space:nowrap; }
+    .mh-tile.other { background:repeating-linear-gradient(135deg, var(--seg) 0 6px, var(--card) 6px 12px); font-style:italic; }
+    .mh-facts { list-style:none; margin:16px 0 0; padding:0; display:grid; gap:6px; }
+    .mh-facts li { padding-left:14px; position:relative; }
+    .mh-facts li::before { content:""; position:absolute; left:0; top:.62em; width:6px; height:6px; border-radius:50%; background:var(--ink); }
+    .mh-q { display:grid; grid-template-columns:5.2rem minmax(0,1fr) auto; gap:2px 12px; align-items:center; padding:9px 0; border-top:1px solid color-mix(in srgb, var(--ink) 12%, transparent); }
+    .mh-q:first-child { border-top:0; }
+    .mh-q small { display:block; color:var(--mut); font-size:13px; }
+    .mh-q .tr { height:10px; background:var(--seg); border-radius:3px; }
+    .mh-q .tr i { display:block; height:100%; background:var(--ink); border-radius:3px; }
+    .mh-q .am { font-weight:700; text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+    .mh-tabs { display:inline-flex; gap:2px; padding:3px; margin-bottom:14px; background:var(--seg); border-radius:999px; }
+    .mh-tabs button { min-height:38px; padding:0 18px; border:0; border-radius:999px; background:transparent; color:var(--mut); font:600 15px/1 var(--font); cursor:pointer; }
+    .mh-tabs button[aria-pressed="true"] { background:var(--sel, var(--ink)); color:var(--on-sel, var(--page)); }
+    .mh-try { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:12px 0 0; color:var(--mut); font:500 15px/1.3 var(--font); }
+    .mh-try a { display:inline-flex; align-items:center; min-height:36px; padding:0 12px; border-radius:999px; background:var(--card); color:var(--ink); font-weight:600; text-decoration:none; }
+    .mh-acts { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+    .mh-btn { display:inline-flex; align-items:center; min-height:44px; padding:0 16px; border:0; border-radius:999px; background:var(--seg); color:var(--ink); font:600 15px/1 var(--font); text-decoration:none; cursor:pointer; }
+    .mh-form { display:flex; gap:8px; margin-top:16px; }
+    .mh-form input { flex:1; min-width:0; height:50px; padding:0 16px; font:500 18px/1 var(--font); color:var(--ink); background:var(--card); border:1.5px solid transparent; border-radius:var(--r-md,12px); outline:none; }
+    .mh-form input:focus { border-color:var(--ink); }
+    .mh-go { height:50px; padding:0 20px; border:0; border-radius:999px; background:var(--btn); color:var(--on-btn); font:600 16px/1 var(--font); cursor:pointer; white-space:nowrap; }
+    .mh-note { margin:10px 2px 0; font-size:14px; color:var(--mut); }
+    @media (max-width:600px) { .mh-big { font-size:44px; } .mh-tree { height:280px; } .mh-card { padding:16px; } .mh-go { padding:0 14px; } }
+    @media (prefers-reduced-motion:reduce) { .mh-tile { transition:none; opacity:1; transform:none; } }
+    </style>
+    <section class="home-sec mh" id="market" aria-labelledby="market-h">
+      <span class="overline" id="mh-over">Selling to the government?</span>
+      <h2 class="home-h" id="market-h">Who's buying what you sell?</h2>
+      <div id="mh-body"></div>
+      <form class="mh-form" id="mh-form" action="/market/" method="get">
+        <input id="mh-q" name="kw" type="search" enterkeyhint="search" placeholder="AI, cloud, cyber" aria-label="What do you sell?" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button class="mh-go" type="submit">See your market</button>
+      </form>
+      <p class="mh-try">Or a product: <a href="/market/?kw=AWS">AWS</a> <a href="/market/?kw=ServiceNow">ServiceNow</a> <a href="/market/?kw=Zscaler">Zscaler</a> <a href="/market/?kw=Splunk">Splunk</a> <a href="/market/?kw=CrowdStrike">CrowdStrike</a></p>
+      <p class="mh-note" id="mh-note">Type a product, a company or an agency. Searches go to USAspending.gov.</p>
+    </section>
     <section class="home-sec" id="numbers" aria-labelledby="numbers-h">
       <span class="overline">Already know the problem?</span>
       <h2 class="home-h" id="numbers-h">Run the numbers.</h2>
@@ -241,6 +293,105 @@ window.QB_BUILD = '__BUILD__';
 // the Tools menu closes on an outside tap or Escape (the tool pages get this from their engines)
 document.addEventListener('click', (e) => { document.querySelectorAll('details.menu[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; }); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.querySelectorAll('details.menu[open]').forEach(d => { d.open = false; d.querySelector('summary').focus(); }); });
+</script>
+<script>
+/* The federal market on the home page. First visit: an example market saved into the page at build time
+   (market-snapshot.json, so nothing is fetched). After someone saves a territory in Market Check: their own
+   territory, from the summary Market Check keeps in this browser. Searching goes to /market/. */
+(() => {
+  'use strict';
+  const SNAP = __MARKET__;
+  const body = document.getElementById('mh-body'); if (!body) return;
+  const track = (n) => { if (typeof window.qbTrack === 'function') window.qbTrack(n); else (window.qbTrackQ = window.qbTrackQ || []).push(n); };
+  const el = (tag, attrs, ...kids) => { const n = document.createElement(tag); for (const k in attrs || {}) { if (attrs[k] != null) n.setAttribute(k, attrs[k]); } n.append(...kids.flat().filter(x => x != null)); return n; };
+  const money = (n) => { const a = Math.abs(n), t = (v, d) => v.toFixed(d).replace(/\.?0+$/, '');
+    return a >= 1e9 ? '$' + t(a / 1e9, a >= 1e10 ? 1 : 2) + 'B' : a >= 1e6 ? '$' + t(a / 1e6, a >= 1e7 ? 1 : 2) + 'M' : a >= 1e4 ? '$' + Math.round(a / 1e3) + 'K' : '$' + Math.round(a).toLocaleString('en-US'); };
+  const day = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : ''; };
+  const askMark = (words, ev) => { const t = document.getElementById('askText'); if (!t) { location.href = '/ask-mark/#draft=' + encodeURIComponent(words); return; }
+    t.value = words; t.dispatchEvent(new Event('input', { bubbles: true })); t.scrollIntoView({ behavior: 'smooth', block: 'center' }); t.focus({ preventScroll: true }); track(ev); };
+  document.getElementById('mh-form').addEventListener('submit', (e) => { if (!document.getElementById('mh-q').value.trim()) { e.preventDefault(); location.href = '/market/'; } track('home_market_search'); });
+
+  let sum = null; try { sum = JSON.parse(localStorage.getItem('fs.terrSum') || 'null'); } catch (e) {}
+  if (sum && sum.name && sum.sum >= 0) {            /* a returning visitor: their territory */
+    document.getElementById('mh-over').textContent = 'Your territory';
+    document.getElementById('market-h').textContent = sum.name;
+    const max = Math.max(1, ...(sum.quarters || []).map(q => q.s));
+    body.append(el('div', { class: 'mh-card' },
+      el('p', { class: 'mh-big' }, money(sum.sum)),
+      el('p', { class: 'mh-sub' }, 'ends in the next 12 months, across ' + sum.n + (sum.n === 1 ? ' contract and ' : ' contracts and ') + sum.offices + ' buying offices.'),
+      sum.verdict ? el('p', { class: 'mh-verdict' }, sum.verdict) : null,
+      el('div', { style: 'margin-top:14px' }, (sum.quarters || []).map(q => el('div', { class: 'mh-q' },
+        el('span', {}, el('b', {}, q.k), el('small', {}, q.l)), el('span', { class: 'tr' }, el('i', { style: 'width:' + (q.s / max * 100) + '%' })),
+        el('span', { class: 'am' }, q.n ? money(q.s) : '', el('small', {}, q.n ? q.n + (q.n === 1 ? ' contract' : ' contracts') : 'none'))))),
+      el('div', { class: 'mh-acts' }, el('a', { class: 'mh-btn', href: '/market/?view=territory' }, 'Open your territory'),
+        (() => { const b = el('button', { class: 'mh-btn', type: 'button' }, 'Ask Mark about it');
+          b.addEventListener('click', () => askMark("Here's my federal territory: " + sum.name + '. ' + money(sum.sum) + ' in contracts ends in the next 12 months across ' + sum.n + ' contracts and ' + sum.offices + ' buying offices.' + (sum.quota ? ' My quota is ' + money(sum.quota) + '.' : '') + ' What would you do first?', 'home_market_ask')); return b; })())));
+    document.getElementById('mh-q').placeholder = 'Check another market';
+    document.getElementById('mh-note').textContent = 'From your last visit to Market Check on ' + day(sum.at) + ". Saved in this browser only. It counts full contract values, so it's a ceiling, not a forecast.";
+    return;
+  }
+  /* one example or several: {asOf, markets:[{label, kw, what, naics, naicsLabel, scanned, rows}]}; the older single-market shape still works */
+  const MARKETS = (SNAP && Array.isArray(SNAP.markets) ? SNAP.markets : SNAP && Array.isArray(SNAP.rows) ? [SNAP] : []).filter(m => m && Array.isArray(m.rows) && m.rows.some(r => r[3] > 0));
+  if (!MARKETS.length) return;                    /* no example built in: the box alone */
+  const cap = (s) => String(s).replace(/\b[A-Z][A-Z'&.]+\b/g, w => w.length <= 3 ? w : w[0] + w.slice(1).toLowerCase());
+  const ABBR = { 'Health and Human Services': 'HHS', 'Veterans Affairs': 'VA', 'Homeland Security': 'DHS', 'General Services Administration': 'GSA', 'National Aeronautics and Space Administration': 'NASA', 'Social Security Administration': 'SSA', 'Agriculture': 'USDA', 'Housing and Urban Development': 'HUD', 'Transportation': 'DOT', 'Defense Information Systems Agency': 'DISA' };
+  const label = (n, w) => { if (w >= 170) return n; const short = n.replace(/^Department of (the )?/, ''); return w < 110 && ABBR[short] ? ABBR[short] : short; };
+  const today = new Date().toISOString().slice(0, 10), y = new Date(); y.setFullYear(y.getFullYear() + 1); const cut = y.toISOString().slice(0, 10);
+  const tree = el('div', { class: 'mh-tree', role: 'list' }), big = el('p', { class: 'mh-big' }), sub = el('p', { class: 'mh-sub' }), facts = el('ul', { class: 'mh-facts' });
+  const open = el('a', { class: 'mh-btn' }, 'Open this market'), askBtn = el('button', { class: 'mh-btn', type: 'button' }, 'Ask Mark about this market');
+  let cur = null;
+  const draw = () => {
+    const ags = cur.ags, link = cur.link;
+    const keep = innerWidth <= 600 ? 9 : 13, list = ags.length > keep + 1 ? [...ags.slice(0, keep), { name: 'Other (' + (ags.length - keep) + ')', other: true, v: ags.slice(keep).reduce((t, o) => t + o.v, 0) }] : ags;
+    let x = 0, yy = 0, w = tree.clientWidth, h = tree.clientHeight, rest = list.map(o => ({ o, a: o.v * w * h / list.reduce((t, q) => t + q.v, 0) })); const out = [];
+    while (rest.length) {                        /* squarified treemap */
+      const side = Math.min(w, h), worst = (r) => { const s = r.reduce((t, q) => t + q.a, 0); return Math.max(side * side * Math.max(...r.map(q => q.a)) / (s * s), s * s / (side * side * Math.min(...r.map(q => q.a)))); };
+      let k = 1; while (k < rest.length && worst(rest.slice(0, k + 1)) <= worst(rest.slice(0, k))) k++;
+      const row = rest.slice(0, k), s = row.reduce((t, q) => t + q.a, 0);
+      if (w >= h) { const rw = s / h; let p = yy; for (const q of row) { out.push({ o: q.o, x, y: p, w: rw, h: q.a / rw }); p += q.a / rw; } x += rw; w -= rw; }
+      else { const rh = s / w; let p = x; for (const q of row) { out.push({ o: q.o, x: p, y: yy, w: q.a / rh, h: rh }); p += q.a / rh; } yy += rh; h -= rh; }
+      rest = rest.slice(k);
+    }
+    tree.replaceChildren(...out.map((t, i) => {
+      const o = t.o, tw = t.w - 2, th = t.h - 2, fs = Math.max(12, Math.min(30, Math.sqrt(tw * th) / 7.5));
+      const href = o.other ? link : link + (o.top && o.top !== o.name ? '&office=' + encodeURIComponent(o.name) + '&officeTop=' + encodeURIComponent(o.top) : '&agency=' + encodeURIComponent(o.name));
+      const a = el('a', { class: 'mh-tile' + (o.other ? ' other' : ''), role: 'listitem', href, style: 'left:' + t.x + 'px;top:' + t.y + 'px;width:' + tw + 'px;height:' + th + 'px;--c:var(--mhc' + (o.other ? 0 : Math.min(i + 1, 9) > 8 ? 0 : i + 1) + ');--d:' + Math.min(i * 45, 540) + 'ms',
+        'aria-label': cap(o.name) + ', ' + money(o.v) + '. Open in Market Check.' },
+        tw >= 60 && th >= 44 ? el('b', { style: 'font-size:' + Math.max(11, Math.min(20, fs * .62)) + 'px' }, label(cap(o.name), tw)) : el('i'),
+        tw >= 46 && th >= 22 ? el('span', { style: 'font-size:' + Math.min(fs, tw / 4.6) + 'px' }, money(o.v)) : null);
+      a.addEventListener('click', () => track('home_market_tile'));
+      return a;
+    }));
+  };
+  const show = (m) => {                           /* rows are [buyer, department, vendor, amount, end date] */
+    const rows = m.rows.filter(r => r[3] > 0), total = rows.reduce((t, r) => t + r[3], 0), kw = m.kw || 'cloud';
+    const what = (m.naicsLabel ? m.naicsLabel + ' ' : '') + 'contracts that mention ' + (m.what || kw), link = '/market/?kw=' + encodeURIComponent(kw) + (m.naics ? '&naics=' + encodeURIComponent(m.naics) : '');
+    const group = (i) => { const g = new Map(); for (const r of rows) { const k = r[i] || 'Not reported'; const o = g.get(k) || { name: k, v: 0, n: 0, top: r[1] }; o.v += r[3]; o.n++; g.set(k, o); } return [...g.values()].sort((a, b) => b.v - a.v); };
+    const ags = group(0), vendors = group(2), exp = rows.filter(r => r[4] && r[4] >= today && r[4] <= cut), expSum = exp.reduce((t, r) => t + r[3], 0);
+    const top3 = Math.round(vendors.slice(0, 3).reduce((t, o) => t + o.v, 0) / total * 100);
+    cur = { ags, link, ask: "Here are the federal " + what + ': ' + money(total) + ' in active contracts across ' + ags.length + ' agencies and ' + vendors.length + ' vendors. ' +
+      (exp.length ? money(expSum) + ' of it reaches its current end date in the next 12 months. ' : '') + 'The top 3 vendors hold ' + top3 + '%. Where would you start if you were selling into it?' };
+    big.textContent = money(total); sub.textContent = 'in active federal ' + what + ', across ' + ags.length + ' agencies and ' + vendors.length + ' vendors.';
+    tree.setAttribute('aria-label', 'Agencies with ' + what + ', sized by contract value');
+    facts.replaceChildren(...[
+      exp.length ? el('li', {}, money(expSum) + ' of it reaches its current end date in the next 12 months. Some will be extended, some recompeted.') : null,
+      vendors.length > 3 ? el('li', {}, 'The top 3 vendors hold ' + top3 + '%. ' + cap(vendors[0].name) + ' leads with ' + money(vendors[0].v) + '.') : null].filter(Boolean));
+    open.href = link;
+    document.getElementById('mh-note').textContent = 'An example: ' + what + ', from USAspending.gov on ' + day(m.asOf || SNAP.asOf) + '. Full contract values for the largest ' + (m.scanned || rows.length) + ' contracts funded in the past 12 months. Type what you sell to see yours. Searches go to USAspending.gov.';
+    draw();
+  };
+  askBtn.addEventListener('click', () => askMark(cur.ask, 'home_market_ask'));
+  const tabs = MARKETS.length > 1 ? el('div', { class: 'mh-tabs', role: 'group', 'aria-label': 'Example market' }, MARKETS.map((m, i) => {
+    const b = el('button', { type: 'button', 'aria-pressed': i ? 'false' : 'true' }, m.label || m.kw);
+    b.addEventListener('click', () => { for (const o of tabs.children) o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); show(m); track('home_market_tab'); });
+    return b; })) : null;
+  body.append(el('div', { class: 'mh-card', style: '--mhc0:#9AA6A0;--mhc1:#257de0;--mhc2:#f47230;--mhc3:#00b894;--mhc4:#f2a600;--mhc5:#ee7fac;--mhc6:#008a17;--mhc7:#6a4ce2;--mhc8:#ec4647' },
+    tabs, big, sub, tree, facts, el('div', { class: 'mh-acts' }, open, askBtn)));
+  show(MARKETS[0]);
+  let rw = tree.clientWidth, rt; addEventListener('resize', () => { if (tree.clientWidth !== rw) { rw = tree.clientWidth; clearTimeout(rt); rt = setTimeout(draw, 120); } });
+  if ('IntersectionObserver' in window) { const io = new IntersectionObserver((es) => { if (es.some(e => e.isIntersecting)) { tree.classList.add('in'); io.disconnect(); } }, { threshold: .25 }); io.observe(tree); }
+  else tree.classList.add('in');
+})();
 </script>
 </body>
 </html>

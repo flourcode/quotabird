@@ -1009,7 +1009,11 @@ def shorts_strip():
 
 # ────────────────────────────── HOME ──────────────────────────────
 # The home page source lives in home.src.html; this fills in the note list and build stamp.
-home = open('home.src.html').read().replace('__NOTES__', home_notes()).replace('__NOTECOUNT__', str(len(NOTES))).replace('__BUILD__', BUILD).replace('<!--shorts-->', shorts_strip())
+# The home page's example market: market-snapshot.json, made by running market-snapshot.console.js in a browser console.
+# Without the file the home page shows the search box alone; nothing made up is ever shown.
+try: _market = json.dumps(json.load(open('market-snapshot.json', encoding='utf-8')), separators=(',', ':')).replace('</', '<\\/')
+except FileNotFoundError: _market = 'null'
+home = open('home.src.html').read().replace('__MARKET__', _market).replace('__NOTES__', home_notes()).replace('__NOTECOUNT__', str(len(NOTES))).replace('__BUILD__', BUILD).replace('<!--shorts-->', shorts_strip())
 open('index.html', 'w').write(home)
 # /tools/: every calculator and check, the shelves that used to be the home page (Ask Mark is the front door now)
 os.makedirs('tools', exist_ok=True)

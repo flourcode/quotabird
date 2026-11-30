@@ -527,3 +527,19 @@ Live federal market search from USAspending.gov: treemap and money flow, the awa
 - **It calls `api.usaspending.gov` from the browser.** This is the one tool where what you type leaves the device (to USAspending.gov, never to QuotaBird). The page footer says so. **The privacy page and the "Does anything I enter leave my device?" answers have not been updated yet.**
 - **Hand-offs:** Deal Check (`/deal/#` plus five y/s/n letters; Path and Now are pre-set from the record), Pipeline Check (`/pipeline/#t=<quota>&p=<starred targets>` and a CSV with amount, stage and close date), Quota Case (`/quota-case/#territory`), Ask Mark (`/ask-mark/#draft=`). The territory quota reads and writes `quota` in `qb-numbers`.
 - **Not done:** a share card (it uses `card.jpg`), FAQ and structured data, partner check, account plan and meeting prep from the record. Tested only against stand-in API responses; `tests/` has not been run against it.
+
+## Market on the home page (added Nov 30)
+
+Below the Ask Mark hero and above "Run the numbers", `home.src.html` has a `#market` section ("Who's buying what you sell?"). The hero is unchanged; a quiet link under the chat examples jumps to it.
+
+- **First visit:** an example market drawn from `market-snapshot.json`, which `make-tools.py` writes into the page as `__MARKET__`. Nothing is fetched on the home page. **Without the file the section shows the search box alone; never ship made-up numbers.** Make or refresh the file by pasting `market-snapshot.console.js` into a browser console; it copies the snapshot to the clipboard. The page labels it as an example with its date, so refresh it when you rebuild.
+- **Returning visitor:** if Market Check has saved a territory, the section shows that instead, from the `fs.terrSum` summary Market Check keeps in the browser (no API call). "Open your territory" goes to `/market/?view=territory`.
+- **Searching** submits to `/market/?kw=...`; tiles link to `/market/` with the agency or office filled in. "Ask Mark about this market" puts the facts into the hero's box.
+- The section's styles and script are inline in `home.src.html`, all prefixed `mh-`. `amplify.yml` strips the snapshot and the console script at deploy.
+
+## Market Check: "Who carries it" and keyword aliases
+
+- A keyword search on contracts shows a "Who carries it" list under the quick take: the companies holding the matching contracts, each with its share and the agencies buying through it. Tapping a company or an agency narrows the search.
+- When the search is a product name, contracts held by the maker itself are tagged Direct and the summary splits direct from partner money. The maker is read from `MAKER` in `market.src.html`, or from the first word of a single keyword unless it's in `GENERIC`.
+- `ALIAS` expands what sellers type into what contracts say: AI, AWS, Azure, GCP, cyber, M365 and a few more. Add to it there.
+- End dates from USAspending are the current period of performance. Copy says "current end date", never "expires".

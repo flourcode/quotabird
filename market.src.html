@@ -103,6 +103,21 @@ a{color:var(--stamp)}
 .terr h2{font-size:1.5rem;font-stretch:108%;margin:0 0 4px;line-height:1.2}
 .terr .sub{color:var(--muted);margin:0}
 .thead{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;justify-content:space-between}
+.chan{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:16px 18px;margin:0 0 20px}
+.chan h2{margin:0 0 4px;font-size:1.25rem;font-stretch:108%;line-height:1.2}
+.chan>p{margin:0 0 12px;color:var(--muted);font-size:.9375rem;max-width:70ch}
+.chan ol{list-style:none;margin:0;padding:0}
+.chan li{padding:12px 0;border-top:1px solid var(--line)}
+.chan .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.chan .who{background:none;border:0;padding:0;text-align:left;font-weight:650;font-size:1.05rem;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;min-width:0}
+.chan .tag{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:var(--stamp-soft,var(--line));color:var(--stamp);font-size:.75rem;font-weight:650;vertical-align:2px}
+.chan .amt{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chan .amt small{font-weight:500;color:var(--muted);margin-left:6px}
+.chan .cbar{height:6px;border-radius:3px;background:var(--line);margin:8px 0;overflow:hidden}
+.chan .cbar i{display:block;height:100%;border-radius:3px;background:var(--stamp)}
+.chan .via{display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--muted);font-size:.875rem}
+.chan .via .chip{padding:4px 10px;font-size:.875rem;min-height:32px}
+.chan .more{margin-top:10px}
 .tcard{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:16px 18px;margin-top:14px;min-width:0}
 .tcard h3{margin:0 0 10px;font-size:1.05rem;font-stretch:108%}
 .tbig{font-size:clamp(1.9rem,1.3rem + 2.2vw,3rem);font-weight:780;font-stretch:112%;letter-spacing:-.02em;line-height:1.05;margin:0}
@@ -344,7 +359,7 @@ select.plain{padding-right:8px}
 .seg{border:0;background:var(--seg);border-radius:999px;padding:3px}
 .seg button{border-radius:999px}
 .seg button[aria-pressed="true"]{background:var(--sel);color:var(--on-sel)}
-.viz,.sheet,.tcard,.take article{border:0;border-radius:var(--shape-m,16px)}
+.viz,.sheet,.tcard,.chan,.take article{border:0;border-radius:var(--shape-m,16px)}
 .shead{border-radius:var(--shape-m,16px) var(--shape-m,16px) 0 0}
 .sugg{border:0;border-radius:var(--shape-m,16px);background:var(--page,#fff);box-shadow:0 12px 36px rgba(11,18,21,.22)}
 .grp,.qrow .track,.mrow .track{background:var(--seg)}
@@ -356,7 +371,7 @@ select.plain{padding-right:8px}
 .quota-in:focus{outline:none;border-color:var(--ink)}
 dialog.drawer{background:var(--page,#fff);border-left:0}
 .dhead{background:var(--page,#fff)}
-.sentence,.vtotal,.tbig,.big,.dbody h2,.take h3,.tcard h3,.terr h2,.note h2{font-stretch:normal;letter-spacing:-.025em}
+.sentence,.vtotal,.tbig,.big,.dbody h2,.take h3,.chan h2,.tcard h3,.terr h2,.note h2{font-stretch:normal;letter-spacing:-.025em}
 .toast,.tip{border-radius:12px}
 footer{padding-bottom:8px}
 </style>
@@ -451,6 +466,7 @@ footer{padding-bottom:8px}
     </section>
 
     <section class="take" id="take" aria-label="Quick take" hidden></section>
+    <section class="chan" id="chan" aria-label="Who carries it" hidden></section>
     <section class="terr" id="terr" aria-label="Your territory" hidden></section>
 
     <section class="sheet" aria-label="Results">
@@ -613,6 +629,7 @@ const dealAns = {};
 const QB = "";
 let vizRows = [], vz = {chart:"tree", dim:0, ...store.get("fs.viz", {})};
 let view = "search";
+try { if (new URLSearchParams(location.search).get("view") === "territory") view = "territory"; } catch {}
 let rows = [], page = 1, hasNext = false, loading = false, appending = false, ctl = null, current = null;
 const seen = new Set();
 const visible = () => {
@@ -719,6 +736,17 @@ async function awardSearch(body, signal) {      // "Awarding Office" is the one 
   try { return await send(); }
   catch (e) { if (!noOffice && (e.status === 400 || e.status === 422) && body.fields.includes("Awarding Office")) { noOffice = true; return send(); } throw e; }
 }
+const ALIAS = {ai:["artificial intelligence","machine learning","generative AI"], "gen ai":["generative AI","large language model"], genai:["generative AI","large language model"], ml:["machine learning"],
+  aws:["amazon web services","AWS"], azure:["microsoft azure","azure"], gcp:["google cloud"], m365:["microsoft 365","office 365"], o365:["microsoft 365","office 365"],
+  cyber:["cybersecurity","cyber security"], "zero trust":["zero trust","zero-trust"], ztna:["zero trust"], palo:["palo alto networks"], "palo alto":["palo alto networks"]};
+const MAKER = {"amazon web services":"amazon", aws:"amazon", "microsoft azure":"microsoft", azure:"microsoft", "microsoft 365":"microsoft", "office 365":"microsoft", "google cloud":"google", "palo alto networks":"palo alto"};
+const GENERIC = new Set(["cloud","cyber","cybersecurity","security","data","software","zero","artificial","machine","generative","network","digital","information","federal","technology","systems","services","support","analytics","identity","enterprise","managed"]);
+function makerOf(terms) {           // the company that makes what was searched, when the search is a product name: its own contracts are direct, the rest is the channel
+  for (const t of terms) { const k = t.toLowerCase(); if (MAKER[k]) return MAKER[k]; }
+  if (terms.length !== 1) return "";
+  const w = terms[0].toLowerCase().split(/\s+/)[0];
+  return w.length >= 4 && !GENERIC.has(w) ? w : "";
+}
 function parseKw() {              // reads the keyword box: commas = or, AND narrows, codes and agency names are recognised
   const out = {keywords:[], naics:[], psc:[], agencies:[], must:[], notes:[]};
   let text = false;
@@ -729,7 +757,7 @@ function parseKw() {              // reads the keyword box: commas = or, AND nar
     else if (TERR[low]) { for (const n of TERR[low].names) out.agencies.push({type:"awarding", tier:"toptier", name:n}); out.notes.push("Agencies: " + TERR[low].label); }
     else if (resolveAgency(part)) { const a = resolveAgency(part); out.agencies.push(a); out.notes.push((a.tier === "subtier" ? "Office: " : "Agency: ") + a.name); }
     else {
-      const terms = part.split(",").map(t => t.trim()).filter(t => t.length >= 3);
+      const terms = [...new Set(part.split(",").map(t => t.trim()).flatMap(t => ALIAS[t.toLowerCase()] || [t]))].filter(t => t.length >= 3);
       if (!terms.length) continue;
       if (!text) { text = true; out.keywords = terms; if (terms.length > 1) out.notes.push("Any of: " + terms.join(", ")); }
       else { out.must.push(terms.map(t => t.toLowerCase())); out.notes.push("Loaded rows that also mention " + terms.join(" or ")); }
@@ -913,7 +941,7 @@ function drawTake(data, total, sub) {          // four plain facts computed from
   if (exp.length && f.mode !== "ending") {
     const sum = exp.reduce((t, r) => t + r.amount, 0);
     cards.push([money(sum) + " in " + exp.length + " " + (exp.length === 1 ? K.noun : K.label.toLowerCase()) + " ends within 12 months",
-      "That is " + pct(sum) + " of the money here. Largest: " + nice(exp[0].vendor) + ", " + money(exp[0].amount) + ", ending " + day(exp[0].endDate) + ".",
+      "That is " + pct(sum) + " of the money here. Largest: " + nice(exp[0].vendor) + ", " + money(exp[0].amount) + ", ending " + day(exp[0].endDate) + ". End dates are the current period, so some will be extended.",
       CAN_END.includes(f.kind) ? ["Show what's ending", () => { f.mode = "ending"; f.horizon = "12"; f.sort = "date"; commit(); }] : null]);
   }
   const recs = agg(data, 2), top3 = recs.slice(0, 3).reduce((t, o) => t + o.value, 0);
@@ -924,6 +952,33 @@ function drawTake(data, total, sub) {          // four plain facts computed from
   if (offs.length > 1) cards.push([nice(offs[0].name) + " is the biggest buying office", money(offs[0].value) + " across " + offs[0].count + (offs[0].count === 1 ? " award, " : " awards, ") + pct(offs[0].value) + " of the total.", pick(1, offs[0], false) ? ["Show this office", pick(1, offs[0], false)] : null]);
   box.replaceChildren(...cards.map(([h, p, act]) => el("article", {}, el("h3", {}, h), el("p", {}, p), act ? el("button", {class:"plain", onclick: act[1]}, act[0]) : null)));
   box.hidden = !cards.length;
+}
+function drawChannel(data, total, sub) {       // a product or keyword search, turned around: who holds the contracts, and which agencies buy through each
+  const box = $("chan"), terms = parseKw().keywords;
+  if (sub || !terms.length || f.recipient || f.kind !== "contracts" || data.length < 3) { box.hidden = true; return; }
+  const recs = agg(data, 2); if (recs.length < 2) { box.hidden = true; return; }
+  const maker = makerOf(terms), isDirect = o => maker && nice(o.name).toLowerCase().startsWith(maker);
+  const direct = recs.filter(isDirect).reduce((t, o) => t + o.value, 0), pct = v => (Math.round(v / total * 100) || "<1") + "%";
+  const typed = f.kw.trim(), name = terms.length === 1 ? "\u201c" + terms[0] + "\u201d" : typed.length <= 24 && !/,| AND /.test(typed) ? "\u201c" + typed + "\u201d" : "it";
+  const lead = !maker ? recs.length + " companies hold the contracts that mention " + name + ". Tap one to see its contracts, or an agency to see what it buys through that company."
+    : direct > 0 ? pct(total - direct) + " of the money goes through partners and " + pct(direct) + " is bought direct. Tap a company to see its contracts, or an agency to see what it buys through that company."
+    : "None of these contracts is held by the maker itself: it's all bought through partners. Tap a company to see its contracts, or an agency to see what it buys through that company.";
+  const row = o => {
+    const ags = Object.keys(o.by).sort((a, b) => o.by[b] - o.by[a]), rowsOf = data.filter(r => (r.vendor || r.recipient) === o.name);
+    const go = a => () => { const r = rowsOf.find(x => svc(x) === a) || o.row;
+      if (r.agency === a || !r.subAgency) { f.agency = a; f.office = f.officeTop = ""; } else { f.agency = ""; f.office = a; f.officeTop = r.agency; }
+      f.bo = ""; onlyRecipient(r.uei || r.recipient, r.recipient); };
+    return el("li", {},
+      el("div", {class:"top"}, el("span", {}, el("button", {class:"who", onclick: () => onlyRecipient(o.row.uei || o.row.recipient, o.row.recipient)}, nice(o.name)), isDirect(o) ? el("span", {class:"tag"}, "Direct") : null),
+        el("span", {class:"amt"}, money(o.value), el("small", {}, pct(o.value) + ", " + o.count + (o.count === 1 ? " contract" : " contracts")))),
+      el("div", {class:"cbar"}, el("i", {style:"width:" + Math.max(1, o.value / recs[0].value * 100) + "%"})),
+      el("div", {class:"via"}, el("span", {}, "Sells to"), ...ags.slice(0, 3).map(a => el("button", {class:"chip", onclick: go(a)}, a.replace(/^Department of (the )?/, "") + " " + money(o.by[a]))), ags.length > 3 ? el("span", {}, "+" + (ags.length - 3) + " more") : null));
+  };
+  let all = false;
+  const paint = () => box.replaceChildren(el("h2", {}, "Who carries " + name), el("p", {}, lead),
+    el("ol", {}, ...(all ? recs.slice(0, 40) : recs.slice(0, 6)).map(row)),
+    recs.length > 6 ? el("button", {class:"plain more", onclick: () => { all = !all; paint(); }}, all ? "Show fewer" : "Show " + Math.min(recs.length, 40) + " companies") : null);
+  paint(); box.hidden = false;
 }
 function drawAlso(data) {                       // searches worth trying next, taken from what this one returned
   const box = $("also"), kw = f.kw.trim().toLowerCase();
@@ -1036,14 +1091,14 @@ function drawFlow(box, data, total, labels, sub) {
 function drawViz() {
   const sec = $("market"), data = vizRows.filter(r => r.amount > 0 && r.kind === f.kind && (!f.bo || r.office === f.bo));
   $("tip").hidden = true;
-  if (view !== "search" || !data.length) { sec.hidden = $("take").hidden = $("also").hidden = true; return; }
+  if (view !== "search" || !data.length) { sec.hidden = $("take").hidden = $("chan").hidden = $("also").hidden = true; return; }
   sec.hidden = false;
   const K = KINDS[f.kind], sub = !!K.sub, labels = sub ? ["Agencies","Primes","Subcontractors"] : ["Agencies","Offices","Recipients"];
   const total = data.reduce((t, r) => t + r.amount, 0), ags = agg(data, 0), recs = agg(data, 2);
   for (const a of ags) if (!(a.name in hueOf)) hueOf[a.name] = hueN < 8 ? ++hueN : 0;
-  drawTake(data, total, sub); drawAlso(data);
+  drawTake(data, total, sub); drawChannel(data, total, sub); drawAlso(data);
   $("v-total").textContent = money(total);
-  $("v-sub").textContent = ags.length + (ags.length === 1 ? " agency, " : " agencies, ") + recs.length + " " + (recs.length === 1 ? labels[2].slice(0, -1) : labels[2]).toLowerCase() + ", " + data.length + " " + (data.length === 1 ? K.noun : K.label.toLowerCase()) + (f.kw.trim() ? " for \u201c" + f.kw.trim() + "\u201d" : "") + ".";
+  $("v-sub").textContent = ags.length + (ags.length === 1 ? " agency, " : " agencies, ") + recs.length + " " + (recs.length === 1 ? labels[2].slice(0, -1) : labels[2]).toLowerCase() + ", " + data.length + " " + (data.length === 1 ? K.noun : K.label.toLowerCase()) + (f.kw.trim() ? " mentioning \u201c" + f.kw.trim() + "\u201d" : "") + ".";
   $("v-note").textContent = (f.mode === "ending" ? "Covers the " + K.label.toLowerCase() + " listed below, ending " + optText("f-horizon", f.horizon).replace("the next", "within") + "."
     : f.mode === "market" ? "Covers the " + K.label.toLowerCase() + " listed below: " + (sub ? "the largest from the past 12 months." : "still running, from the " + scanned + " largest funded in the past 12 months.")
     : data.length >= 100 ? "Covers the 100 largest " + K.label.toLowerCase() + " in this search, not every match." : "Covers every " + K.noun + " in this search.") +
@@ -1326,6 +1381,9 @@ function renderTerritory() {
   if (tState === "loading") { box.append(el("div", {class:"tcard"}, el("p", {class:"sub", role:"status"}, "Pulling the largest contracts in your territory from USAspending.gov…"), el("div", {class:"skel", style:"margin-top:12px"}), el("div", {class:"skel"}))); return; }
   if (tState === "error") { box.append(el("div", {class:"tcard"}, el("h3", {style:"color:var(--bad)"}, "Couldn't reach USAspending.gov"), el("p", {class:"sub"}, "The territory couldn't be loaded. Check your connection, then try again."), el("div", {class:"tacts"}, el("button", {class:"primary", onclick: () => { tFor = ""; renderTerritory(); }}, "Try again")))); return; }
   const t = terrFacts(), qs = quarters(), max = Math.max(1, ...qs.map(q => q.sum));
+  // a short summary other pages can show without calling the API again
+  store.set("fs.terrSum", {name: terr.name, sum: t.sum, n: t.yr.length, offices: t.offices.length, holders: t.holders.length, quota: terr.quota || 0,
+    verdict: spendVerdict(t.sum, terr.quota), quarters: qs.slice(0, 4).map(q => ({k:q.key, l:q.label, s:q.sum, n:q.rows.length})), scanned: tScanned, at: iso(new Date())});
   if (!tRows.length) { box.append(el("div", {class:"tcard"}, el("h3", {}, "Nothing is ending in this territory in the next two years"), el("p", {class:"sub"}, "None of the " + tScanned + " largest contracts here has an end date in that window. Widen the territory, or open it as a search to see what's active."))); return; }
 
   box.append(el("div", {class:"tcard"},
@@ -1570,7 +1628,7 @@ $("f-mode").addEventListener("change", e => { f.mode = e.target.value; onMode();
 /* search box with agency and recipient suggestions */
 const kwBox = $("f-kw"), sugg = $("sugg");
 let sgTimer, sgCtl, sgItems = [], sgAt = -1;
-const EXAMPLES = ["Cloud","Zero Trust","Cybersecurity","541512","DHS AND Splunk"];
+const EXAMPLES = ["AI","Cloud","Zero Trust","AWS","ServiceNow","DHS AND Splunk"];
 function runKeyword(text) { track("market_search"); f.kw = text.trim(); f.bo = ""; view = "search"; closeSugg(); kwBox.blur(); commit(); }
 function closeSugg() { sugg.hidden = true; sgItems = []; sgAt = -1; if (sgCtl) sgCtl.abort(); }
 function showSugg(groups) {
