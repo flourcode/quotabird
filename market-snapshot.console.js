@@ -37,7 +37,7 @@
     try {
       const all = await fetchAll(m.keywords, NAICS, 2), act = active(all);
       const rows = act.map(r => { const top = r['Awarding Agency'] || '', sub = r['Awarding Sub Agency'] || '';
-        return [/defense/i.test(top) && sub ? sub : top, top, clean(r['Recipient Name']), Math.round(r['Award Amount']), r['End Date'] ? String(r['End Date']).slice(0, 10) : '']; });
+        return [/defense/i.test(top) && sub ? sub : top, top, clean(r['Recipient Name']), Math.round(r['Award Amount']), r['End Date'] ? String(r['End Date']).slice(0, 10) : '', sub || top]; });
       let year = 0;                              // what was obligated in the last 12 months on every match, from USAspending's own totals
       try { const res = await fetch('https://api.usaspending.gov/api/v2/search/spending_over_time/', { method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ group: 'fiscal_year', filters: { time_period: [{ start_date: iso(start), end_date: iso(end) }], award_type_codes: ['A','B','C','D'], keywords: m.keywords, naics_codes: { require: [NAICS] } } }) });

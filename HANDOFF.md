@@ -689,3 +689,16 @@ Still open: the DIB Jobs employer view, a share image for Market Check, and a qu
 - Market Check headings use the site's weight (900/800, tight tracking), including the filter sentence.
 - Pills on a card are the page colour (`--pill`), on Market Check and on the home card, so they stand off the card.
 - All of the Market Check rules live at the end of the CSS block in `port.py` ("One system with the rest of the site").
+
+## Dec 1: "follow the money" on the home page
+
+- Tagline: "Helping federal sellers follow the money." (home, and the small line on `card.jpg` / `card-home-b.jpg`).
+- The home market card draws a two-column money flow (agencies to vendors) instead of the treemap, for Cloud, AI, Cyber and the "Yours" tab. Two columns because the built-in snapshot rows carry buyer and vendor only, and two columns fit a phone without sideways scrolling. Market Check still has both the treemap and the three-column flow.
+- Bands are to scale; the smallest blocks are padded to 18px so every block is labelled. Agency blocks open that agency in Market Check, vendor blocks open `/market/?company=`.
+- `VSHORT` in `home.src.html` holds short vendor names (GDIT, SAIC, IBM...) used only when the full name doesn't fit.
+
+## Dec 1: offices in the home money flow
+
+- Wide screens (over 700px) draw three columns: agencies, offices (the awarding sub-agency), awardees. Phones draw two: agencies to awardees.
+- Rows gained a sixth value, the buying office: `[buyer, department, vendor, amount, end date, office]`. The live refresh, `market-snapshot.console.js` and the saved-account summary all write it. Rows without it (the Dec 1 `market-snapshot.json`) draw two columns until the live figures arrive; rerun the console script to give the snapshot offices too.
+- Live results are cached under `qb-live2-<label>` (was `qb-live-`).

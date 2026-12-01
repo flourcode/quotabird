@@ -112,13 +112,13 @@ arg = sys.argv[1] if len(sys.argv) > 1 else 'home'
 # Ask Mark: the same white page and chunky headline, but the right-hand card is a two-turn chat, the way the
 # page looks after the first answer. The exchange is real Mark voice, picked for the person who's had the week.
 ASKCARDS = {
-  'home': dict(out='card.jpg', wordmark='USEFUL TOOLS FOR FEDERAL SELLERS',
+  'home': dict(out='card.jpg', wordmark='HELPING FEDERAL SELLERS FOLLOW THE MONEY',
     headline="Manage up\nbefore you're\nmanaged out.",
     dek="Preflight your hard conversations: the forecast call, a slipped deal, your quota pushback.",
     url='quotabird.com',
     you='My manager wants to know what I can pull forward.',
     mark="Tell him what's real first. Pulling in a deal the customer isn't ready for just moves the slip to next quarter."),
-  'home-b': dict(out='card-home-b.jpg', wordmark='USEFUL TOOLS FOR FEDERAL SELLERS',
+  'home-b': dict(out='card-home-b.jpg', wordmark='HELPING FEDERAL SELLERS FOLLOW THE MONEY',
     headline='Got a sales\nproblem?\nAsk Mark.',
     dek="Twenty years of federal sales in a chatbot. He'll tell you what he thinks. Free.",
     url='quotabird.com',

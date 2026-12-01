@@ -201,7 +201,7 @@
 <div class="wrap wide">
   <header class="appbar"></header>
   <div class="front front-ask" id="front">
-    <p class="tagline">Useful tools for federal sellers.</p>
+    <p class="tagline">Helping federal sellers follow the money.</p>
     <h1>Ask the hard questions before your boss does.</h1>
     <div class="mark-intro"><img src="mark.jpg" alt="Mark Flournoy" width="44" height="44" loading="eager"><p class="dek">Deal going sideways? Pipeline looking thin? Quota, comp, partners? Tell the digital version of me what's going on. It'll tell you what I'd do.</p></div>
 __CHAT__
@@ -230,15 +230,15 @@ __CHAT__
     .mh-card { background:var(--card); border-radius:var(--shape-m,16px); padding:20px; }
     .mh-big { font-size:56px; line-height:1; font-weight:700; letter-spacing:-.04em; margin:0; font-variant-numeric:tabular-nums; }
     .mh-sub { margin:6px 0 0; color:var(--mut); font-size:16px; line-height:1.3; }
-    .mh-tree { position:relative; height:300px; margin-top:12px; }
-    .mh-tile { position:absolute; display:flex; flex-direction:column; justify-content:space-between; overflow:hidden; padding:7px 9px; border-radius:8px;
-      color:var(--ink); text-decoration:none; background:color-mix(in srgb, var(--c) 52%, var(--card)); opacity:0; transform:scale(.94);
-      transition:opacity .45s var(--ease-out), transform .45s var(--ease-out); transition-delay:var(--d,0ms); }
-    .mh-tree.in .mh-tile { opacity:1; transform:none; }
-    .mh-tile:hover, .mh-tile:focus-visible { filter:brightness(.94) saturate(1.15); }
-    .mh-tile b { font-weight:600; line-height:1.15; overflow:hidden; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; }
-    .mh-tile span { font-weight:700; letter-spacing:-.02em; white-space:nowrap; }
-    .mh-tile.other { background:repeating-linear-gradient(135deg, var(--seg) 0 6px, var(--card) 6px 12px); font-style:italic; }
+    .mh-tree { margin-top:12px; }
+    .mh-flow { display:block; width:100%; opacity:0; transition:opacity .5s var(--ease-out); }
+    .mh-tree.in .mh-flow { opacity:1; }
+    .mh-flow .lk { opacity:.38; transition:opacity .12s; }
+    .mh-flow.hot .lk { opacity:.1; } .mh-flow.hot .lk.on { opacity:.72; }
+    .mh-flow text { font:600 13px/1 var(--font); fill:var(--ink); pointer-events:none; }
+    .mh-flow text .v, .mh-flow .hd { font-weight:500; fill:var(--mut); }
+    .mh-flow .hd { font-size:12px; }
+    .mh-flow a { cursor:pointer; outline:none; } .mh-flow a:focus-visible .hit { stroke:var(--ink); stroke-width:2; }
     .mh-facts { list-style:none; margin:16px 0 0; padding:0; display:grid; gap:6px; }
     .mh-facts li { padding-left:14px; position:relative; }
     .mh-facts li::before { content:""; position:absolute; left:0; top:.62em; width:6px; height:6px; border-radius:50%; background:var(--ink); }
@@ -255,8 +255,8 @@ __CHAT__
     .mh-form input:focus { border-color:var(--ink); }
     .mh-go { height:50px; padding:0 20px; border:0; border-radius:999px; background:var(--btn); color:var(--on-btn); font:600 16px/1 var(--font); cursor:pointer; white-space:nowrap; }
     .mh-note { margin:10px 2px 0; font-size:14px; color:var(--mut); }
-    @media (max-width:600px) { .mh-big { font-size:34px; } .mh-tabs button { padding:0 11px; min-height:36px; font-size:14px; } .mh-top { flex-wrap:wrap; } .mh-form input { font-size:16px; padding:0 12px; } .mh-tree { height:280px; } .mh-card { padding:16px; } .mh-go { padding:0 14px; } }
-    @media (prefers-reduced-motion:reduce) { .mh-tile { transition:none; opacity:1; transform:none; } }
+    @media (max-width:600px) { .mh-big { font-size:34px; } .mh-tabs button { padding:0 11px; min-height:36px; font-size:14px; } .mh-top { flex-wrap:wrap; } .mh-form input { font-size:16px; padding:0 12px; } .mh-flow text { font-size:12px; } .mh-card { padding:16px; } .mh-go { padding:0 14px; } }
+    @media (prefers-reduced-motion:reduce) { .mh-flow { transition:none; opacity:1; } }
     </style>
     <section class="home-sec mh" id="market" aria-labelledby="market-h">
       <h2 class="home-h" id="market-h">Who's buying what you sell?</h2>
@@ -358,48 +358,77 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
   const ABBR = { 'Health and Human Services': 'HHS', 'Veterans Affairs': 'VA', 'Homeland Security': 'DHS', 'General Services Administration': 'GSA', 'National Aeronautics and Space Administration': 'NASA', 'Social Security Administration': 'SSA', 'Agriculture': 'USDA', 'Housing and Urban Development': 'HUD', 'Transportation': 'DOT', 'Defense Information Systems Agency': 'DISA', 'Commerce': 'DOC', 'Energy': 'DOE', 'Justice': 'DOJ', 'Interior': 'DOI', 'Labor': 'DOL', 'Education': 'ED', 'Air Force': 'USAF', 'Treasury': 'Treasury', 'State': 'State', 'Army': 'Army', 'Navy': 'Navy' };
   const label = (n, w) => { if (w >= 170) return n; const short = n.replace(/^Department of (the )?/, ''); return w < 110 && ABBR[short] ? (w >= 80 && short.length <= 9 ? short : ABBR[short]) : short; };
   const today = new Date().toISOString().slice(0, 10), y = new Date(); y.setFullYear(y.getFullYear() + 1); const cut = y.toISOString().slice(0, 10);
-  const tree = el('div', { class: 'mh-tree', role: 'list' }), big = el('p', { class: 'mh-big' }), sub = el('p', { class: 'mh-sub' }), facts = el('ul', { class: 'mh-facts' });
+  const tree = el('div', { class: 'mh-tree' }), big = el('p', { class: 'mh-big' }), sub = el('p', { class: 'mh-sub' }), facts = el('ul', { class: 'mh-facts' });
   const cap2 = el('p', { class: 'mh-cap' });
   const open = el('a', { class: 'mh-btn' }, 'Open this market'), askBtn = el('button', { class: 'mh-btn', type: 'button' }, 'Ask Mark about this market');
   let cur = null;
+  /* Follow the money: who pays (left) to who gets paid (right). Bands are drawn to scale; every block gets a label, so the smallest are padded to a readable height. */
+  const VSHORT = { 'general dynamics information technology': 'GDIT', 'science applications international': 'SAIC', 'international business machines': 'IBM', 'accenture federal services': 'Accenture Federal', 'four points technology': 'Four Points', 'carahsoft technology': 'Carahsoft', 'booz allen hamilton': 'Booz Allen', 'amazon web services': 'AWS', 'deloitte consulting': 'Deloitte', 'leidos': 'Leidos', 'caci': 'CACI', 'northrop grumman systems': 'Northrop Grumman', 'lockheed martin': 'Lockheed Martin', 'peraton': 'Peraton', 'microsoft': 'Microsoft' };
+  const NS = 'http://www.w3.org/2000/svg', sv = (tag, attrs, ...kids) => { const n = document.createElementNS(NS, tag); for (const k in attrs) if (attrs[k] != null) n.setAttribute(k, attrs[k]); n.append(...kids.filter(Boolean)); return n; };
   const draw = () => {
-    const ags = cur.ags, link = cur.link; tree.style.height = ags.length < 2 ? '140px' : '';
-    const keep = innerWidth <= 600 ? 9 : 13, list = ags.length > keep + 1 ? [...ags.slice(0, keep), { name: 'Other (' + (ags.length - keep) + ')', other: true, v: ags.slice(keep).reduce((t, o) => t + o.v, 0) }] : ags;
-    let x = 0, yy = 0, w = tree.clientWidth, h = tree.clientHeight, rest = list.map(o => ({ o, a: o.v * w * h / list.reduce((t, q) => t + q.v, 0) })); const out = [];
-    while (rest.length) {                        /* squarified treemap */
-      const side = Math.min(w, h), worst = (r) => { const s = r.reduce((t, q) => t + q.a, 0); return Math.max(side * side * Math.max(...r.map(q => q.a)) / (s * s), s * s / (side * side * Math.min(...r.map(q => q.a)))); };
-      let k = 1; while (k < rest.length && worst(rest.slice(0, k + 1)) <= worst(rest.slice(0, k))) k++;
-      const row = rest.slice(0, k), s = row.reduce((t, q) => t + q.a, 0);
-      if (w >= h) { const rw = s / h; let p = yy; for (const q of row) { out.push({ o: q.o, x, y: p, w: rw, h: q.a / rw }); p += q.a / rw; } x += rw; w -= rw; }
-      else { const rh = s / w; let p = x; for (const q of row) { out.push({ o: q.o, x: p, y: yy, w: q.a / rh, h: rh }); p += q.a / rh; } yy += rh; h -= rh; }
-      rest = rest.slice(k);
+    const narrow = innerWidth <= 700 || !cur.mid, top = 22, nw = 12, gap = 7, minH = 18, link = cur.link, total = cur.total, W = tree.clientWidth;
+    const topN = (list, n) => list.length > n + 1 ? [...list.slice(0, n), { name: 'Other (' + (list.length - n) + ')', other: true, v: list.slice(n).reduce((t, o) => t + o.v, 0) }] : list;
+    /* phones get two columns, agency to awardee, so the names have room; wider screens add the buying office in the middle */
+    const lv = narrow ? [0, 2] : [0, 5, 2], last = lv.length - 1, small = innerWidth <= 600;
+    const cols = (narrow ? [topN(cur.left, small ? 6 : 8), topN(cur.right, small ? 7 : 9)] : [topN(cur.left, 8), topN(cur.mid, 9), topN(cur.right, 9)]).map(l => l.map(o => Object.assign({}, o)));
+    const H = top + Math.max(small ? 400 : 420, Math.max(...cols.map(c => c.length)) * 34);
+    const need = (ky) => Math.max(...cols.map(c => c.reduce((t, o) => t + Math.max(minH, o.v * ky), 0) + gap * (c.length - 1)));
+    let lo = 0, hi = (H - top) / total; for (let n = 0; n < 30; n++) { const mid = (lo + hi) / 2; if (need(mid) > H - top) hi = mid; else lo = mid; } const ky = lo;
+    const hueOf = new Map(cols[0].map((o, k) => [o.name, o.other ? 0 : k < 8 ? k + 1 : 0]));
+    cols.forEach((list, c) => { let y = top; list.forEach((o, k) => { o.k = k; o.x = c * (W - nw) / last; o.y = y; o.h = Math.max(minH, o.v * ky); o.so = 0; o.to = 0; o.links = [];
+      o.c = o.other ? 0 : lv[c] === 2 ? -1 : lv[c] === 0 ? hueOf.get(o.name) : hueOf.get(o.ag) || 0; y += o.h + gap; }); });
+    const at = cols.map(list => { const other = list.find(o => o.other); return (n) => list.find(o => o.name === n) || other; });
+    const svg = sv('svg', { class: 'mh-flow', viewBox: '0 0 ' + W + ' ' + H, height: H, role: 'group', 'aria-label': 'Money flow from ' + lv.map(i => cur.heads[i].toLowerCase()).join(' to ') + ', sized by dollars obligated.' });
+    lv.forEach((i, c) => svg.append(sv('text', { class: 'hd', x: c === last ? W : cols[c][0].x, y: 11, 'text-anchor': c === last ? 'end' : 'start' }, cur.heads[i])));
+    const gl = sv('g', { 'aria-hidden': 'true' }), gn = sv('g'); svg.append(gl, gn);
+    for (let c = 0; c < last; c++) {
+      const m = new Map(); for (const r of cur.rows) { const a = at[c](r[lv[c]] || 'Not reported'), b = at[c + 1](r[lv[c + 1]] || 'Not reported'); if (!a || !b) continue; const key = a.k + '|' + b.k, l = m.get(key) || { s: a, t: b, v: 0 }; l.v += r[3]; m.set(key, l); }
+      const links = [...m.values()];
+      links.sort((p, q) => p.s.k - q.s.k || p.t.k - q.t.k).forEach(l => { l.sy = l.s.y + l.s.so; l.s.so += l.v * ky; });
+      links.sort((p, q) => p.t.k - q.t.k || p.s.k - q.s.k).forEach(l => { l.ty = l.t.y + l.t.to; l.t.to += l.v * ky; });
+      for (const l of links) {
+        const x0 = l.s.x + nw, x1 = l.t.x, mx = (x0 + x1) / 2, th = Math.max(1, l.v * ky);
+        const path = sv('path', { class: 'lk', fill: 'var(--mhc' + Math.max(0, l.s.c) + ')', d: 'M' + x0 + ',' + l.sy + 'C' + mx + ',' + l.sy + ' ' + mx + ',' + l.ty + ' ' + x1 + ',' + l.ty + 'L' + x1 + ',' + (l.ty + th) + 'C' + mx + ',' + (l.ty + th) + ' ' + mx + ',' + (l.sy + th) + ' ' + x0 + ',' + (l.sy + th) + 'Z' },
+          sv('title', {}, cap(l.s.name) + ' to ' + cap(l.t.name) + ': ' + money(l.v)));
+        path.addEventListener('pointerenter', () => { svg.classList.add('hot'); path.classList.add('on'); });
+        path.addEventListener('pointerleave', () => { svg.classList.remove('hot'); path.classList.remove('on'); });
+        l.s.links.push(path); l.t.links.push(path); gl.append(path);
+      }
     }
-    tree.replaceChildren(...out.map((t, i) => {
-      const o = t.o, tw = t.w - 2, th = t.h - 2, fs = Math.max(12, Math.min(30, Math.sqrt(tw * th) / 7.5));
-      const href = o.other || cur.plain ? link : link + (o.top && o.top !== o.name ? '&office=' + encodeURIComponent(o.name) + '&officeTop=' + encodeURIComponent(o.top) : '&agency=' + encodeURIComponent(o.name));
-      const a = el('a', { class: 'mh-tile' + (o.other ? ' other' : ''), role: 'listitem', href, style: 'left:' + t.x + 'px;top:' + t.y + 'px;width:' + tw + 'px;height:' + th + 'px;--c:var(--mhc' + (o.other ? 0 : Math.min(i + 1, 9) > 8 ? 0 : i + 1) + ');--d:' + Math.min(i * 45, 540) + 'ms',
-        'aria-label': cap(o.name) + ', ' + money(o.v) + '. Open in Market Check.' },
-        tw >= 44 && th >= 40 && (tw >= 60 || ABBR[cap(o.name).replace(/^Department of (the )?/, '')]) ? el('b', { style: 'font-size:' + Math.max(11, Math.min(20, fs * .62)) + 'px' }, label(cap(o.name), tw)) : el('i'),
-        tw >= 46 && th >= 22 ? el('span', { style: 'font-size:' + Math.min(fs, tw / 4.6) + 'px' }, money(o.v)) : null);
-      a.addEventListener('click', () => track('home_market_tile'));
-      return a;
+    const cw = small ? 6.5 : 6.7, span = last === 1 ? W - 2 * nw : cols[1][0].x - nw, roomOf = (c) => last === 1 ? span / 2 - 12 : (c === 0 ? .9 : c === last ? .45 : .53) * span - 12;   /* in three columns the middle and right labels share one gap, so they split it */
+    const fit = (o, vendor, px) => { const full = cap(o.name), short = full.replace(/^Department of (the )?/, ''), n = Math.floor(px / cw);
+      for (const t of vendor ? [full, VSHORT[full.toLowerCase()]] : [full, short, ABBR[short]]) if (t && t.length <= n) return t;
+      const t = vendor ? full : short; return t.slice(0, Math.max(4, n - 1)).trimEnd() + '…'; };
+    cols.forEach((list, c) => list.forEach(o => {
+      const end = c === last, vendor = lv[c] === 2, room = roomOf(c);
+      const href = o.other || cur.plain ? link : vendor ? '/market/?company=' + encodeURIComponent(cap(o.name)) : link + (o.top && o.top !== o.name ? '&office=' + encodeURIComponent(o.name) + '&officeTop=' + encodeURIComponent(o.top) : '&agency=' + encodeURIComponent(o.name));
+      const two = o.h >= 34, cy = o.y + o.h / 2, tx = end ? o.x - 6 : o.x + nw + 6, anchor = end ? 'end' : 'start', amt = money(o.v);
+      const a = sv('a', { href, 'aria-label': cap(o.name) + ', ' + amt + '. Open in Market Check.' },
+        sv('rect', { class: 'hit', x: end ? o.x - room : o.x, y: o.y - 3, width: nw + room, height: o.h + 6, rx: 4, fill: 'transparent' }),
+        sv('rect', { x: o.x, y: o.y, width: nw, height: o.h, rx: 3, fill: o.c < 0 ? 'var(--ink)' : 'var(--mhc' + o.c + ')' }),
+        two ? sv('text', { x: tx, y: cy - 2, 'text-anchor': anchor, 'font-style': o.other ? 'italic' : null }, fit(o, vendor, room))
+            : sv('text', { x: tx, y: cy + 4.5, 'text-anchor': anchor, 'font-style': o.other ? 'italic' : null }, fit(o, vendor, room - (amt.length + 2) * cw), sv('tspan', { class: 'v', dx: 7 }, amt)),
+        two ? sv('text', { x: tx, y: cy + 14, 'text-anchor': anchor }, sv('tspan', { class: 'v' }, amt)) : null);
+      const on = () => { svg.classList.add('hot'); o.links.forEach(p => p.classList.add('on')); }, off = () => { svg.classList.remove('hot'); o.links.forEach(p => p.classList.remove('on')); };
+      a.addEventListener('pointerenter', on); a.addEventListener('pointerleave', off); a.addEventListener('focus', on); a.addEventListener('blur', off);
+      a.addEventListener('click', () => track(vendor ? 'home_market_vendor' : lv[c] === 5 ? 'home_market_office' : 'home_market_tile'));
+      gn.append(a);
     }));
+    tree.replaceChildren(svg);
   };
   const show = (m) => {                           /* rows are [buyer, department, vendor, amount, end date] */
     const rows = m.rows.filter(r => r[3] > 0), total = rows.reduce((t, r) => t + r[3], 0), kw = m.kw || 'cloud';
     const what = m.account ? 'contracts in ' + m.name : (m.naicsLabel ? m.naicsLabel + ' ' : '') + 'contracts that mention ' + (m.what || kw), link = m.account ? m.link : '/market/?kw=' + encodeURIComponent(kw) + (m.naics ? '&naics=' + encodeURIComponent(m.naics) : '');
-    const group = (i) => { const g = new Map(); for (const r of rows) { const k = r[i] || 'Not reported'; const o = g.get(k) || { name: k, v: 0, n: 0, top: r[1] }; o.v += r[3]; o.n++; g.set(k, o); } return [...g.values()].sort((a, b) => b.v - a.v); };
+    const group = (i) => { const g = new Map(); for (const r of rows) { const k = r[i] || 'Not reported'; const o = g.get(k) || { name: k, v: 0, n: 0, top: r[1], ag: r[0] || 'Not reported' }; o.v += r[3]; o.n++; g.set(k, o); } return [...g.values()].sort((a, b) => b.v - a.v); };
     const ags = group(0), vendors = group(2), exp = rows.filter(r => r[4] && r[4] >= today && r[4] <= cut), expSum = exp.reduce((t, r) => t + r[3], 0);
     const top3 = [...rows].sort((a, b) => b[3] - a[3]).slice(0, 3).map((r, i) => (i + 1) + '. ' + cap(r[0]) + ', held by ' + cap(r[2]) + ', ' + money(r[3]) + (r[4] ? ', current end date ' + day(r[4]) : '')).join('\n');
     const top3pct = Math.round(vendors.slice(0, 3).reduce((t, o) => t + o.v, 0) / total * 100);
-    const tiles = m.account && ags.length < 2 && vendors.length > 1 ? vendors : ags;      /* an account at one agency is more use split by who holds it */
-    cur = { m, ags: tiles, link, plain: !!m.account, ask: m.account ? m.ask : "Here are the federal " + what + ': ' + money(total) + ' in active contracts across ' + ags.length + ' agencies and ' + vendors.length + ' vendors. ' +
+    cur = { m, rows, total, left: ags, mid: rows.some(r => r[5]) ? group(5) : null, right: vendors, heads: { 0: m.account ? 'Buyers' : 'Agencies', 5: 'Offices', 2: m.account ? 'Incumbents' : 'Awardees' }, link, plain: !!m.account, ask: m.account ? m.ask : "Here are the federal " + what + ': ' + money(total) + ' in active contracts across ' + ags.length + ' agencies and ' + vendors.length + ' vendors. ' +
       (exp.length ? money(expSum) + ' of it reaches its current end date in the next 12 months. ' : '') + 'The top 3 vendors hold ' + top3pct + '%.\n\nThe three largest awards:\n' + top3 + '\n\nName the first move you would make on one of them, and what I should verify before I pursue it.' };
     big.textContent = money(total); sub.textContent = m.account ? m.name + ': reaching its current end date in the next 12 months.' : 'Example: active federal ' + what + '.';
     open.textContent = m.account ? 'Open this account' : 'Open this market'; askBtn.textContent = m.account ? 'Ask Mark about this account' : 'Ask Mark about this market';
     cap2.textContent = 'Obligated to date on the ' + rows.length + ' largest. USAspending.gov, ' + (m.live ? 'today' : day(m.asOf || SNAP.asOf).replace(/, \d{4}$/, '')) + '.';
-    tree.setAttribute('aria-label', 'Agencies with ' + what + ', sized by contract value');
-    facts.replaceChildren(...[
+        facts.replaceChildren(...[
       m.year > 0 ? el('li', {}, money(m.year) + ' was obligated in the last 12 months across every matching contract, not only the largest.') : null,
       el('li', {}, m.account ? ags.length + (ags.length === 1 ? ' buyer, ' : ' buyers, ') + vendors.length + (vendors.length === 1 ? ' incumbent.' : ' incumbents.') : ags.length + ' agencies buy it, from ' + vendors.length + ' vendors.'),
       exp.length && !m.account ? el('li', {}, money(expSum) + ' of it reaches its current end date in the next 12 months. Some will be extended, some recompeted.') : null,
@@ -422,7 +451,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
   const SUFFIX = /,?\s*(L\.?L\.?C\.?|INC\.?|CORP\.?|CORPORATION|INCORPORATED|COMPANY|CO\.?|LTD\.?|L\.?L\.?P\.?|L\.?P\.?|P\.?L\.?L\.?C\.?|LIMITED LIABILITY COMPANY)\.?(?=\s*,|\s*$)/gi;
   async function refresh(m) {
     if (m.account || m.live || m.trying || !m.naics) return; m.trying = true;
-    const key = 'qb-live-' + m.label;
+    const key = 'qb-live2-' + m.label;
     try { const c = JSON.parse(sessionStorage.getItem(key) || 'null'); if (c && c.asOf === today && Array.isArray(c.rows)) { Object.assign(m, c, { live: true }); if (cur.m === m) show(m); return; } } catch (e) {}
     const iso = (d) => d.toISOString().slice(0, 10), end = new Date(), start = new Date(); start.setFullYear(end.getFullYear() - 1);
     const filters = { time_period: [{ start_date: iso(start), end_date: iso(end) }], award_type_codes: ['A', 'B', 'C', 'D'], keywords: String(m.kw).split(',').map(x => x.trim()).filter(Boolean), naics_codes: { require: [m.naics] } };
@@ -433,7 +462,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
       const [p1, p2, yr] = await Promise.all([page(1), page(2).catch(() => ({ results: [] })), post('/search/spending_over_time/', { group: 'fiscal_year', filters }).catch(() => null)]);
       const all = [...(p1.results || []), ...(p2.results || [])];
       const rows = all.filter(r => r['Award Amount'] > 0 && (!r['End Date'] || String(r['End Date']).slice(0, 10) >= today)).map(r => { const top = r['Awarding Agency'] || '', sub = r['Awarding Sub Agency'] || '';
-        return [/defense/i.test(top) && sub ? sub : top, top, String(r['Recipient Name'] || '').toUpperCase().replace(/\s+&\s+/g, ' AND ').replace(SUFFIX, '').trim(), Math.round(r['Award Amount']), r['End Date'] ? String(r['End Date']).slice(0, 10) : '']; });
+        return [/defense/i.test(top) && sub ? sub : top, top, String(r['Recipient Name'] || '').toUpperCase().replace(/\s+&\s+/g, ' AND ').replace(SUFFIX, '').trim(), Math.round(r['Award Amount']), r['End Date'] ? String(r['End Date']).slice(0, 10) : '', sub || top]; });
       if (rows.length < 5) return;                 /* too little to trust: keep the snapshot */
       const fresh = { rows, scanned: all.length, asOf: today, year: yr ? Math.round((yr.results || []).reduce((t, r) => t + (r.aggregated_amount || 0), 0)) : m.year };
       Object.assign(m, fresh, { live: true });
