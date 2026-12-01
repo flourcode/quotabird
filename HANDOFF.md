@@ -681,3 +681,11 @@ Still open: the DIB Jobs employer view, a share image for Market Check, and a qu
 
 - Chart color follows the agency while a search spans more than one. Once it's down to a single agency, color moves to the first level that still splits the money (buying organization, then recipient), in both the treemap and the money flow. The legend and the "Color shows the ..." note follow. See `colorFor` in `market.src.html`.
 - The home share card (`card.jpg`, and the `home-b` variant) reads "Manage up before you're managed out." with the line "Useful tools for federal sellers". The home page's link title and image description match. Regenerate with `python3 make-card.py home`.
+
+## Dec 1: one visual system (style pass)
+
+- One blue. Market Check no longer has its own link blue (`#0B62B8`). `--stamp` now maps to ink; tappable text is ink with an underline; the bird's blue marks the filter blanks' underline, "New" badges, the selected row and the open quota row. Bars are ink.
+- One button shape: pills. `.btn`, the segmented switches (`.chips`, `.hc-chips`), the Tools menu button, Ask Mark's example chips and phone bar are pills; the send button is a circle. Cards stay 16px, inputs and answer choices stay 12px.
+- Market Check headings use the site's weight (900/800, tight tracking), including the filter sentence.
+- Pills on a card are the page colour (`--pill`), on Market Check and on the home card, so they stand off the card.
+- All of the Market Check rules live at the end of the CSS block in `port.py` ("One system with the rest of the site").

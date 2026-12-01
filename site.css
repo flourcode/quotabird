@@ -776,7 +776,7 @@ a { color:var(--ink); } .prose a, .note a { text-decoration:underline; text-unde
 /* header: quiet */
 .toplink, .chip-ask, a.chip-ask { background:transparent !important; color:var(--ink) !important; box-shadow:none !important; }
 .chip-ask { text-decoration:underline; text-underline-offset:3px; }
-.menu summary { background:var(--seg) !important; color:var(--ink) !important; border-radius:10px; }
+.menu summary { background:var(--seg) !important; color:var(--ink) !important; border-radius:999px; }
 /* segmented control (iOS style): grey track, black selected pill, no check */
 .chips, .hc-chips { display:flex; flex-wrap:nowrap; gap:0 !important; background:var(--seg); border-radius:12px; padding:3px; margin-top:8px; }
 .chips .chip, .hc-chips .chip { flex:1 1 0 !important; min-width:0; height:38px; padding:0 6px; border-radius:9px !important; background:transparent !important; color:var(--ink) !important; box-shadow:none !important; font-size:15px; font-weight:600; justify-content:center; }
@@ -1056,11 +1056,11 @@ input.needs::placeholder { color:var(--ink); opacity:.7; }
 .how-note a { color:var(--ink); }
 
 /* ══════════ CONTROLS (Nov 7): one system for every switch and button. Keep this block last. ══════════
-   Switches: a 12px container with a 4px inset; segments rounded 8px (12 minus the inset), so the corners nest.
-   Buttons: 12px corners and 17px type everywhere; main buttons 52px tall (the same as a switch), secondary 48px. */
-.hc-chips, .chips { display:flex !important; flex-wrap:nowrap; gap:4px !important; padding:4px !important; border-radius:12px !important; background:var(--seg) !important; }
-.hc-chips .chip, .chips .chip, [data-hb] { flex:1 1 0; display:inline-flex; align-items:center; justify-content:center; min-height:44px !important; height:auto !important; border-radius:8px !important; padding:0 8px !important; font-size:15px !important; font-weight:600 !important; white-space:nowrap; }
-.btn { border-radius:12px !important; font-size:17px !important; line-height:1.2; }
+   Switches: a pill container with a 4px inset and pill segments.
+   Buttons: pills and 17px type everywhere (Dec 1: one shape across the tools, Ask Mark and Market Check); main buttons 52px tall (the same as a switch), secondary 48px. */
+.hc-chips, .chips { display:flex !important; flex-wrap:nowrap; gap:4px !important; padding:4px !important; border-radius:999px !important; background:var(--seg) !important; }
+.hc-chips .chip, .chips .chip, [data-hb] { flex:1 1 0; display:inline-flex; align-items:center; justify-content:center; min-height:44px !important; height:auto !important; border-radius:999px !important; padding:0 8px !important; font-size:15px !important; font-weight:600 !important; white-space:nowrap; }
+.btn { border-radius:999px !important; font-size:17px !important; line-height:1.2; }
 .btn-primary, .btn-lg { min-height:52px !important; padding:0 24px !important; font-weight:700 !important; }
 .btn-tonal, .btn-text, label.btn { min-height:48px !important; padding:0 20px !important; font-weight:600 !important; }
 .choice { border-radius:12px !important; }
@@ -1272,12 +1272,12 @@ body.is-chatting .front > .tool-name { margin-bottom: 2px; }
 /* the AI note: one line, footnote-quiet, right under the box (Oct 18: was two copies, one shown at a time) */
 .composer .ask-note { margin: 8px 0 0; font-size: 12px !important; color: var(--mut); text-align: left; }
 .ask-ex-h:empty { display: none; }
-/* chat shapes follow the site: 16px panels, 12px buttons, no pill or circle */
+/* chat shapes follow the site: 16px panels, pill buttons, a round send button */
 .composer-box { border-radius: 16px; padding: 6px 6px 6px 16px; }
-.send { width: 44px; height: 44px; border-radius: 12px; }
+.send { width: 44px; height: 44px; border-radius: 50%; }
 .msg-user .msg-body { border-radius: 16px 16px 4px 16px; }
-.ask-ex { border-radius: 12px; font-weight: 500; }
-.ask-next .ask-ex-tool { border-radius: 12px; }
+.ask-ex { border-radius: 999px; font-weight: 500; }
+.ask-next .ask-ex-tool { border-radius: 999px; }
 /* the sticky composer sits on the page colour with a hairline, not a fade */
 .composer.is-sticky { background: var(--page); border-top: 1px solid var(--hair); padding-top: 10px; margin-top: 8px; }
 /* the New chat bar: one size of quiet text */
@@ -1325,7 +1325,7 @@ body.is-chatting .front > .tool-name { margin-bottom: 2px; }
 @media (prefers-reduced-motion: reduce) { .msg.is-streaming .msg-body p:last-child::after { animation: none; } }
 
 /* Start over: a real button, plain words, the site's grey secondary style */
-.chat-bar .btn-start { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: var(--seg); color: var(--ink); font: 600 15px/1 var(--font); cursor: pointer; transition: background-color .15s; }
+.chat-bar .btn-start { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--seg); color: var(--ink); font: 600 15px/1 var(--font); cursor: pointer; transition: background-color .15s; }
 .chat-bar .btn-start:hover { background: var(--card); box-shadow: inset 0 0 0 1px var(--ink); }
 .chat-bar .btn-start:active { background: var(--blue); color: var(--on-blue); }
 .chat-bar .btn-start:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
@@ -1370,7 +1370,7 @@ details.fold-row > summary:hover .more-h { text-decoration:underline; text-under
 @media (max-width:600px) { .more-h { font-size:18px !important; } }
 /* the phone's Ask Mark bar, once you're reading below the tool */
 .askbar { position:fixed; left:12px; right:12px; bottom:calc(12px + env(safe-area-inset-bottom)); z-index:20; display:flex; align-items:center; gap:10px;
-  min-height:52px; padding:8px 16px 8px 10px; border-radius:14px; background:var(--blue); color:var(--on-blue) !important; font-weight:700; font-size:16px; text-decoration:none !important; }
+  min-height:52px; padding:8px 16px 8px 10px; border-radius:999px; background:var(--blue); color:var(--on-blue) !important; font-weight:700; font-size:16px; text-decoration:none !important; }
 .askbar[hidden] { display:none; }
 .askbar img { width:32px; height:32px; border-radius:50%; flex:0 0 32px; }
 .askbar span { flex:1; }

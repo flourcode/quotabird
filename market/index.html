@@ -28,7 +28,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FFFFFF">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0B1215">
-<link rel="stylesheet" href="/site.2cda00e5.css">
+<link rel="stylesheet" href="/site.d00d0d0c.css">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-BG9NR9GXQZ"></script>
 <script src="/analytics.a5a3ef9d.js" defer></script>
 <script src="/ux.e8451ef9.js" defer></script>
@@ -81,9 +81,9 @@
 <style>
 :host{display:block;color:var(--ink);font:400 16px/1.5 var(--font);font-variant-numeric:tabular-nums;letter-spacing:0;
   --ground:var(--page,#fff);--paper:var(--card,#EEF2F8);--muted:var(--mut,#4F5B66);--line:color-mix(in srgb,var(--ink) 14%,transparent);
-  --stamp:#0B62B8;--stamp-soft:var(--seg,#E2E8F0);--mark:#FCEC60;--bad:#B3261E;--hover:var(--seg,#E2E8F0);--on-stamp:var(--on-btn,#0B1215);
+  --stamp:var(--ink);--stamp-soft:var(--seg,#E2E8F0);--mark:#FCEC60;--bad:#B3261E;--hover:var(--seg,#E2E8F0);--on-stamp:var(--on-btn,#0B1215);
   --s0:#9AA6A0;--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--s7:#6a4ce2;--s8:#ec4647;--tint:50%}
-@media (prefers-color-scheme:dark){:host{--stamp:#7CC0F5;--bad:#FF9C8F;
+@media (prefers-color-scheme:dark){:host{--bad:#FF9C8F;
   --s0:#5E6B65;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#9887ef;--s8:#eb6263;--tint:58%}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -420,10 +420,10 @@ button,select,input{font-family:var(--font);letter-spacing:inherit}
 .search input{border:1.5px solid transparent;background:var(--paper);border-radius:var(--shape-s,12px)}
 .search input:focus{outline:none;border-color:var(--ink)}
 .primary{background:var(--btn,#7CC0F5);color:var(--on-btn,#0B1215);border:0;border-radius:999px;font-weight:600}
-.plain{border:0;background:var(--seg);border-radius:999px;padding:8px 14px}
+.plain{border:0;background:var(--pill,var(--seg));border-radius:999px;padding:8px 14px}
 .plain:hover:not(:disabled){filter:brightness(.96)}
 select.plain{padding-right:8px}
-.chip{border:0;background:var(--seg)}
+.chip{border:0;background:var(--pill,var(--seg))}
 .chip:hover{color:var(--ink);filter:brightness(.96)}
 .chip[aria-pressed="true"]{background:var(--sel);color:var(--on-sel)}
 .chip.reset{background:none;border:1px dashed var(--line)}
@@ -436,7 +436,7 @@ select.plain{padding-right:8px}
 .grp,.qrow .track,.mrow .track{background:var(--seg)}
 .rowwrap:last-child{border-bottom:0}
 .tile{border-radius:8px}
-.only,.tag{background:var(--seg)}
+.only,.tag,.chan .tag{background:var(--pill,var(--seg))}
 .opener{background:var(--paper);border-radius:0 12px 12px 0}
 .quota-in{border:1.5px solid transparent;background:var(--page,#fff);border-radius:var(--shape-s,12px)}
 .quota-in:focus{outline:none;border-color:var(--ink)}
@@ -445,6 +445,24 @@ dialog.drawer{background:var(--page,#fff);border-left:0}
 .sentence,.vtotal,.tbig,.big,.dbody h2,.take h3,.chan h2,.tcard h3,.terr h2,.note h2{font-stretch:normal;letter-spacing:-.025em}
 .toast,.tip{border-radius:12px}
 footer{padding-bottom:8px}
+/* ---- One system with the rest of the site (Dec 1) ----
+   One blue: the bird's. Text that you tap is ink with an underline; blue marks the blanks, badges and the selected row. */
+a,.filt summary i,.tlist button,.watch .run{text-decoration:underline;text-underline-offset:3px}
+.blank{color:var(--ink);border-bottom-color:var(--blue,#7CC0F5);font-weight:800}
+.blank:hover{background:var(--seg)}
+input.blank::placeholder{color:var(--mut);opacity:1}
+.chip:hover{border-color:transparent;color:var(--ink)}
+.abar .nb,.tsince h3::after{background:var(--blue,#7CC0F5);color:var(--on-blue,#0B1215)}
+.tsince{outline-color:var(--blue,#7CC0F5)}
+.rowwrap.sel{box-shadow:inset 4px 0 0 var(--blue,#7CC0F5)}
+.qrow[aria-expanded="true"] .fill{background:var(--blue,#7CC0F5)}
+/* pills that sit on a card are the page colour, as on the home card, so they stand off the card */
+.viz,.sheet,.tcard,.chan,.take article{--pill:var(--page,#fff)}
+.viz .seg,.sheet .seg,.tcard .seg{background:var(--seg)}
+/* headings in the site's voice: heavy and tight */
+.chan h2,.terr h2,.note h2,.dbody h2{font-weight:900;letter-spacing:-.03em}
+.take h3,.tcard h3,.dbody h3{font-weight:800;letter-spacing:-.025em}
+.sentence{font-weight:800;letter-spacing:-.03em}
 </style>
 <div class="wrap">
   <header class="mast">
