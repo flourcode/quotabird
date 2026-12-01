@@ -400,7 +400,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
     cap2.textContent = 'Obligated to date on the ' + rows.length + ' largest. USAspending.gov, ' + day(m.asOf || SNAP.asOf).replace(/, \d{4}$/, '') + '.';
     tree.setAttribute('aria-label', 'Agencies with ' + what + ', sized by contract value');
     facts.replaceChildren(...[
-      m.year > 0 ? el('li', {}, money(m.year) + ' of new money was obligated in the last 12 months, across every match.') : null,
+      m.year > 0 ? el('li', {}, money(m.year) + ' was obligated in the last 12 months across every matching contract, not only the largest.') : null,
       el('li', {}, m.account ? ags.length + (ags.length === 1 ? ' buyer, ' : ' buyers, ') + vendors.length + (vendors.length === 1 ? ' incumbent.' : ' incumbents.') : ags.length + ' agencies buy it, from ' + vendors.length + ' vendors.'),
       exp.length && !m.account ? el('li', {}, money(expSum) + ' of it reaches its current end date in the next 12 months. Some will be extended, some recompeted.') : null,
       vendors.length > 3 ? el('li', {}, 'The top 3 vendors hold ' + top3pct + '%. ' + cap(vendors[0].name) + ' leads with ' + money(vendors[0].v) + '.') : null].filter(Boolean));

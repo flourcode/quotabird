@@ -684,7 +684,7 @@ try {                              // a shared link wins over what this browser 
 const tidy = () => { if (!KINDS[f.kind] || (f.mode === "ending" && !CAN_END.includes(f.kind))) f.kind = "contracts"; };
 tidy();
 let saved = store.get("fs.saved", []);
-let scanned = 0, yearNow = null;                // what was obligated in the last 12 months on everything this search matches
+let scanned = 0, vizTotal = 0, yearNow = null;                // what was obligated in the last 12 months on everything this search matches
 async function yearSpend(flt, signal) {        // USAspending adds this up itself: one request, every matching award, not just the largest
   const end = new Date(), start = new Date(); start.setFullYear(end.getFullYear() - 1);
   const d = await api("/search/spending_over_time/", {group: "fiscal_year", filters: {...flt, time_period: [{start_date: iso(start), end_date: iso(end)}]}}, signal);
@@ -1024,7 +1024,8 @@ const normalize = (r, kind) => {
 
 function showYear() {
   const n = $("v-year"); if (yearNow == null || !(yearNow > 0) || f.mode === "new" || KINDS[f.kind].sub) { n.hidden = true; return; }
-  n.replaceChildren(el("b", {}, money(yearNow)), " of new money was obligated in the last 12 months, across every match. The figure above is everything obligated to date on the largest ones.");
+  n.replaceChildren(el("b", {}, money(yearNow)), " was obligated in the last 12 months across every matching " + KINDS[f.kind].noun + "." +
+    (yearNow > vizTotal && vizTotal > 0 ? " That's more than the figure above because it counts every match, and the chart shows only the largest still running." : " The chart shows only the largest still running."));
   n.hidden = false;
 }
 async function search(append) {
@@ -1305,8 +1306,8 @@ function drawViz() {
   const total = data.reduce((t, r) => t + r.amount, 0), ags = agg(data, 0), recs = agg(data, 2);
   for (const a of ags) if (!(a.name in hueOf)) hueOf[a.name] = hueN < 8 ? ++hueN : 0;
   drawTake(data, total, sub); drawChannel(data, total, sub); drawAlso(data);
-  $("v-total").textContent = money(total);
-  $("v-sub").textContent = ags.length + (ags.length === 1 ? " agency, " : " agencies, ") + recs.length + " " + (recs.length === 1 ? labels[2].slice(0, -1) : labels[2]).toLowerCase() + ", " + data.length + " " + (data.length === 1 ? K.noun : K.label.toLowerCase()) + (() => { const q = parseKw(), who = q.notes.filter(n => n.startsWith("Company: ")).map(n => n.slice(9)); return q.keywords.length ? " mentioning \u201c" + (q.canon || f.kw.trim()) + "\u201d" : who.length ? " held by " + who.join(" or ") : ""; })() + ".";
+  $("v-total").textContent = money(total); vizTotal = total; showYear();
+  $("v-sub").textContent = (f.mode === "market" && !sub ? "Obligated to date on the largest " + K.label.toLowerCase() + " still running. " : "") + ags.length + (ags.length === 1 ? " agency, " : " agencies, ") + recs.length + " " + (recs.length === 1 ? labels[2].slice(0, -1) : labels[2]).toLowerCase() + ", " + data.length + " " + (data.length === 1 ? K.noun : K.label.toLowerCase()) + (() => { const q = parseKw(), who = q.notes.filter(n => n.startsWith("Company: ")).map(n => n.slice(9)); return q.keywords.length ? " mentioning \u201c" + (q.canon || f.kw.trim()) + "\u201d" : who.length ? " held by " + who.join(" or ") : ""; })() + ".";
   $("v-note").textContent = (f.mode === "ending" ? "Covers the " + K.label.toLowerCase() + " listed below, ending " + optText("f-horizon", f.horizon).replace("the next", "within") + "."
     : f.mode === "market" ? "Covers the " + K.label.toLowerCase() + " listed below: " + (sub ? "the largest from the past 12 months." : "still running, from the " + scanned + " largest funded in the past 12 months.")
     : data.length >= 100 ? "Covers the 100 largest " + K.label.toLowerCase() + " in this search, not every match." : "Covers every " + K.noun + " in this search.") +
