@@ -415,7 +415,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
   }
   const mine = sum && sum.earned && sum.id && Array.isArray(sum.rows) && sum.rows.some(r => r[3] > 0) && accts.some(a => a.id === sum.id) ? { account: true, label: 'Yours', name: sum.name, rows: sum.rows, asOf: sum.at, scanned: sum.scanned,
     link: '/market/?view=territory&acct=' + encodeURIComponent(sum.id),
-    ask: "Here's one of my federal accounts: " + sum.name + '. ' + money(sum.sum) + ' in contracts reaches its current end date in the next 12 months across ' + sum.n + (sum.n === 1 ? ' contract and ' : ' contracts and ') + sum.offices + (sum.offices === 1 ? ' buying office.' : ' buying offices.') + (sum.quota ? ' My quota is ' + money(sum.quota) + '.' : '') +
+    ask: "Here's one of my federal accounts: " + sum.name + '. ' + money(sum.sum) + ' in contracts reaches its current end date in the next 12 months across ' + sum.n + (sum.n === 1 ? ' contract and ' : ' contracts and ') + sum.offices + (sum.offices === 1 ? ' buying organization.' : ' buying organizations.') + (sum.quota ? ' My quota is ' + money(sum.quota) + '.' : '') +
       (Array.isArray(sum.top) && sum.top.length ? '\n\nThe awards I am looking at:\n' + sum.top.map((x, i) => (i + 1) + '. ' + x.v + ', ' + money(x.a) + ', ' + x.o + (x.e ? ', current end date ' + day(x.e) : '') + (x.step ? '. My next step: ' + x.step : '') + '. https://www.usaspending.gov/award/' + encodeURIComponent(x.id)).join('\n') + '\n\nName the first move you would make on one of them, and what I should verify before I pursue it.' : ' What would you do first?') } : null;
   const MARKETS = (SNAP && Array.isArray(SNAP.markets) ? SNAP.markets : SNAP && Array.isArray(SNAP.rows) ? [SNAP] : []).filter(m => m && Array.isArray(m.rows) && m.rows.some(r => r[3] > 0));
   if (mine && MARKETS.length) MARKETS.push(mine);  /* an account someone has worked gets a tab of its own, last, never the opening view */
@@ -463,14 +463,14 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
       (exp.length ? money(expSum) + ' of it reaches its current end date in the next 12 months. ' : '') + 'The top 3 vendors hold ' + top3pct + '%.\n\nThe three largest awards:\n' + top3 + '\n\nName the first move you would make on one of them, and what I should verify before I pursue it.' };
     big.textContent = money(total); sub.textContent = m.account ? m.name + ': reaching its current end date in the next 12 months.' : 'Example: active federal ' + what + '.';
     open.textContent = m.account ? 'Open this account' : 'Open this market'; askBtn.textContent = m.account ? 'Ask Mark about this account' : 'Ask Mark about this market';
-    cap2.textContent = 'Full value of the ' + rows.length + ' largest. USAspending.gov, ' + day(m.asOf || SNAP.asOf).replace(/, \d{4}$/, '') + '.';
+    cap2.textContent = 'Obligated to date on the ' + rows.length + ' largest. USAspending.gov, ' + day(m.asOf || SNAP.asOf).replace(/, \d{4}$/, '') + '.';
     tree.setAttribute('aria-label', 'Agencies with ' + what + ', sized by contract value');
     facts.replaceChildren(...[
       el('li', {}, m.account ? ags.length + (ags.length === 1 ? ' buyer, ' : ' buyers, ') + vendors.length + (vendors.length === 1 ? ' incumbent.' : ' incumbents.') : ags.length + ' agencies buy it, from ' + vendors.length + ' vendors.'),
       exp.length && !m.account ? el('li', {}, money(expSum) + ' of it reaches its current end date in the next 12 months. Some will be extended, some recompeted.') : null,
       vendors.length > 3 ? el('li', {}, 'The top 3 vendors hold ' + top3pct + '%. ' + cap(vendors[0].name) + ' leads with ' + money(vendors[0].v) + '.') : null].filter(Boolean));
     open.href = link;
-    document.getElementById('mh-note').textContent = m.account ? 'Your account as of your last visit to Market Check on ' + day(m.asOf) + '. Saved in this browser only. Full contract values are a ceiling, not a forecast.' : 'An example: ' + what + ', from USAspending.gov on ' + day(m.asOf || SNAP.asOf) + '. A live search reads today\'s data, so its totals will differ. Searches go to USAspending.gov.';
+    document.getElementById('mh-note').textContent = m.account ? 'Your account as of your last visit to Market Check on ' + day(m.asOf) + '. Saved in this browser only. Amounts are obligated to date on each contract.' : 'An example: ' + what + ', from USAspending.gov on ' + day(m.asOf || SNAP.asOf) + '. A live search reads today\'s data, so its totals will differ. Searches go to USAspending.gov.';
     draw();
   };
   askBtn.addEventListener('click', () => askMark(cur.ask, 'home_market_ask'));

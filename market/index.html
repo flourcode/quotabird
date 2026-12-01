@@ -167,6 +167,9 @@ a{color:var(--stamp)}
 .tsince h3::after{content:"New"}
 .tsince{outline:2px solid var(--stamp);outline-offset:-2px}
 .ttargets .tgt{display:block}
+.ttargets .tmore{color:var(--ink);font-weight:550}
+.ttargets .tmore:empty{display:none}
+.roll li{align-items:flex-start}
 .ttargets .twhat{color:var(--ink);font-size:.9375rem}
 .ttargets .tfields{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .ttargets .tfields input{font:inherit;font-size:1rem;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px}
@@ -685,9 +688,26 @@ for (const w of store.get("fs.watch", []) || []) if (w && w.q && !accts.some(a =
 store.set("fs.watch", []);
 terr = accts.find(a => a.id === store.get("fs.acct", "")) || accts[0] || null;
 const saveAccts = () => { store.set("fs.accts", accts); store.set("fs.acct", terr ? terr.id : ""); if (terr) store.set("fs.terr", terr); else { store.del ? store.del("fs.terr") : store.set("fs.terr", null); store.set("fs.terrSum", null); } };
-let tNew = [], tHeld = null, tAdd = false, tErr = "";
+let tNew = [], tAdd = false, tErr = "", tRoll = false;
 /* What changed since the last visit. Each account keeps a small snapshot in this browser (fs.snap.<id>): the ids of the new awards it has
    already shown and the end date of each contract. The next visit compares against it. Comparing ids, not dates, catches awards that agencies report late. */
+const awardMemo = {};                          // award detail by id: ceiling, obligated, and the end date with all options
+async function awardMore(id) {
+  if (id in awardMemo) return awardMemo[id];
+  try { const a = await api("/awards/" + encodeURIComponent(id) + "/"), pp = a.period_of_performance || {};
+    awardMemo[id] = {ob: a.total_obligation, ceil: a.base_and_all_options, end: (pp.end_date || "").slice(0, 10), last: (pp.potential_end_date || "").slice(0, 10)};
+  } catch { awardMemo[id] = null; }
+  return awardMemo[id];
+}
+function moreText(m) {              // one line, only from what the record holds
+  if (!m) return "";
+  const out = [];
+  if (m.ceil > 0 && m.ob >= 0 && m.ceil > m.ob * 1.005) out.push("Ceiling " + money(m.ceil) + ", " + money(m.ob) + " obligated (" + Math.round(m.ob / m.ceil * 100) + "%), " + money(m.ceil - m.ob) + " left");
+  else if (m.ceil > 0) out.push("Obligated to its " + money(m.ceil) + " ceiling");
+  if (m.last && m.end && m.last > m.end) out.push("options run to " + day(m.last));
+  else if (m.last && m.end) out.push("no option periods after " + day(m.end));
+  return out.length ? out.join("; ").replace(/^./, c => c.toUpperCase()) + "." : "";
+}
 const changeMemo = {}, badge = {};            // this session's findings per account; "N new" counts for the other accounts
 const NEW_FIELDS = ["Award ID","Recipient Name","Award Amount","generated_internal_id"];
 const newBody = (flt, fields, limit) => { const since = new Date(); since.setDate(since.getDate() - 90);
@@ -1100,7 +1120,7 @@ function pick(i, o, sub) {                     // tapping a tile or a node narro
   if (i === 0) return () => { if (r.agency === o.name || !r.subAgency) { f.agency = o.name; f.office = f.officeTop = ""; } else { f.agency = ""; f.office = o.name; f.officeTop = r.agency; } f.bo = ""; commit(); };
   if (i === 1) return sub ? null : () => {
     if (r.subAgency && r.subAgency !== r.agency) { f.agency = ""; f.office = r.subAgency; f.officeTop = r.agency; } else { f.agency = r.agency; f.office = f.officeTop = ""; }
-    f.bo = o.name !== r.subAgency && o.name !== r.agency ? o.name : "";      // buying offices can't be filtered by the API, so they narrow the loaded awards
+    f.bo = o.name !== r.subAgency && o.name !== r.agency ? o.name : "";      // buying organizations can't be filtered by the API, so they narrow the loaded awards
     commit();
   };
   return () => onlyRecipient(r.uei || r.recipient, r.recipient);
@@ -1119,10 +1139,10 @@ function drawTake(data, total, sub) {          // four plain facts computed from
   }
   const recs = agg(data, 2), top3 = recs.slice(0, 3).reduce((t, o) => t + o.value, 0);
   if (recs.length > 3) cards.push(["The top 3 recipients hold " + pct(top3), nice(recs[0].name) + " leads with " + money(recs[0].value) + " (" + pct(recs[0].value) + "), out of " + recs.length + " recipients.", null]);
-  const amts = data.map(r => r.amount).sort((a, b) => a - b), med = amts[Math.floor(amts.length / 2)], big = data.reduce((a, b) => b.amount > a.amount ? b : a);
+  const amts = data.map(r => r.amount).sort((a, b) => a - b), med = amts.length % 2 ? amts[(amts.length - 1) / 2] : (amts[amts.length / 2 - 1] + amts[amts.length / 2]) / 2, big = data.reduce((a, b) => b.amount > a.amount ? b : a);
   if (med > 0) cards.push(["The largest award is " + Math.round(big.amount / med).toLocaleString("en-US") + "× the median", "Median " + money(med) + "; largest " + money(big.amount) + " to " + nice(big.vendor) + ".", null]);
   const offs = agg(data, 1);
-  if (offs.length > 1) cards.push([nice(offs[0].name) + " is the biggest buying office", money(offs[0].value) + " across " + offs[0].count + (offs[0].count === 1 ? " award, " : " awards, ") + pct(offs[0].value) + " of the total.", pick(1, offs[0], false) ? ["Show this office", pick(1, offs[0], false)] : null]);
+  if (offs.length > 1) cards.push([nice(offs[0].name) + " is the biggest buyer", money(offs[0].value) + " across " + offs[0].count + (offs[0].count === 1 ? " award, " : " awards, ") + pct(offs[0].value) + " of the total.", pick(1, offs[0], false) ? ["Show this office", pick(1, offs[0], false)] : null]);
   box.replaceChildren(...cards.map(([h, p, act]) => el("article", {}, el("h3", {}, h), el("p", {}, p), act ? el("button", {class:"plain", onclick: act[1]}, act[0]) : null)));
   box.hidden = !cards.length;
 }
@@ -1131,11 +1151,9 @@ function drawChannel(data, total, sub) {       // a product or keyword search, t
   if (sub || !terms.length || f.recipient || f.kind !== "contracts" || data.length < 3) { box.hidden = true; return; }
   const recs = agg(data, 2); if (recs.length < 2) { box.hidden = true; return; }
   const makers = (q.maker || makerOf(terms)).split("|").filter(Boolean), maker = makers.length, isDirect = o => makers.some(m => (nice(o.name).toLowerCase() + " ").startsWith(m));
-  const direct = recs.filter(isDirect).reduce((t, o) => t + o.value, 0), pct = v => (Math.round(v / total * 100) || "<1") + "%";
+  const pct = v => (Math.round(v / total * 100) || "<1") + "%";
   const typed = f.kw.trim(), name = q.canon ? "\u201c" + q.canon + "\u201d" : terms.length === 1 ? "\u201c" + terms[0] + "\u201d" : typed.length <= 24 && !/,| AND /.test(typed) ? "\u201c" + typed + "\u201d" : "it";
-  const lead = !maker ? recs.length + " companies hold the contracts that mention " + name + ". Tap one to see its contracts, or an agency to see what it buys through that company."
-    : direct > 0 ? pct(total - direct) + " of the money goes through partners and " + pct(direct) + " is bought direct. Tap a company to see its contracts, or an agency to see what it buys through that company."
-    : "None of these contracts is held by the maker itself: it's all bought through partners. Tap a company to see its contracts, or an agency to see what it buys through that company.";
+  const lead = "The companies holding contracts whose description names " + name + ". Most resale and marketplace buying never names the product, so read this as who to ask, not as market share.";
   const row = o => {
     const ags = Object.keys(o.by).sort((a, b) => o.by[b] - o.by[a]), rowsOf = data.filter(r => (r.vendor || r.recipient) === o.name);
     const go = a => () => { const r = rowsOf.find(x => svc(x) === a) || o.row;
@@ -1143,12 +1161,12 @@ function drawChannel(data, total, sub) {       // a product or keyword search, t
       f.bo = ""; onlyRecipient(r.uei || r.recipient, r.recipient); };
     return el("li", {},
       el("div", {class:"top"}, el("span", {}, el("button", {class:"who", onclick: () => onlyRecipient(o.row.uei || o.row.recipient, o.row.recipient)}, nice(o.name)), isDirect(o) ? el("span", {class:"tag"}, "Direct") : null),
-        el("span", {class:"amt"}, money(o.value), el("small", {}, pct(o.value) + ", " + o.count + (o.count === 1 ? " contract" : " contracts")))),
+        el("span", {class:"amt"}, money(o.value), el("small", {}, o.count + (o.count === 1 ? " contract" : " contracts")))),
       el("div", {class:"cbar"}, el("i", {style:"width:" + Math.max(1, o.value / recs[0].value * 100) + "%"})),
-      el("div", {class:"via"}, el("span", {}, "Sells to"), ...ags.slice(0, 3).map(a => el("button", {class:"chip", onclick: go(a)}, a.replace(/^Department of (the )?/, "") + " " + money(o.by[a]))), ags.length > 3 ? el("span", {}, "+" + (ags.length - 3) + " more") : null));
+      el("div", {class:"via"}, el("span", {}, "At"), ...ags.slice(0, 3).map(a => el("button", {class:"chip", onclick: go(a)}, a.replace(/^Department of (the )?/, "") + " " + money(o.by[a]))), ags.length > 3 ? el("span", {}, "+" + (ags.length - 3) + " more") : null));
   };
   let all = false;
-  const paint = () => box.replaceChildren(el("h2", {}, "Who carries " + name), el("p", {}, lead),
+  const paint = () => box.replaceChildren(el("h2", {}, "Who holds contracts that name " + name), el("p", {}, lead),
     el("ol", {}, ...(all ? recs.slice(0, 40) : recs.slice(0, 4)).map(row)),
     recs.length > 4 ? el("button", {class:"plain more", onclick: () => { all = !all; paint(); }}, all ? "Show fewer" : "Show " + Math.min(recs.length, 40) + " companies") : null);
   if (q.canon || maker) $("market").after(box); else $("take").after(box);      // the treemap always leads; for a product search this list comes straight after it
@@ -1276,7 +1294,7 @@ function drawViz() {
   $("v-note").textContent = (f.mode === "ending" ? "Covers the " + K.label.toLowerCase() + " listed below, ending " + optText("f-horizon", f.horizon).replace("the next", "within") + "."
     : f.mode === "market" ? "Covers the " + K.label.toLowerCase() + " listed below: " + (sub ? "the largest from the past 12 months." : "still running, from the " + scanned + " largest funded in the past 12 months.")
     : data.length >= 100 ? "Covers the 100 largest " + K.label.toLowerCase() + " in this search, not every match." : "Covers every " + K.noun + " in this search.") +
-    " Amounts are each award's full value to date, not one year's spending. Color shows the agency.";
+    " Amounts are what's been obligated on each award so far: not one year's spending, and not the contract's ceiling. Color shows the agency.";
   const wantDim = vz.dim, split = i => agg(data, i).length > 1;
   if (!split(vz.dim)) { const alt = [2, 1, 0].find(split); if (alt !== undefined) vz.dim = alt; }
   $("v-dim").hidden = vz.chart !== "tree";
@@ -1334,7 +1352,7 @@ function rowNode(r) {
     el("button", {class:"row", onclick: () => openDrawer(r)},
       el("div", {class:"who"}, nice(r.recipient) || "Recipient withheld", el("span", {class:"sub"}, r.location)),
       el("div", {class:"c-what"}, el("div", {class:"what"}, sentence(r.description) || "No description reported"), el("span", {class:"sub"}, sub)),
-      el("div", {class:"c-date"}, ending ? [...(r.endDate ? [el("span", {class:"mo"}, "Ends "), day(r.endDate)] : ["No end date"]), el("span", {class:"sub"}, untilText(r.endDate))] : day(r.date)),
+      el("div", {class:"c-date"}, ending ? [...(r.endDate ? [el("span", {class:"mo"}, "Period ends "), day(r.endDate)] : ["No end date"]), el("span", {class:"sub"}, untilText(r.endDate))] : day(r.date)),
       el("div", {class:"num amt c-amt"}, money(r.amount)),
       el("div")),
     el("button", {class:"save", "aria-pressed": String(isSaved), "aria-label": (isSaved ? "Remove from saved: " : "Save: ") + nice(r.recipient), title: isSaved ? "Remove from saved" : "Save", onclick: () => toggleSave(r)},
@@ -1382,6 +1400,7 @@ function render(error) {
     else if (f.office) only.append(chip("Office: " + f.office, () => { f.office = f.officeTop = ""; commit(); }));
     if (f.recipient) only.append(chip("Only " + (nice(f.recipientName) || f.recipient), () => onlyRecipient("", "")));
     for (const n of q.notes) only.append(el("span", {class:"tag"}, n));
+    if (KINDS[f.kind].sub) only.append(el("span", {class:"tag"}, "Only subcontracts that primes have reported. Many never are."));
     if (strictHidden && !loading) only.append(el("span", {class:"tag"}, "Hid " + strictHidden + (strictHidden === 1 ? " contract" : " contracts") + " where the term is only part of another word. ",
       el("button", {class:"plain", onclick: () => { looseFor = f.kw; search(); }}, "Show")));
   }
@@ -1467,7 +1486,7 @@ function makeAccount(sell, partner, where) {   // an account is any mix of what 
   const name = [sell && short(sell), partner && (sell ? "through " : "") + short(partner), places.length ? "at " + places.map(x => TERR[WHERE_ALIAS[x.toLowerCase()] || x.toLowerCase()] ? whereOf(x).label : short(x)).join(", ") : ""].filter(Boolean).join(" ");
   return {acct: {id: "a" + Date.now().toString(36), q, name, quota: 0, at: iso(new Date()), sell: sName, partner: pName, where: places.join(", "), src: [sell, partner, where]}};
 }
-function pickAccount(a) { terr = a; saveAccts(); tFor = ""; tOpen = ""; tAdd = false; renderTerritory(); }
+function pickAccount(a) { terr = a; saveAccts(); tFor = ""; tOpen = ""; tAdd = false; tRoll = false; renderTerritory(); }
 function shareAccounts(list) {
   const u = location.href.split(/[?#]/)[0] + "?view=territory&accts=" + encodeURIComponent(list.filter(a => a.src).map(a => a.src.join("|")).join(";"));
   navigator.clipboard.writeText(u).then(() => toast(list.length === 1 ? "Link to this account copied" : "Link to all " + list.length + " accounts copied"), () => toast("Couldn't copy the link."));
@@ -1492,19 +1511,34 @@ async function scanTerritory() {
     }
     const lim = new Date(); lim.setMonth(lim.getMonth() + 24);
     tRows = got.filter(r => r.endDate && r.endDate >= today && r.endDate <= iso(lim)).sort((a, b) => a.endDate.localeCompare(b.endDate));
-    tScanned = n; tNew = []; tHeld = null; let tNewOk = false; const acct = terr;
+    tScanned = n; tNew = []; let tNewOk = false; const acct = terr;
     const since = new Date(); since.setDate(since.getDate() - 90);
     const extra = [awardSearch({filters: {...flt, time_period: [{start_date: iso(since), end_date: iso(new Date()), date_type: "new_awards_only"}]}, fields: [...BASE_FIELDS, K.date, K.amount, ...K.extra], sort: K.amount, order:"desc", limit:50, page:1, subawards:false}, signal)
       .then(d => { tNewOk = true; tNew = (d.results || []).map(r => normalize(r, "contracts")).filter(r => !tKeep || tKeep(r)); }).catch(() => {})];
-    if (flt.recipient_search_text && flt.keywords) { const all = {...flt}; delete all.keywords;      // growth room: everything the partner holds here, product named or not
-      extra.push(awardSearch({filters: all, fields: [...BASE_FIELDS, K.date, K.amount, ...K.extra], sort: K.amount, order:"desc", limit:100, page:1, subawards:false}, signal)
-        .then(d => { const act = (d.results || []).map(r => normalize(r, "contracts")).filter(r => !r.endDate || r.endDate >= today); tHeld = {sum: act.reduce((t, r) => t + (r.amount || 0), 0), n: act.length};
-          tHeld.named = got.filter(r => !r.endDate || r.endDate >= today).reduce((t, r) => t + (r.amount || 0), 0); }).catch(() => {})); }
     await Promise.all(extra); if (signal.aborted) return;
     if (tNewOk && acct) { const base = {...flt}; delete base.time_period; acct.flt = base; saveAccts(); noteChanges(acct, tNew, tRows); }
     tState = "ready";
   } catch (e) { if (e.name === "AbortError") return; tState = "error"; }
   if (view === "territory") renderTerritory();
+}
+function saveSummary(t) {           // what the roll-up shows for this account without loading it again
+  if (!terr) return; const lead = t.holders[0];
+  store.set("fs.sum." + terr.id, {sum: t.sum, n: t.yr.length, holders: t.holders.length, lead: lead ? nice(lead.name) : "", won: tNew.length, scanned: tScanned,
+    targets: t.starred.map(r => ({v: nice(r.vendor), a: r.amount, step: r.step || "", due: r.due || ""})), at: iso(new Date())});
+}
+async function loadAllAccounts() {  // open each account in turn so the roll-up has today's figures
+  const back = terr;
+  for (const a of accts) { terr = a; tFor = ""; await scanTerritory(); if (tState === "ready") saveSummary(terrFacts()); }
+  terr = back && accts.includes(back) ? back : accts[0]; saveAccts(); tFor = ""; tRoll = true; renderTerritory(); toast("All accounts loaded");
+}
+function rollText() {
+  const L = ["Accounts, " + day(iso(new Date())), ""];
+  for (const a of accts) { const m = store.get("fs.sum." + a.id, null);
+    L.push(a.name + ": " + (m ? money(m.sum) + " obligated on " + m.n + (m.n === 1 ? " contract" : " contracts") + " whose current period ends in the next 12 months" + (m.lead ? "; largest incumbent " + m.lead : "") + "; " + m.won + " won in the last 90 days (as of " + day(m.at) + ")" : "not loaded yet"));
+    if (m) for (const x of m.targets) L.push("  Target: " + x.v + ", " + money(x.a) + ". Next step: " + (x.step || "not set") + (x.due ? ", by " + day(x.due) : ""));
+  }
+  L.push("", "Source: USAspending.gov. Amounts are obligated to date on the largest matching contracts. Accounts can overlap, so don't add them up.");
+  return L.join("\n");
 }
 function terrFacts() {
   const y = new Date(); y.setFullYear(y.getFullYear() + 1); const cut = iso(y);
@@ -1516,18 +1550,27 @@ function terrFacts() {
   const picks = [...yr].sort((a, b) => (b.amount || 0) - (a.amount || 0)).filter(r => !starred.some(x => x.id === r.id)).slice(0, 3);      // where to start when nothing's starred
   return {yr, sum, holders, offices, vehicles, starred, starSum, cut, picks};
 }
+function parseKwOf(q) { const keep = f; f = {...DEFAULTS, ...q}; try { return parseKw().keywords; } finally { f = keep; } }
+function sliceVerdict(sum, quota, sharePct) {      // with the seller's own estimate of how much of a contract is what they sell
+  const slice = sum * sharePct / 100; if (!quota) return "At " + sharePct + "%, your part of what's ending is " + money(slice) + ".";
+  const x = slice / quota, times = x >= 10 ? Math.round(x).toLocaleString("en-US") + " times" : (Math.round(x * 10) / 10) + " times";
+  return "At " + sharePct + "%, your part of what's ending is " + money(slice) + ". " + (x >= 2 ? "That's " + times + " your number: enough to make it without winning everything."
+    : x >= 1 ? "That's " + times + " your number. It's thin. You'd need to win most of it." : "That's less than your number. This account alone doesn't cover it.");
+}
 function spendVerdict(sum, quota) {            // QuotaBird's territory test: is there enough addressable spend to make the number twice over?
   if (!quota) return "";
   const x = sum / quota, times = x >= 10 ? Math.round(x).toLocaleString("en-US") + " times" : (Math.round(x * 10) / 10) + " times";
-  return x >= 2 ? "That's " + times + " your number. There's enough spend here to make it twice over."
+  const p = quota / sum * 100, share = p < 0.1 ? "under 0.1%" : (p < 10 ? Math.round(p * 10) / 10 : Math.round(p)) + "%";
+  return x >= 2 ? "That's " + times + " your number, so your number is " + share + " of it. Whether that's reachable depends on how much of each contract is what you sell."
     : x >= 1 ? "That's " + times + " your number. It's thin. You'd need to win most of what comes up."
-    : "That's less than your number. The spend ending this year doesn't cover it.";
+    : "That's less than your number. What's ending this year doesn't cover it.";
 }
 function terrText() {
   const t = terrFacts(), L = [];
-  L.push("Account: " + terr.name, "Contracts reaching their current end date in the next 12 months: " + moneyFull(t.sum) + " across " + t.yr.length + (t.yr.length === 1 ? " contract and " : " contracts and ") + t.offices.length + (t.offices.length === 1 ? " buying office" : " buying offices") + ". Full contract values, from the " + tScanned + " largest matching contracts on USAspending.gov, " + day(iso(new Date())) + ".");
-  if (terr.quota) L.push("Quota: " + moneyFull(terr.quota) + ". " + spendVerdict(t.sum, terr.quota));
-  const award = r => nice(r.vendor) + ", " + money(r.amount) + ", " + nice(r.office || r.subAgency || r.agency) + ", current end date " + (r.endDate ? day(r.endDate) : "not reported") + ". https://www.usaspending.gov/award/" + encodeURIComponent(r.id);
+  L.push("Account: " + terr.name, "Contracts reaching their current end date in the next 12 months: " + moneyFull(t.sum) + " across " + t.yr.length + (t.yr.length === 1 ? " contract and " : " contracts and ") + t.offices.length + (t.offices.length === 1 ? " buying organization" : " buying organizations") + ". Amounts are obligated to date, from the " + tScanned + " largest matching contracts on USAspending.gov, " + day(iso(new Date())) + ".");
+  if (terr.share) L.push((terr.quota ? "Quota: " + moneyFull(terr.quota) + ". " : "") + sliceVerdict(t.sum, terr.quota, terr.share) + " (The " + terr.share + "% is my estimate of my share of a contract.)");
+  else if (terr.quota) L.push("Quota: " + moneyFull(terr.quota) + ". " + spendVerdict(t.sum, terr.quota));
+  const award = r => nice(r.vendor) + ", " + money(r.amount) + " obligated, " + nice(r.office || r.subAgency || r.agency) + ", current period ends " + (r.endDate ? day(r.endDate) : "not reported") + ". " + (moreText(awardMemo[r.id]) ? moreText(awardMemo[r.id]) + " " : "") + "https://www.usaspending.gov/award/" + encodeURIComponent(r.id);
   if (t.starred.length) { L.push("", "Named targets:"); t.starred.slice(0, 8).forEach((r, i) => L.push("  " + (i + 1) + ". " + award(r), "     Next step: " + (r.step || "not set") + (r.due ? ", by " + day(r.due) : ""))); }
   else if (t.picks.length) { L.push("", "Three awards to start from (the largest reaching their end date):"); t.picks.forEach((r, i) => L.push("  " + (i + 1) + ". " + award(r))); }
   const qsAll = quarters(), inYear = r => r.endDate <= t.cut, part = (q, keep) => { const rows = q.rows.filter(keep); return {q, rows, sum: rows.reduce((x, r) => x + (r.amount || 0), 0)}; };
@@ -1536,18 +1579,17 @@ function terrText() {
   const near = qsAll.map(q => part(q, inYear)).filter(p => p.rows.length); near.length ? near.forEach(p => L.push(line(p))) : L.push("  nothing ending");
   const far = qsAll.map(q => part(q, r => !inYear(r))).filter(p => p.rows.length);
   if (far.length) { L.push("", "After " + day(t.cut) + " (not in the total above):"); far.forEach(p => L.push(line(p))); }
-  L.push("", "Buying offices with the most ending:");
+  L.push("", "Buying organizations with the most ending:");
   t.offices.slice(0, 10).forEach((o, i) => L.push("  " + (i + 1) + ". " + nice(o.name) + ": " + money(o.value) + " in " + o.count + ", held mostly by " + nice(Object.keys(o.who).sort((a, b) => o.who[b] - o.who[a])[0])));
   L.push("", "Who holds it:");
   t.holders.slice(0, 8).forEach(o => L.push("  " + nice(o.name) + ": " + money(o.value) + " in " + o.count + ", first ending " + day(o.next)));
-  if (tHeld && tHeld.sum > 0) L.push("", "Room to grow: " + nice(terr.q.recipientName || terr.partner) + " holds " + money(tHeld.sum) + " here; " + money(tHeld.named) + " of it names " + (terr.sell || "the product") + ".");
   if (tNew.length) { L.push("", "Won in the last 90 days:"); tNew.slice(0, 6).forEach(r => L.push("  " + nice(r.vendor) + ", " + money(r.amount) + ", " + nice(svc(r)) + ": " + sentence(r.description).slice(0, 80))); }
-  L.push("", "Source: USAspending.gov, " + day(iso(new Date())) + ". Figures are full contract values for the " + tScanned + " largest matching contracts funded in the past 12 months. They're a ceiling, not a forecast.");
+  L.push("", "Source: USAspending.gov, " + day(iso(new Date())) + ". Amounts are what has been obligated on each contract to date, for the " + tScanned + " largest matching contracts funded in the past 12 months. That's money already committed to the incumbent, not the value of a recompete.");
   return L.join("\n");
 }
 function quarters() {
   const out = [], d = new Date(); d.setDate(1);
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < 9; i++) {
     const q = fq(iso(d)); if (!out.some(x => x.key === q.key)) { const rows = tRows.filter(r => fq(r.endDate).key === q.key); out.push({...q, rows, sum: rows.reduce((t, r) => t + (r.amount || 0), 0)}); }
     d.setMonth(d.getMonth() + 3);
   }
@@ -1575,8 +1617,24 @@ function renderTerritory() {
     return fm;
   };
   if (accts.length) box.append(el("div", {class:"abar", role:"group", "aria-label":"Your accounts"},
-    ...accts.map(a => el("button", {class:"chip", "data-acct": a.id, "aria-pressed": String(a === terr), onclick: () => pickAccount(a)}, a.name, a !== terr && badge[a.id] ? el("b", {class:"nb"}, badge[a.id] + " new") : null)),
-    el("button", {class:"chip add", onclick: () => { tAdd = !tAdd; tErr = ""; renderTerritory(); }}, "+ Add")));
+    ...accts.map(a => el("button", {class:"chip", "data-acct": a.id, "aria-pressed": String(a === terr && !tRoll), onclick: () => pickAccount(a)}, a.name, a !== terr && badge[a.id] ? el("b", {class:"nb"}, badge[a.id] + " new") : null)),
+    accts.length > 1 ? el("button", {class:"chip", "aria-pressed": String(tRoll), onclick: () => { tRoll = !tRoll; tAdd = false; renderTerritory(); }}, "All accounts") : null,
+    el("button", {class:"chip add", onclick: () => { tAdd = !tAdd; tRoll = false; tErr = ""; renderTerritory(); }}, "+ Add")));
+  if (tRoll && accts.length > 1 && !tAdd) {
+    const sums = accts.map(a => [a, store.get("fs.sum." + a.id, null)]), missing = sums.filter(x => !x[1]).length;
+    box.append(el("div", {class:"thead"}, el("div", {}, el("h2", {}, "All accounts")),
+      el("div", {class:"tacts", style:"margin:0"},
+        el("button", {class:"primary", onclick: async () => { try { await navigator.clipboard.writeText(rollText()); toast("Roll-up copied"); } catch { toast("Couldn't copy the roll-up."); } }}, "Copy the roll-up"),
+        el("button", {class:"plain", onclick: e => { e.currentTarget.disabled = true; e.currentTarget.textContent = "Loading…"; loadAllAccounts(); }}, missing ? "Load all " + accts.length : "Refresh all"),
+        el("button", {class:"plain", onclick: () => window.print()}, "Print"))),
+      el("p", {class:"tquiet"}, "Obligated to date on contracts whose current period ends in the next 12 months. Accounts can overlap, so there's no total. Figures are from the last time each account was opened in this browser."),
+      el("div", {class:"tcard"}, el("ul", {class:"tlist roll"}, sums.map(([a, m]) => el("li", {},
+        el("span", {class:"l"}, el("button", {onclick: () => { tRoll = false; pickAccount(a); }}, a.name),
+          m ? el("small", {}, m.n + (m.n === 1 ? " contract, " : " contracts, ") + m.holders + (m.holders === 1 ? " incumbent" : " incumbents") + (m.lead ? ", largest " + m.lead : "") + ". " + m.won + " won in the last 90 days. As of " + day(m.at) + ".") : el("small", {}, "Not loaded yet."),
+          m && m.targets.length ? el("small", {class:"twhat"}, m.targets.length + (m.targets.length === 1 ? " target. " : " targets. ") + (() => { const x = m.targets.filter(v => v.step).sort((p, q) => (p.due || "9") < (q.due || "9") ? -1 : 1)[0]; return x ? "Next: " + x.step + " (" + x.v + ")" + (x.due ? ", by " + day(x.due) : "") + "." : "No next step set."; })()) : null),
+        el("span", {class:"r"}, m ? money(m.sum) : ""))))));
+    return;
+  }
   if (tAdd || !terr) {
     box.append(form());
     if (!terr) box.append(el("div", {class:"tcard"}, el("h3", {}, "What's an account?"),
@@ -1590,6 +1648,9 @@ function renderTerritory() {
     if (terr.quota) try { localStorage.setItem("qb-numbers", JSON.stringify({...qbNumbers(), quota: terr.quota})); } catch {}
     renderTerritory(); });
   quotaIn.addEventListener("keydown", e => { if (e.key === "Enter") quotaIn.blur(); });
+  const shareIn = el("input", {class:"quota-in", id:"t-share", type:"text", inputmode:"decimal", placeholder:"5%", value: terr.share ? terr.share + "%" : "", "aria-label":"How much of a contract is what you sell, as a percent", autocomplete:"off"});
+  shareIn.addEventListener("change", () => { const v = parseFloat(shareIn.value.replace(/[^0-9.]/g, "")); terr.share = v > 0 && v <= 100 ? Math.round(v * 10) / 10 : 0; terr.quotaSet = true; saveAccts(); renderTerritory(); });
+  shareIn.addEventListener("keydown", e => { if (e.key === "Enter") shareIn.blur(); });
   const actBox = el("div", {class:"tacts", style:"margin:0"});
   box.append(el("div", {class:"thead"},
     el("div", {}, el("h2", {}, terr.name)),
@@ -1599,7 +1660,7 @@ function renderTerritory() {
       el("button", {onclick: () => { tFor = ""; renderTerritory(); }}, "Refresh"),
       terr.src ? el("button", {onclick: () => shareAccounts([terr])}, "Copy a link to this account") : null,
       accts.filter(a => a.src).length > 1 ? el("button", {onclick: () => shareAccounts(accts)}, "Copy a link to all accounts") : null,
-      el("button", {class:"danger", onclick: () => { const gone = terr, at = accts.indexOf(gone); accts.splice(at, 1); terr = accts[0] || null; saveAccts(); try { localStorage.removeItem("fs.snap." + gone.id); } catch {} tFor = ""; renderTerritory();
+      el("button", {class:"danger", onclick: () => { const gone = terr, at = accts.indexOf(gone); accts.splice(at, 1); terr = accts[0] || null; saveAccts(); try { localStorage.removeItem("fs.snap." + gone.id); localStorage.removeItem("fs.sum." + gone.id); } catch {} tFor = ""; renderTerritory();
         toast("Account removed", () => { accts.splice(at, 0, gone); pickAccount(gone); }); }}, "Remove this account")];
   const menu = items => { const d = el("details", {class:"mmenu"}, el("summary", {class:"plain"}, "More"), el("div", {class:"menu"}, ...items.filter(Boolean))); d.lastChild.addEventListener("click", () => { d.open = false; }); return d; };
   actBox.replaceChildren(menu(baseItems()));
@@ -1612,14 +1673,7 @@ function renderTerritory() {
     name: terr.name, sum: t.sum, n: t.yr.length, offices: t.offices.length, holders: t.holders.length, quota: terr.quota || 0, scanned: tScanned,
     top: (t.starred.length ? t.starred : t.picks).slice(0, 3).map(r => ({v: nice(r.vendor), a: r.amount, o: nice(r.office || r.subAgency || r.agency), e: r.endDate, id: r.id, step: r.step || "", due: r.due || ""})),
     verdict: spendVerdict(t.sum, terr.quota), quarters: qs.slice(0, 4).map(q => ({k:q.key, l:q.label, s:q.sum, n:q.rows.length})), scanned: tScanned, at: iso(new Date())});
-  const roomCard = () => {
-    if (tHeld && tHeld.sum > 0) { const room = Math.max(0, tHeld.sum - tHeld.named), share = Math.round(tHeld.named / tHeld.sum * 100);
-      box.append(el("div", {class:"tcard"}, el("h3", {}, "Room to grow with " + nice(terr.q.recipientName || terr.partner)),
-        el("p", {class:"tbig"}, money(room)),
-        el("p", {class:"sub"}, "of the " + money(tHeld.sum) + " " + nice(terr.q.recipientName || terr.partner) + " holds here doesn't name " + (terr.sell || "it") + ". " + (share || "<1") + "% of their work does."),
-        el("p", {class:"tnote"}, "From their " + tHeld.n + " largest active contracts. A contract can use a product without naming it, so treat this as where to ask, not what's missing."),
-        el("div", {class:"tacts"}, el("button", {class:"plain", onclick: () => { f = {...DEFAULTS, ...terr.q, kw: (terr.q.kw || "").split(" AND ").slice(0, -1).join(" AND ")}; view = "search"; commit(); }}, "See everything they hold here")))); }
-  };
+  saveSummary(t);
   const starCard = () => { const here = new Set([...tRows, ...tNew].map(r => r.id)), other = saved.filter(r => !here.has(r.id)); if (!other.length) return;
     const card = el("div", {class:"tcard"}, el("h3", {}, "Starred outside this account")), list = el("div", {class:"qlist"});
     for (const r of other.slice(0, 12)) list.append(rowNode(r));
@@ -1640,13 +1694,14 @@ function renderTerritory() {
       for (const r of tNew.slice(0, 6)) list.append(rowNode(r));
       card.append(list, el("p", {class:"tnote"}, "The largest new contracts here. Defense awards appear about 90 days late.")); box.append(card); }
   };
-  if (!tRows.length) { box.append(el("div", {class:"tcard"}, el("h3", {}, "Nothing is ending here in the next two years"), el("p", {class:"sub"}, "None of the " + tScanned + " largest contracts in this account has an end date in that window. Widen the account, or open it as a search to see what's active."))); sinceCard(); newCard(); roomCard(); starCard(); checkOthers(); return; }
+  if (!tRows.length) { box.append(el("div", {class:"tcard"}, el("h3", {}, "Nothing is ending here in the next two years"), el("p", {class:"sub"}, "None of the " + tScanned + " largest contracts in this account has an end date in that window. Widen the account, or open it as a search to see what's active."))); sinceCard(); newCard(); starCard(); checkOthers(); return; }
 
   box.append(el("p", {class:"tsum"}, el("b", {}, money(t.sum)), " reaches its current end date in the next 12 months, across " + t.yr.length + (t.yr.length === 1 ? " contract and " : " contracts and ") + t.holders.length + (t.holders.length === 1 ? " incumbent." : " incumbents.")),
-    el("p", {class:"tquiet"}, "Full contract values, not annual spend. From the " + tScanned + " largest matching contracts on USAspending.gov, " + day(iso(new Date())) + ". Your accounts are saved in this browser only."));
+    el("p", {class:"tquiet"}, "Obligated to date on each contract, not annual spend and not the ceiling. From the " + tScanned + " largest matching contracts on USAspending.gov, " + day(iso(new Date())) + ". Your accounts are saved in this browser only."));
   const setTarget = (id, key, val) => { const x = saved.find(v => v.id === id); if (x) { x[key] = val; store.set("fs.saved", saved); } };
   const tline = r => el("span", {class:"l"}, el("button", {onclick: () => openDrawer(r)}, nice(r.vendor)), r.description ? el("small", {class:"twhat"}, sentence(r.description).slice(0, 90)) : null,
-    el("small", {}, money(r.amount) + ", " + nice(r.office || r.subAgency || r.agency) + ", ends " + (r.endDate ? day(r.endDate) : "not reported")));
+    el("small", {}, money(r.amount) + " obligated, " + nice(r.office || r.subAgency || r.agency) + ", current period ends " + (r.endDate ? day(r.endDate) : "not reported")),
+    el("small", {class:"tmore", "data-more": r.id}, moreText(awardMemo[r.id])));
   const targets = el("div", {class:"tcard ttargets"}, el("h3", {}, t.starred.length ? "Your named targets" : "Pick three contracts to investigate"),
     el("p", {class:"sub"}, t.starred.length ? "Give each one a next step and a date. They go in your brief." : "Add the ones you'll chase. Each gets a next step and a date, and they go in your brief."),
     t.starred.length ? el("ul", {class:"tlist"}, t.starred.map(r => el("li", {class:"tgt"}, tline(r),
@@ -1657,25 +1712,33 @@ function renderTerritory() {
     t.picks.length && t.starred.length < 3 ? el("p", {class:"tnote"}, t.starred.length ? "Others worth a look:" : "The largest reaching their end date in the next 12 months:") : null,
     t.picks.length && t.starred.length < 3 ? el("ul", {class:"tlist"}, t.picks.map(r => el("li", {}, tline(r), el("span", {class:"r"}, el("button", {class:"plain", onclick: () => toggleSave(r)}, "Add target"))))) : null);
   box.append(targets);
+  for (const r of [...t.starred, ...t.picks].slice(0, 8)) if (!(r.id in awardMemo)) awardMore(r.id).then(m => { const n = box.querySelector('[data-more="' + r.id + '"]'); if (n) n.textContent = moreText(m); });
   const quotaCard = el("div", {class:"tcard"},
     el("h3", {}, "Is there enough spend to make your number?"),
     el("p", {class:"tbig"}, money(t.sum)),
-    el("p", {class:"sub"}, "reaches its current end date in the next 12 months, across " + t.yr.length + (t.yr.length === 1 ? " contract, " : " contracts, ") + t.offices.length + " buying offices and " + t.holders.length + " incumbents."),
+    el("p", {class:"sub"}, "reaches its current end date in the next 12 months, across " + t.yr.length + (t.yr.length === 1 ? " contract, " : " contracts, ") + t.offices.length + " buying organizations and " + t.holders.length + " incumbents."),
     el("div", {class:"quota-row"}, el("label", {for:"t-quota"}, "Your quota for the year"), quotaIn),
-    terr.quota ? el("p", {class:"tverdict"}, spendVerdict(t.sum, terr.quota)) : null,
-    el("p", {class:"tnote"}, "This is a ceiling, not a forecast. It counts the full value of each contract, only the " + tScanned + " largest funded in the past 12 months, and an end date doesn't guarantee a recompete."),
+    el("div", {class:"quota-row"}, el("label", {for:"t-share"}, "How much of a contract is what you sell?"), shareIn),
+    terr.share ? el("p", {class:"tverdict"}, sliceVerdict(t.sum, terr.quota, terr.share)) : terr.quota ? el("p", {class:"tverdict"}, spendVerdict(t.sum, terr.quota)) : null,
+    terr.share ? el("p", {class:"tnote"}, "The " + terr.share + "% is your estimate. USAspending doesn't break a contract down by product.") : null,
+    el("p", {class:"tnote"}, "Read this as scale, not forecast. It counts what's been obligated on each whole contract, your product is one part of that, it covers only the " + tScanned + " largest funded in the past 12 months, and an end date doesn't guarantee a recompete."),
     t.starred.length ? el("p", {class:"tnote"}, "Your " + t.starred.length + (t.starred.length === 1 ? " named target is" : " named targets are") + " worth " + money(t.starSum) + ".") : null,
   );
   const mainActs = [
       el("button", {class:"primary", onclick: async () => { try { await navigator.clipboard.writeText(terrText()); toast("Brief copied"); } catch { toast("Couldn't copy the brief."); } }}, "Copy the brief"),
       el("a", {class:"plain", href: askMark("Here's one of my federal accounts" + (terr.quota ? " and my number" : "") + ", with the specific awards. Name the first move you'd make on one of them, and what I should verify before I pursue it.\n\n" + terrText()), onclick: () => track("market_ask_territory")}, "Ask Mark"),
   ];
+  const samWords = (terr.sell || parseKwOf(terr.q).join(" ") || terr.q.recipientName || "").trim();
   const links = [
+      samWords ? el("a", {href: "https://sam.gov/search/?index=opp&keywords=" + encodeURIComponent(samWords), target:"_blank", rel:"noopener"}, "Look for open solicitations on SAM.gov") : null,
+      el("a", {href: QB + "/meeting-prep/", target:"_blank", rel:"noopener"}, "Prep for a meeting"),
+      el("a", {href: QB + "/account-plan/", target:"_blank", rel:"noopener"}, "Build an account plan"),
+      terr.q.recipient ? el("a", {href: QB + "/partner/", target:"_blank", rel:"noopener"}, "Check this partner") : null,
       el("a", {href: QB + "/quota-case/#territory"}, "The five territory questions"),
-      terr.quota ? el("a", {class:"plain", href: QB + "/pipeline/#t=" + terr.quota + (t.starSum ? "&p=" + Math.round(t.starSum) : "")}, t.starSum ? "Check coverage of your targets" : "Open Pipeline Check with your quota") : null];
+      terr.quota ? el("a", {class:"plain", href: QB + "/pipeline/#t=" + terr.quota}, "Open Pipeline Check with your quota") : null];
 
   const cal = el("div", {class:"tcard"}, el("h3", {}, "What's ending, by federal fiscal quarter"),
-    el("p", {class:"tnote", style:"margin-top:0"}, "The next eight quarters. The " + money(t.sum) + " above counts only contracts ending by " + day(t.cut) + "."));
+    el("p", {class:"tnote", style:"margin-top:0"}, "The next 24 months. The " + money(t.sum) + " above counts only contracts ending by " + day(t.cut) + "."));
   const emptyQ = qs.filter(q => !q.rows.length).map(q => q.key);
   for (const q of qs.filter(q => q.rows.length)) {
     const open = tOpen === q.key;
@@ -1700,10 +1763,10 @@ function renderTerritory() {
     el("div", {class:"tcard"}, el("h3", {}, "Who holds it"), el("ul", {class:"tlist"}, t.holders.slice(0, 8).map(o => el("li", {},
       el("span", {class:"l"}, el("button", {onclick: () => onlyRecipient(o.row.uei || o.row.recipient, o.row.recipient)}, nice(o.name)), el("small", {}, o.count + (o.count === 1 ? " contract" : " contracts") + ", first ends " + day(o.next))),
       el("span", {class:"r"}, money(o.value)))))),
-    el("div", {class:"tcard"}, el("h3", {}, "Buying offices to name"), el("ul", {class:"tlist"}, t.offices.slice(0, 10).map(o => el("li", {},
+    el("div", {class:"tcard"}, el("h3", {}, "Buying organizations to name"), el("ul", {class:"tlist"}, t.offices.slice(0, 10).map(o => el("li", {},
       el("span", {class:"l"}, nice(o.name), el("small", {}, "Held mostly by " + lead(o))),
       el("span", {class:"r"}, money(o.value))))))));
-  roomCard(); box.append(quotaCard); starCard();
+  box.append(quotaCard); starCard();
   box.append(el("div", {class:"tcard"}, el("h3", {}, "Want me to pressure-test this federal plan?"),
     el("p", {class:"sub"}, "Grab 20 minutes and bring this brief. I'll tell you what I think about who's asking, where the money comes from and how they can buy. It's free."),
     el("div", {class:"tacts"}, el("a", {class:"plain", href: QB + "/federal/", onclick: () => track("market_advisory")}, "See how that works"))));
@@ -1864,6 +1927,8 @@ function openDrawer(r) {
     const extra = facts([
       ["Obligated so far", a.total_obligation != null ? moneyFull(a.total_obligation) : ""],
       ["Ceiling with options", a.base_and_all_options != null && a.base_and_all_options !== a.total_obligation ? moneyFull(a.base_and_all_options) : ""],
+      ["Left under the ceiling", a.base_and_all_options > a.total_obligation ? moneyFull(a.base_and_all_options - a.total_obligation) : ""],
+      ["Options run to", (a.period_of_performance || {}).potential_end_date && String(a.period_of_performance.potential_end_date).slice(0, 10) > (r.endDate || "") ? day(String(a.period_of_performance.potential_end_date).slice(0, 10)) : ""],
       ["Set-aside", sentence(c.type_set_aside_description)], ["Competition", sentence(c.extent_competed_description)],
       ["Offers received", c.number_of_offers_received], ["Product or service", sentence(c.product_or_service_description)],
       ["Reported executives", officers],

@@ -600,3 +600,27 @@ Below the Ask Mark hero and above "Run the numbers", `home.src.html` has a `#mar
 - Someone with accounts gets one line under the heading ("Your accounts: ..."), each name linking to that account, with an "N new" pill when the new-awards check finds any. That check is still the home page's only call to USAspending.gov.
 - The active account gets a fourth tab, "Yours", only once it has been worked: a named target, a quota typed on the account page (`quotaSet`), or an account built with the three-box form (`src`). `fs.terrSum` carries `earned`, the account `id` and up to 150 `rows` for it. It is never the opening tab.
 - "Save as an account" under the chart is a plain button, and its "Account added" message has Undo.
+
+## Market Check: what the dollar amounts are (corrected Dec 1, 2026)
+
+- USAspending's "Award Amount" in the award search is `total_obligation`: money obligated on the award to date. It is not the contract's ceiling (that's "base and all options", only on the award detail endpoint) and not annual spend. All copy now says "obligated to date". Earlier copy said "full contract value" and "a ceiling"; that was wrong.
+- The quota verdict states the seller's number as a share of what's coming up. It no longer says the spend "covers" the number, because a product is one part of each contract.
+- Named targets are no longer passed to Pipeline Check as pipeline. A contract's obligations aren't a deal size.
+- Growth room compares like with like: both figures come from the partner's 100 largest active contracts.
+- The fiscal-quarter list covers the whole 24-month window (it can reach a ninth quarter).
+- "Buying offices" on the account page and brief are agencies and sub-agencies, so they're called buying organizations. The award search doesn't return the contracting office.
+
+## Market Check: what was built, linked or removed after the VP review (Dec 1, 2026)
+
+Built:
+- Share of a contract. Each account has an optional "How much of a contract is what you sell?" percent (`share`). With it, the verdict and brief use the seller's slice and say the percent is their estimate.
+- Ceiling, remaining value and option dates. Named targets and the three suggested contracts each fetch `/awards/<id>/` and show ceiling, obligated, what's left, and how far the options run (`potential_end_date`). The drawer shows the same. Lists still show only the current period's end date, labelled "Period ends".
+- All accounts. With two or more accounts, an "All accounts" chip shows them side by side from a per-account summary (`fs.sum.<id>`), with "Load all" / "Refresh all", "Copy the roll-up" and Print. There is no total, because accounts overlap.
+- Links out from an account's More menu: open solicitations on SAM.gov (a search link, not data), Meeting Prep, Account Plan, Partner Check. Those three tools don't accept data in the link, so nothing is passed.
+
+Removed, because the data can't support it:
+- "Room to grow". It compared contracts that name a product with everything a partner holds, but most usage is never named.
+- The partner-versus-direct percentages and per-company share in the product view, now titled "Who holds contracts that name X". The Direct tag stays.
+- Any wording that called amounts a ceiling or implied a recompete date.
+
+Not available, and not claimed anywhere: resale and marketplace spend by product, forecasts or solicitations inside the site, and subcontracts beyond what primes report (the Subcontracts tab says so).
