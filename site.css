@@ -1394,3 +1394,9 @@ details.fold-row > summary:hover .more-h { text-decoration:underline; text-under
 .sitefoot .foot-nav a { min-height:44px; box-sizing:border-box; display:inline-flex; align-items:center; } .appbar .logo { min-height:44px; min-width:44px; }
 /* Phones: on the calculators the example verdict and the first field share the first screen. The dek says what "Example numbers. Type yours over them." already says. */
 @media (max-width:600px) { .calc-screen > .dek { display:none; } .calc-screen > h1 { margin-bottom:14px; } }
+/* Printing a result from a tool ("Print" beside "Copy the brief"): the answer and its numbers, without the site around them. Only while that button's print is open. */
+@media print {
+  .print-brief .band, .print-brief .btn, .print-brief .btn-row, .print-brief .linkbtn, .print-brief .dm-alt, .print-brief .ask-fine, .print-brief .fine, .print-brief .offer-line, .print-brief details.menu { display:none !important; }
+  .print-brief .card:has(#askMarkBtn), .print-brief .card:has(#bookBtn) { display:none !important; }
+  .print-brief .card, .print-brief .calc { break-inside:avoid; background:#fff !important; border:1px solid #ccc !important; box-shadow:none !important; }
+}

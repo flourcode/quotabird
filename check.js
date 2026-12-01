@@ -202,6 +202,8 @@
     </div>` : ''; })()}
     ${(() => { const a = typeof cfg.aside === 'function' ? cfg.aside(s, answers) : null; return a ? `<p class="aside-link">${esc(a.text)} <a href="${a.href}" target="_blank" rel="noopener" data-aside="1">${esc(a.label)} ↗</a></p>` : ''; })()}
         <div class="btn-row center" style="margin-top:14px;">
+      <button class="btn btn-text" id="brief" type="button">Copy the brief</button>
+      <button class="btn btn-text" id="printBtn" type="button">Print</button>
       <button class="btn btn-text" id="copy" type="button">Share</button>
       <button class="btn btn-text" id="again" type="button">Start over</button>
     </div>`);
@@ -215,6 +217,8 @@
         try { history.replaceState(history.state, '', '#' + encode()); } catch {}
         shareOut(btn, shareBlock(s), cfg.name);
       };
+      { const bf = document.getElementById('brief'); if (bf) bf.onclick = () => { track(cfg.slug + '_brief'); copyText(shareBlock(s)).then(() => { bf.textContent = 'Copied \u2713'; }).catch(() => { bf.textContent = "Couldn't copy"; }); };
+        const pr = document.getElementById('printBtn'); if (pr) pr.onclick = () => { track(cfg.slug + '_print'); const h = document.documentElement; h.classList.add('print-brief'); const done = () => { h.classList.remove('print-brief'); removeEventListener('afterprint', done); }; addEventListener('afterprint', done); window.print(); }; }
       document.getElementById('dmBtn').onclick = (e) => {
         const btn = e.currentTarget; track(cfg.slug + '_dm_copy');
         copyText(cfg.dm(s)).then(() => { btn.textContent = 'Copied ✓'; window.open('https://www.linkedin.com/in/markflournoy/', '_blank', 'noopener'); })

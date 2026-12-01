@@ -145,6 +145,7 @@ a{color:var(--stamp)}
 .abar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
 .abar .chip{min-height:40px;text-align:left}
 .abar .add{border-style:dashed}
+.aeg{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px;color:var(--muted);font-size:.9375rem}
 .abar .nb,.tsince h3::after{font-size:.75rem;font-weight:700;border-radius:999px;padding:2px 8px;margin-left:8px;background:var(--stamp);color:var(--on-stamp,#fff);vertical-align:1px}
 .tsince h3::after{content:"New"}
 .tsince{outline:2px solid var(--stamp);outline-offset:-2px}
@@ -364,6 +365,11 @@ footer p{margin:0 0 8px}
   .row{grid-template-columns:1fr auto;gap:4px 14px;padding-right:56px}
   .row .c-what{grid-column:1/-1;order:3}
   .row .c-date{order:4;grid-column:1/-1;font-size:.875rem;color:var(--muted)}
+  .row{padding-top:10px;padding-bottom:10px}
+  .row .who .sub{display:none}
+  .row .what{-webkit-line-clamp:1}
+  .row .c-date .sub{display:inline;margin:0 0 0 6px}
+  .row .c-what .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .row .c-amt{order:2}
   .row>div:last-child{display:none}
   .mo{display:inline}
@@ -659,6 +665,7 @@ let f = {...DEFAULTS, ...store.get("fs.filters", {})};
 try {                              // a shared link wins over what this browser remembered
   const q = new URLSearchParams(location.search);
   if (q.has("q") && !q.has("kw")) q.set("kw", q.get("q"));          // links from the older sites use ?q=
+  if (q.get("company")) { q.set("recipient", q.get("company")); q.set("recipientName", q.get("company")); }      // DIB Jobs and others link to an employer by name
   if ([...q.keys()].some(k => k in DEFAULTS)) { f = {...DEFAULTS}; for (const k in DEFAULTS) if (q.has(k)) f[k] = q.get(k); }
 } catch {}
 const tidy = () => { if (!KINDS[f.kind] || (f.mode === "ending" && !CAN_END.includes(f.kind))) f.kind = "contracts"; };
@@ -1287,7 +1294,7 @@ function drawViz() {
   for (const a of ags) if (!(a.name in hueOf)) hueOf[a.name] = hueN < 8 ? ++hueN : 0;
   drawTake(data, total, sub); drawChannel(data, total, sub); drawAlso(data);
   $("v-total").textContent = money(total); vizTotal = total; showYear();
-  $("v-sub").textContent = (f.mode === "market" && !sub ? "Obligated to date on the largest " + K.label.toLowerCase() + " still running. " : "") + ags.length + (ags.length === 1 ? " agency, " : " agencies, ") + recs.length + " " + (recs.length === 1 ? labels[2].slice(0, -1) : labels[2]).toLowerCase() + ", " + data.length + " " + (data.length === 1 ? K.noun : K.label.toLowerCase()) + (() => { const q = parseKw(), who = q.notes.filter(n => n.startsWith("Company: ")).map(n => n.slice(9)); return q.keywords.length ? " mentioning \u201c" + (q.canon || f.kw.trim()) + "\u201d" : who.length ? " held by " + who.join(" or ") : ""; })() + ".";
+  $("v-sub").textContent = (f.mode === "market" && !sub ? "Obligated to date (money the government has committed so far) on the largest " + K.label.toLowerCase() + " still running. " : "") + ags.length + (ags.length === 1 ? " agency, " : " agencies, ") + recs.length + " " + (recs.length === 1 ? labels[2].slice(0, -1) : labels[2]).toLowerCase() + ", " + data.length + " " + (data.length === 1 ? K.noun : K.label.toLowerCase()) + (() => { const q = parseKw(), who = q.notes.filter(n => n.startsWith("Company: ")).map(n => n.slice(9)); return q.keywords.length ? " mentioning \u201c" + (q.canon || f.kw.trim()) + "\u201d" : who.length ? " held by " + who.join(" or ") : ""; })() + ".";
   $("v-note").textContent = (f.mode === "ending" ? "Covers the " + K.label.toLowerCase() + " listed below, ending " + optText("f-horizon", f.horizon).replace("the next", "within") + "."
     : f.mode === "market" ? "Covers the " + K.label.toLowerCase() + " listed below: " + (sub ? "the largest from the past 12 months." : "still running, from the " + scanned + " largest funded in the past 12 months.")
     : data.length >= 100 ? "Covers the 100 largest " + K.label.toLowerCase() + " in this search, not every match." : "Covers every " + K.noun + " in this search.") +
@@ -1347,7 +1354,7 @@ function rowNode(r) {
                       : [r.vehicle, nice(r.office || r.subAgency || r.agency)].filter(Boolean).join(", ");
   return el("div", {class:"rowwrap" + (seen.has(r.id) ? " seen" : "") + (current && current.id === r.id ? " sel" : ""), "data-id": r.id},
     el("button", {class:"row", onclick: () => openDrawer(r)},
-      el("div", {class:"who"}, nice(r.recipient) || "Recipient withheld", el("span", {class:"sub"}, r.location)),
+      el("div", {class:"who"}, nice(r.vendor || r.recipient) || "Recipient withheld", el("span", {class:"sub"}, r.location)),
       el("div", {class:"c-what"}, el("div", {class:"what"}, sentence(r.description) || "No description reported"), el("span", {class:"sub"}, sub)),
       el("div", {class:"c-date"}, ending ? [...(r.endDate ? [el("span", {class:"mo"}, "Period ends "), day(r.endDate)] : ["No end date"]), el("span", {class:"sub"}, untilText(r.endDate))] : day(r.date)),
       el("div", {class:"num amt c-amt"}, money(r.amount)),
@@ -1382,7 +1389,7 @@ function render(error) {
   $("searchform").parentElement.hidden = view === "territory";
   try { document.body.classList.toggle("mc-returning", accts.length > 0 || !!f.kw.trim() || !!f.recipient);     // once there's something to look at, the page title steps back
     const q = parseKw(), what = view === "territory" ? (terr ? terr.name : "Your accounts") : q.canon || f.kw.trim() || nice(f.recipientName) || "";
-    document.title = what ? what + (view === "territory" ? ": account" : ": who's buying and who holds it") + " | " + BASE_TITLE.split(":")[0] : BASE_TITLE; } catch {}
+    document.title = what ? what + (view === "territory" ? ": account" : f.recipient && !f.kw.trim() ? ": what it holds in federal contracts" : ": who's buying and who holds it") + " | " + BASE_TITLE.split(":")[0] : BASE_TITLE; } catch {}
   if (view === "territory") { $("market").hidden = $("take").hidden = $("also").hidden = true; renderTerritory(); return; }
   renderTabs();
   for (const c of root.querySelectorAll("#starts .chip[data-i]")) {
@@ -1612,6 +1619,8 @@ function renderTerritory() {
       el("p", {class:"sub"}, "Fill in what fits. One box is enough."),
       inp("a-sell", "What you sell", "AWS, Zscaler, cloud"), inp("a-partner", "Partner you sell through", "GDIT, Carahsoft, Leidos"), inp("a-where", "Where", "NASA, CMS, DoD, FedCiv"),
       tErr ? el("p", {class:"sub", role:"alert", style:"color:var(--bad)"}, tErr) : null,
+      !accts.length ? el("div", {class:"aeg"}, el("span", {}, "Or try one:"), ...[["AWS", "GDIT", ""], ["Zscaler", "", "DoD"], ["", "Leidos", "NASA"]].map(x => { const m = makeAccount(x[0], x[1], x[2]);
+        return m.acct ? el("button", {class:"chip", type:"button", onclick: () => { m.acct.ex = true; tErr = ""; accts.push(m.acct); pickAccount(m.acct); }}, m.acct.name) : null; })) : null,
       el("div", {class:"tacts"}, el("button", {class:"primary", type:"submit"}, "Add account"), accts.length ? el("button", {class:"plain", type:"button", onclick: () => { tAdd = false; tErr = ""; renderTerritory(); }}, "Cancel") : null));
     return fm;
   };
@@ -1667,7 +1676,7 @@ function renderTerritory() {
   if (tState === "error") { box.append(el("div", {class:"tcard"}, el("h3", {style:"color:var(--bad)"}, "Couldn't reach USAspending.gov"), el("p", {class:"sub"}, "This account couldn't be loaded. Check your connection, then try again."), el("div", {class:"tacts"}, el("button", {class:"primary", onclick: () => { tFor = ""; renderTerritory(); }}, "Try again")))); return; }
   const t = terrFacts(), qs = quarters(), max = Math.max(1, ...qs.map(q => q.sum));
   // a short summary other pages can show without calling the API again
-  store.set("fs.terrSum", {id: terr.id, earned: !!(t.starred.length || terr.src || terr.quotaSet),      // the home page gives an account its own tab only once someone has worked it
+  store.set("fs.terrSum", {id: terr.id, earned: !!(t.starred.length || (terr.src && !terr.ex) || terr.quotaSet),      // an example someone tapped isn't theirs until they work it      // the home page gives an account its own tab only once someone has worked it
     rows: [...t.yr].sort((a, b) => (b.amount || 0) - (a.amount || 0)).slice(0, 150).map(r => [svc(r), r.agency, nice(r.vendor), Math.round(r.amount || 0), r.endDate]),
     name: terr.name, sum: t.sum, n: t.yr.length, offices: t.offices.length, holders: t.holders.length, quota: terr.quota || 0, scanned: tScanned,
     top: (t.starred.length ? t.starred : t.picks).slice(0, 3).map(r => ({v: nice(r.vendor), a: r.amount, o: nice(r.office || r.subAgency || r.agency), e: r.endDate, id: r.id, step: r.step || "", due: r.due || ""})),
@@ -1696,7 +1705,7 @@ function renderTerritory() {
   if (!tRows.length) { box.append(el("div", {class:"tcard"}, el("h3", {}, "Nothing is ending here in the next two years"), el("p", {class:"sub"}, "None of the " + tScanned + " largest contracts in this account has an end date in that window. Widen the account, or open it as a search to see what's active."))); sinceCard(); newCard(); starCard(); checkOthers(); return; }
 
   box.append(el("p", {class:"tsum"}, el("b", {}, money(t.sum)), " reaches its current end date in the next 12 months, across " + t.yr.length + (t.yr.length === 1 ? " contract and " : " contracts and ") + t.holders.length + (t.holders.length === 1 ? " incumbent." : " incumbents.")),
-    el("p", {class:"tquiet"}, "Obligated to date on each contract, not annual spend and not the ceiling. From the " + tScanned + " largest matching contracts on USAspending.gov, " + day(iso(new Date())) + ". Your accounts are saved in this browser only."));
+    el("p", {class:"tquiet"}, "Obligated to date on each contract (money committed so far), not annual spend and not the ceiling. From the " + tScanned + " largest matching contracts on USAspending.gov, " + day(iso(new Date())) + ". Your accounts are saved in this browser only."));
   const setTarget = (id, key, val) => { const x = saved.find(v => v.id === id); if (x) { x[key] = val; store.set("fs.saved", saved); } };
   const tline = r => el("span", {class:"l"}, el("button", {onclick: () => openDrawer(r)}, nice(r.vendor)), r.description ? el("small", {class:"twhat"}, sentence(r.description).slice(0, 90)) : null,
     el("small", {}, money(r.amount) + " obligated, " + nice(r.office || r.subAgency || r.agency) + ", current period ends " + (r.endDate ? day(r.endDate) : "not reported")),

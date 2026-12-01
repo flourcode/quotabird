@@ -641,6 +641,8 @@ function result(shared) {
 
     <button class="btn btn-tonal btn-lg btn-full" id="grill" type="button" style="margin-top:20px;">Pressure test</button>
     <div class="btn-row center" id="shareRow" style="margin-top:14px;">
+      <button class="btn btn-text" id="brief" type="button">Copy the brief</button>
+      <button class="btn btn-text" id="printBtn" type="button">Print</button>
       <button class="btn btn-text" id="copy" type="button">Share</button>
       <button class="btn btn-text" id="again" type="button">Start over</button>
     </div>`);
@@ -657,6 +659,8 @@ function result(shared) {
     track('share');
     shareOut(btn, shareBlock(s), 'Deal Check');
   };
+      { const bf = document.getElementById('brief'); if (bf) bf.onclick = () => { track('deal' + '_brief'); copyText(shareBlock(s)).then(() => { bf.textContent = 'Copied \u2713'; }).catch(() => { bf.textContent = "Couldn't copy"; }); };
+        const pr = document.getElementById('printBtn'); if (pr) pr.onclick = () => { track('deal' + '_print'); const h = document.documentElement; h.classList.add('print-brief'); const done = () => { h.classList.remove('print-brief'); removeEventListener('afterprint', done); }; addEventListener('afterprint', done); window.print(); }; }
   
   mountMark();
   window.scrollTo({ top:0 });

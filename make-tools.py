@@ -2814,7 +2814,7 @@ open('methodology/index.html', 'w').write(_method)
 
 
 # ────────────────────────────── PRIVACY (/privacy/) ───────────────────────────
-PRIVACY_UPDATED = 'October 2026'
+PRIVACY_UPDATED = 'December 2026'
 _privacy = note_head('Privacy', 'What QuotaBird counts, what stays in your browser, and how to clear it. No accounts, no ads. The tools never send what you type anywhere; the AI pages do, and this says exactly how.', 'https://quotabird.com/privacy/') + f'''</head>
 <body>
 
@@ -2828,7 +2828,7 @@ _privacy = note_head('Privacy', 'What QuotaBird counts, what stays in your brows
   <p class="fine">Last updated {PRIVACY_UPDATED}. Questions: <a href="mailto:mark@quotabird.com">mark@quotabird.com</a>.</p>
 
   <h2>The short version</h2>
-  <p>QuotaBird has no accounts, no ads and no sign-up. The numbers and answers you type into the tools are worked out in your browser and never sent to QuotaBird or anyone else. The pages that use AI are different: Ask Mark (and the chat on the home page), Meeting Prep, Account Plan, Update Upward, Partner Check and Federal Readiness Check. What you type on those goes to Google's Gemini through QuotaBird's server, which doesn't keep it. QuotaBird counts page views and which tools get used, so it knows what's worth improving.</p>
+  <p>QuotaBird has no accounts, no ads and no sign-up. The numbers and answers you type into the tools are worked out in your browser and never sent to QuotaBird or anyone else. The pages that use AI are different: Ask Mark (and the chat on the home page), Meeting Prep, Account Plan, Update Upward, Partner Check and Federal Readiness Check. What you type on those goes to Google's Gemini through QuotaBird's server, which doesn't keep it. Market Check is different again: your searches go from your browser straight to USAspending.gov, a public government site. QuotaBird counts page views and which tools get used, so it knows what's worth improving.</p>
 
   <h2>What QuotaBird counts</h2>
   <p>QuotaBird uses Google Analytics 4 to count visits. Google Analytics records the pages you visit and the usual technical details that come with any visit, such as your browser, device type, approximate location and the site that sent you. It sets cookies in your browser to tell visits apart.</p>
@@ -2841,6 +2841,10 @@ _privacy = note_head('Privacy', 'What QuotaBird counts, what stays in your brows
     <li><strong>A pipeline export.</strong> If you load a CSV into Pipeline Check, it's read in your browser to count the deals. The file is never uploaded, and nothing in it is kept after you leave the page.</li>
     <li><strong>Base, variable and quota.</strong> If you type them into one tool, your browser remembers them so the next tool can fill them in. They're stored only in your browser's local storage, on your device. Use "Clear them" on any tool that shows them, or clear your browser's site data for quotabird.com.</li>
   </ul>
+
+  <h2 id="market">Market Check and USAspending.gov</h2>
+  <p>Market Check, and the federal market figures on the home page, get their contract data from <a href="https://www.usaspending.gov/" rel="noopener">USAspending.gov</a>, a public U.S. government site. Your browser asks it directly. That means the words you search for, and the agencies and companies you pick, go to USAspending.gov. They don't go to QuotaBird, and QuotaBird never sees them.</p>
+  <p>The accounts you save in Market Check, your named targets and next steps, and the quota and share you type there are stored only in your browser's local storage, on your device. A link you copy from an account carries what's in its three boxes, so anyone you send it to can open the same account. Remove an account from its More menu, or clear your browser's site data for quotabird.com.</p>
 
   <h2 id="ai">The pages that use AI</h2>
   <p>Ask Mark (and the chat on the home page), Meeting Prep, Account Plan, Update Upward, Partner Check and Federal Readiness Check send what you type, when you press the button, to a small QuotaBird server, which passes it to Google's Gemini API and sends the answer back to your browser. The server doesn't log or store what you typed or what came back, and QuotaBird never reads it. Google processes it under the <a href="https://ai.google.dev/gemini-api/terms" rel="noopener">Gemini API terms</a>.</p>
@@ -3105,7 +3109,7 @@ open('404.html', 'w', encoding='utf-8').write(_nf)
 MARK_SRC = open('partials/mark.html').read()
 MADEBY_SRC = open('partials/made-by.html').read()
 MADEBY_HOME = MADEBY_SRC.replace(" Most of it's free. If the problem's messier than a little tool can handle, we can talk it through.</p>",
-    "</p>\n      <p>Prefer the version with a pulse? Talk to me for twenty minutes. It's free, and if I don't think you need my help I'll say so.</p>").replace(
+    "</p>\n      <p>Prefer the version with a pulse? Talk to me for twenty minutes. It's free, and if I don't think you need my help I'll say so.</p>\n      <p class=\"madeby-also\">Looking for your next role? <a href=\"https://dibjobs.com/\">DIB Jobs</a> is my other free site. It finds defense sales, BD and capture jobs, keeps track of the ones you're chasing, and reverse-engineers a posting to rebuild your resume for it.</p>").replace(
     '<a class="btn btn-primary" href="/work-with-mark/">Work with Mark</a><a href="/about/">About Mark</a>',
     '<a class="btn btn-primary" href="https://calendly.com/markflournoy/chat-with-mark?utm_source=quotabird&amp;utm_medium=home&amp;utm_content=real_mark" target="_blank" rel="noopener">Talk to Mark</a><a href="/about/">About Mark</a>')
 assert MADEBY_HOME.count('calendly') == 1 and 'version with a pulse' in MADEBY_HOME, 'home Made-by band'
@@ -3129,8 +3133,8 @@ def header(path):
     <a class="logo" href="/#start" aria-label="QuotaBird, home"><picture><source srcset="{b}logo-dark.svg" media="(prefers-color-scheme: dark)"><img class="brandmark" src="{b}logo.svg" alt="" width="39" height="34"></picture> <span class="logo-word">QuotaBird</span></a>
     <nav class="topnav" aria-label="Site">
       <a class="chip chip-ask{' current' if path.startswith('ask-mark/') else ''}" href="{ask}"{' aria-current="page"' if path.startswith('ask-mark/') else ''}>Ask Mark</a>
+      <a class="toplink" href="/market/"{' aria-current="page"' if path.startswith('market/') else ''}>Market</a>
       {menu(current_of(path) if not path.startswith(('notes/', 'math/', 'kit/', 'leader/', 'seller/', 'kits/', 'stuff/', 'how-quotas-get-built/', 'shorts/', 'quota-by-the-numbers/', 'methodology/', 'privacy/', 'work-with-mark/', 'federal/', 'ask-mark/', 'tools/')) else '/' + path.split('/')[0] + '/')}
-      <a class="toplink" href="/notes/"{' aria-current="page"' if path.startswith('notes/') else ''}>Field Notes</a>
       <a class="toplink" href="/about/"{' aria-current="page"' if path.startswith('about/') else ''}>About</a>
     </nav>
   </header>'''
@@ -3140,13 +3144,14 @@ def chrome(path):
     if 'rel="preload" href="/inter.woff2"' not in s:
         s = s.replace('<meta name="viewport"', '<link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin>\n<meta name="viewport"', 1)
     s = re.sub(r'<header class="appbar">.*?</header>', lambda m: header(path), s, count=1, flags=re.S)
-    nav = f'<p class="foot-nav"><a href="/ask-mark/">Ask Mark</a><a href="/tools/">Tools</a><a href="/kits/">Field Kits</a><a href="/math/">Sales Math</a><a href="/notes/">Field Notes</a><a href="/stuff/">Stuff I Like</a><a href="/about/">About</a><a href="/work-with-mark/">Work with Mark</a><a href="/privacy/">Privacy</a></p>'
+    nav = f'<p class="foot-nav"><a href="/ask-mark/">Ask Mark</a><a href="/market/">Market</a><a href="/tools/">Tools</a><a href="/notes/">Field Notes</a><a href="/about/">About</a><a href="/work-with-mark/">Work with Mark</a><a href="/privacy/">Privacy</a></p>'
     s = re.sub(r'\s*<p class="foot-nav">.*?</p>', '', s, count=1, flags=re.S)          # the footer nav is regenerated every build, so every page matches
     s = s.replace('<footer class="sitefoot">', '<footer class="sitefoot">\n  ' + nav, 1)
     # one contact line in every footer, for questions and security issues
     s = re.sub(r'\s*<p>Questions or security issues: <a href="mailto:mark@quotabird.com">mark@quotabird.com</a></p>', '', s)
     s = re.sub(r'\s*<p class="foot-advice">.*?</p>', '', s)   # and one advice line: the tools and the AI are information, not advice
-    s = s.replace('<p>Not affiliated with the U.S. government or Amazon.</p>', '<p>Questions or security issues: <a href="mailto:mark@quotabird.com">mark@quotabird.com</a></p>\n  <p class="foot-advice">For information only. Not legal, tax or financial advice. Use your own judgment.</p>\n  <p>Not affiliated with the U.S. government or Amazon.</p>', 1)
+    s = re.sub(r'\s*<p class="foot-also">.*?</p>', '', s)     # one line for Mark's other site, on every page
+    s = s.replace('<p>Not affiliated with the U.S. government or Amazon.</p>', '<p class="foot-also">Also from Mark: <a href="https://dibjobs.com/">DIB Jobs</a>, a free job search, tracker and resume reverse-engineering tool for defense sales, BD and capture roles.</p>\n  <p>Questions or security issues: <a href="mailto:mark@quotabird.com">mark@quotabird.com</a></p>\n  <p class="foot-advice">For information only. Not legal, tax or financial advice. Use your own judgment.</p>\n  <p>Not affiliated with the U.S. government or Amazon.</p>', 1)
     if path != '404.html':
         # the full story lives on the About page; every other page gets the short "Made by Mark" card
         src = MARK_SRC if path == 'about/index.html' else MADEBY_SRC

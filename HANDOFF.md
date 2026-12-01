@@ -639,3 +639,35 @@ Not available, and not claimed anywhere: resale and marketplace spend by product
 - If a request fails or takes longer than 8 seconds, the snapshot stays. So the snapshot is now a fallback and a first paint, and only needs refreshing occasionally.
 - This is a call to USAspending.gov on every home page visit. The home page's "Does anything I enter leave my device?" answer says so. The privacy page itself has not been edited.
 - Events `home_market_live_fast`, `home_market_live_slow` and `home_market_live_failed` show how it performs for real visitors.
+
+## Build plan (Dec 1, 2026)
+
+Decided: "Ask the hard questions before your boss does." stays above the fold. QuotaBird and DIB Jobs stay separate sites that link to each other.
+
+Phase 1, shipped:
+- Tagline names the audience: "Useful tools for federal sellers."
+- Header is four doors: Ask Mark, Market, Tools, About. Footer nav is Ask Mark, Market, Tools, Field Notes, About, Work with Mark, Privacy. Field Kits and Sales Math are reached from Tools; Stuff I Like from About.
+- Accounts first run: three example accounts to tap. An example isn't treated as the user's own (no "Yours" tab on the home page) until they work it.
+- "Obligated" is explained in plain words where it first appears.
+- Contract rows on phones are about a third shorter: short company names, one-line description and sub-line.
+- `/market/?company=<name>` opens Market Check on one employer. This is the link DIB Jobs should use.
+
+Phase 2, next:
+- DIB Jobs: an employer panel on each job ("What this employer holds in federal contracts"), first as a link to `/market/?company=`, then inline using the same USAspending queries. Needs the DIB Jobs repository.
+- One output everywhere: every tool ends with the same "Copy the brief" and Print. Start with an audit of what Deal Check, Pipeline Check and the calculators offer today.
+- A monthly Field Note written from the live market figures. Draft for Mark to edit; not auto-published.
+
+Needs Mark:
+- One line of proof from a real user, with permission.
+- The privacy page still needs a sentence about USAspending.gov.
+
+## Build plan: phase 2 on QuotaBird (Dec 1, 2026)
+
+Shipped:
+- One output everywhere. Every calculator and check (calc.js, check.js, Deal Check, Pipeline Check) ends with "Copy the brief", "Print" and "Share". "Copy the brief" copies the same text Share uses. Print adds `print-brief` to the page while the print dialog is open, and `site.css` hides the site chrome, buttons and the pitch card only under that class, so an ordinary Ctrl+P is unchanged.
+- Privacy page: a "Market Check and USAspending.gov" section, a sentence in the short version, and the date moved to December 2026.
+
+Drafted, not published:
+- The first data-driven Field Note ("Who holds federal cloud right now"). It was handed to Mark as a draft to edit; it is not in NOTES. It names real companies and dated figures.
+
+Still open: the DIB Jobs employer view, a share image for Market Check, and a quote from a real user.

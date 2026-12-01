@@ -126,9 +126,13 @@
       ${(() => { const o = cfg.offer && cfg.offer(s); return o ? `<p class="offer-line">${esc(o.text)} <a href="${o.href}">${esc(o.label)} →</a></p>` : ''; })()}
     </div>
         ${h ? `<div class="card card-accent"><span class="overline">${esc(h.overline)}</span><p class="lede">${esc(h.text)}</p><a class="btn btn-tonal btn-full" href="${h.href}" style="margin-top:14px;">${esc(h.label)}</a></div>` : ''}
-    <div class="btn-row center" style="margin-top:8px;"><button class="btn btn-text" id="copy" type="button">Share</button></div>
+    <div class="btn-row center" style="margin-top:8px;"><button class="btn btn-text" id="brief" type="button">Copy the brief</button>
+      <button class="btn btn-text" id="printBtn" type="button">Print</button>
+      <button class="btn btn-text" id="copy" type="button">Share</button></div>
     `;
       $('copy').onclick = (e) => { track(cfg.slug + '_share'); try { history.replaceState(null, '', '#' + encode()); } catch {} shareOut(e.currentTarget, shareBlock(s), cfg.name); };
+      { const bf = document.getElementById('brief'); if (bf) bf.onclick = () => { track(cfg.slug + '_brief'); copyText(shareBlock(s)).then(() => { bf.textContent = 'Copied \u2713'; }).catch(() => { bf.textContent = "Couldn't copy"; }); };
+        const pr = document.getElementById('printBtn'); if (pr) pr.onclick = () => { track(cfg.slug + '_print'); const h = document.documentElement; h.classList.add('print-brief'); const done = () => { h.classList.remove('print-brief'); removeEventListener('afterprint', done); }; addEventListener('afterprint', done); window.print(); }; }
       { const bk = document.getElementById('bookBtn'); if (bk) bk.addEventListener('click', () => track(cfg.slug + '_book')); }
       { const am = document.getElementById('askMarkBtn'); if (am) am.addEventListener('click', () => track(cfg.slug + '_ask_mark')); }
   $('dmBtn').onclick = (e) => { const btn = e.currentTarget; track(cfg.slug + '_dm_copy'); copyText(cfg.dm(s)).then(() => { btn.textContent = 'Copied ✓'; window.open('https://www.linkedin.com/in/markflournoy/', '_blank', 'noopener'); }).catch(() => { btn.textContent = "Couldn't copy"; }); };

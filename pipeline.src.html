@@ -462,11 +462,15 @@ function render() {
       <a class="btn btn-tonal btn-full" href="/deal/" style="margin-top:14px;">Check your deal</a>
     </div>`}
     <div class="btn-row center" style="margin-top:8px;">
+      <button class="btn btn-text" id="brief" type="button">Copy the brief</button>
+      <button class="btn btn-text" id="printBtn" type="button">Print</button>
       <button class="btn btn-text" id="copy" type="button">Share</button>
     </div>
     `;
   { const st = $('stress'); if (st) st.onclick = () => { const w = Math.max(.05, Math.round((s.win - .05) * 100) / 100); $('win').value = pct(w); track('pipeline_stress'); onEdit(); }; }
   $('copy').onclick = (e) => { track('pipeline_share'); try { history.replaceState(null, '', '#' + encodeInputs()); } catch {} shareOut(e.currentTarget, shareBlock(s), 'Pipeline Check'); };
+      { const bf = document.getElementById('brief'); if (bf) bf.onclick = () => { track('pipeline' + '_brief'); copyText(shareBlock(s)).then(() => { bf.textContent = 'Copied \u2713'; }).catch(() => { bf.textContent = "Couldn't copy"; }); };
+        const pr = document.getElementById('printBtn'); if (pr) pr.onclick = () => { track('pipeline' + '_print'); const h = document.documentElement; h.classList.add('print-brief'); const done = () => { h.classList.remove('print-brief'); removeEventListener('afterprint', done); }; addEventListener('afterprint', done); window.print(); }; }
   { const bk = document.getElementById('bookBtn'); if (bk) bk.addEventListener('click', () => track('pipeline_book')); }
   { const am = document.getElementById('askMarkBtn'); if (am) am.addEventListener('click', () => track('pipeline_ask_mark')); }
   $('dmBtn').onclick = (e) => { const btn = e.currentTarget; track('pipeline_dm_copy');
