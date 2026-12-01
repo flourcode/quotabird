@@ -520,7 +520,7 @@ footer{padding-bottom:8px}
       </div>
       <div id="v-chart"></div>
       <ul class="vlegend" id="v-legend" aria-label="Agency colors"></ul>
-      <div class="vacts"><button class="primary" id="v-save">Save as an account</button><button class="plain" id="v-share">Share this view</button></div>
+      <div class="vacts"><button class="plain" id="v-save">Save as an account</button><button class="plain" id="v-share">Share this view</button></div>
       <p class="vnote" id="v-note"></p>
     </section>
 
@@ -1446,11 +1446,13 @@ function parseMoney(t) {
 }
 function setTerritory() {
   const q = {}; for (const k of ["rtype","state","agency","min","naics","kw","office","officeTop"]) if (f[k]) q[k] = f[k];
-  const name = describe({...DEFAULTS, ...q}).replace(/^Active contracts,?\s*/, "") || "All federal contracts";
+  const name = describe({...DEFAULTS, ...q}).replace(/^Active contracts,?\s*/, "") || "All federal contracts", prev = terr;
   terr = {id: "a" + Date.now().toString(36), q, name: name.replace(/^"([^"]+)"$/, "$1"), quota: qbNumbers().quota || 0, at: iso(new Date())};
   track("market_territory_set");
+  const made = terr;
   accts.push(terr); saveAccts(); tFor = ""; tOpen = ""; view = "territory"; render(); window.scrollTo(0, 0);
-  toast("Account added");
+  toast("Account added", () => { const i = accts.indexOf(made); if (i < 0) return; accts.splice(i, 1); try { localStorage.removeItem("fs.snap." + made.id); } catch {}      // an exploring tap is easy to take back
+    terr = (prev && accts.includes(prev) ? prev : accts[0]) || null; saveAccts(); tFor = ""; view = "search"; render(); });
 }
 function makeAccount(sell, partner, where) {   // an account is any mix of what you sell, the partner you sell through, and where
   sell = sell.trim(); partner = partner.trim(); where = where.trim();
@@ -1584,7 +1586,7 @@ function renderTerritory() {
   }
   if (tFor !== JSON.stringify(terr.q) || tState === "idle") { scanTerritory(); return; }
   const quotaIn = el("input", {class:"quota-in", id:"t-quota", type:"text", inputmode:"decimal", placeholder:"$4,000,000", value: terr.quota ? moneyFull(terr.quota) : "", "aria-label":"Your quota for the year", autocomplete:"off"});
-  quotaIn.addEventListener("change", () => { terr.quota = parseMoney(quotaIn.value); saveAccts();
+  quotaIn.addEventListener("change", () => { terr.quota = parseMoney(quotaIn.value); terr.quotaSet = true; saveAccts();
     if (terr.quota) try { localStorage.setItem("qb-numbers", JSON.stringify({...qbNumbers(), quota: terr.quota})); } catch {}
     renderTerritory(); });
   quotaIn.addEventListener("keydown", e => { if (e.key === "Enter") quotaIn.blur(); });
@@ -1605,7 +1607,9 @@ function renderTerritory() {
   if (tState === "error") { box.append(el("div", {class:"tcard"}, el("h3", {style:"color:var(--bad)"}, "Couldn't reach USAspending.gov"), el("p", {class:"sub"}, "This account couldn't be loaded. Check your connection, then try again."), el("div", {class:"tacts"}, el("button", {class:"primary", onclick: () => { tFor = ""; renderTerritory(); }}, "Try again")))); return; }
   const t = terrFacts(), qs = quarters(), max = Math.max(1, ...qs.map(q => q.sum));
   // a short summary other pages can show without calling the API again
-  store.set("fs.terrSum", {name: terr.name, sum: t.sum, n: t.yr.length, offices: t.offices.length, holders: t.holders.length, quota: terr.quota || 0, scanned: tScanned,
+  store.set("fs.terrSum", {id: terr.id, earned: !!(t.starred.length || terr.src || terr.quotaSet),      // the home page gives an account its own tab only once someone has worked it
+    rows: [...t.yr].sort((a, b) => (b.amount || 0) - (a.amount || 0)).slice(0, 150).map(r => [svc(r), r.agency, nice(r.vendor), Math.round(r.amount || 0), r.endDate]),
+    name: terr.name, sum: t.sum, n: t.yr.length, offices: t.offices.length, holders: t.holders.length, quota: terr.quota || 0, scanned: tScanned,
     top: (t.starred.length ? t.starred : t.picks).slice(0, 3).map(r => ({v: nice(r.vendor), a: r.amount, o: nice(r.office || r.subAgency || r.agency), e: r.endDate, id: r.id, step: r.step || "", due: r.due || ""})),
     verdict: spendVerdict(t.sum, terr.quota), quarters: qs.slice(0, 4).map(q => ({k:q.key, l:q.label, s:q.sum, n:q.rows.length})), scanned: tScanned, at: iso(new Date())});
   const roomCard = () => {

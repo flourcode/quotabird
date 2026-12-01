@@ -593,3 +593,10 @@ Below the Ask Mark hero and above "Run the numbers", `home.src.html` has a `#mar
 - The treemap sizes itself to its content (150px for one block, 260px for two or three) and groups by whichever level actually splits the money when the chosen one doesn't.
 - Fiscal quarters with nothing ending are listed in one line under the chart, not as empty rows.
 - Named targets show what the contract is for, not just who holds it.
+
+## Home page: the example always loads
+
+- The Cloud, AI, Cyber treemap is the market section for every visitor. A saved account never replaces it.
+- Someone with accounts gets one line under the heading ("Your accounts: ..."), each name linking to that account, with an "N new" pill when the new-awards check finds any. That check is still the home page's only call to USAspending.gov.
+- The active account gets a fourth tab, "Yours", only once it has been worked: a named target, a quota typed on the account page (`quotaSet`), or an account built with the three-box form (`src`). `fs.terrSum` carries `earned`, the account `id` and up to 150 `rows` for it. It is never the opening tab.
+- "Save as an account" under the chart is a plain button, and its "Account added" message has Undo.

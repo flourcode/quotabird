@@ -220,20 +220,16 @@ __CHAT__
       .front-ask .home-job .home-grid .ck .cq { font-size:14px !important; }
     }
     .front-ask .ask-examples { margin:0; }
-    .mh-new { margin-top:12px; padding:14px 16px; border-radius:var(--shape-m,16px); background:var(--card); }
-    .mh-new p { margin:0; color:var(--mut); } .mh-new .mh-new-h { color:var(--ink); font-weight:700; }
-    .mh-new ul { list-style:none; margin:8px 0 0; padding:0; display:grid; gap:8px; }
-    .mh-new li { display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 12px; }
-    .mh-new a { font-weight:600; color:var(--ink); } .mh-new li span { color:var(--mut); }
     .mh-top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px; }
-    .mh-next { margin:10px 0 0; padding:10px 12px; border-radius:12px; background:var(--page); }
+    .mh-mine { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin:10px 0 0; color:var(--mut); font:500 15px/1.3 var(--font); }
+    .mh-mine a { display:inline-flex; align-items:center; gap:8px; min-height:36px; color:var(--ink); font-weight:600; }
+    .mh-mine b { padding:2px 8px; border-radius:999px; background:var(--btn,#7CC0F5); color:var(--on-btn,#0B1215); font-size:12px; font-weight:700; }
     .mh-cap { margin:4px 0 0; color:var(--mut); font-size:14px; }
     .mh .mh-form { margin:12px 0 14px; } .mh-card .mh-try { margin-top:14px; } .mh-card .mh-try a { background:var(--page); }
     .mh { scroll-margin-top:16px; }
     .mh-card { background:var(--card); border-radius:var(--shape-m,16px); padding:20px; }
     .mh-big { font-size:56px; line-height:1; font-weight:700; letter-spacing:-.04em; margin:0; font-variant-numeric:tabular-nums; }
     .mh-sub { margin:6px 0 0; color:var(--mut); font-size:16px; line-height:1.3; }
-    .mh-verdict { margin:12px 0 0; font-weight:600; }
     .mh-tree { position:relative; height:300px; margin-top:12px; }
     .mh-tile { position:absolute; display:flex; flex-direction:column; justify-content:space-between; overflow:hidden; padding:7px 9px; border-radius:8px;
       color:var(--ink); text-decoration:none; background:color-mix(in srgb, var(--c) 52%, var(--card)); opacity:0; transform:scale(.94);
@@ -246,12 +242,7 @@ __CHAT__
     .mh-facts { list-style:none; margin:16px 0 0; padding:0; display:grid; gap:6px; }
     .mh-facts li { padding-left:14px; position:relative; }
     .mh-facts li::before { content:""; position:absolute; left:0; top:.62em; width:6px; height:6px; border-radius:50%; background:var(--ink); }
-    .mh-q { display:grid; grid-template-columns:5.2rem minmax(0,1fr) auto; gap:2px 12px; align-items:center; padding:9px 0; border-top:1px solid color-mix(in srgb, var(--ink) 12%, transparent); }
     .mh-q:first-child { border-top:0; }
-    .mh-q small { display:block; color:var(--mut); font-size:13px; }
-    .mh-q .tr { height:10px; background:var(--seg); border-radius:3px; }
-    .mh-q .tr i { display:block; height:100%; background:var(--ink); border-radius:3px; }
-    .mh-q .am { font-weight:700; text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
     .mh-tabs { display:inline-flex; gap:2px; padding:3px; background:var(--seg); border-radius:999px; }
     .mh-tabs button { min-height:38px; padding:0 14px; border:0; border-radius:999px; background:transparent; color:var(--mut); font:600 15px/1 var(--font); cursor:pointer; }
     .mh-tabs button[aria-pressed="true"] { background:var(--sel, var(--ink)); color:var(--on-sel, var(--page)); }
@@ -264,11 +255,10 @@ __CHAT__
     .mh-form input:focus { border-color:var(--ink); }
     .mh-go { height:50px; padding:0 20px; border:0; border-radius:999px; background:var(--btn); color:var(--on-btn); font:600 16px/1 var(--font); cursor:pointer; white-space:nowrap; }
     .mh-note { margin:10px 2px 0; font-size:14px; color:var(--mut); }
-    @media (max-width:600px) { .mh-big { font-size:34px; } .mh-tabs button { padding:0 11px; min-height:36px; font-size:14px; } .mh-top { flex-wrap:nowrap; } .mh-form input { font-size:16px; padding:0 12px; } .mh-tree { height:280px; } .mh-card { padding:16px; } .mh-go { padding:0 14px; } }
+    @media (max-width:600px) { .mh-big { font-size:34px; } .mh-tabs button { padding:0 11px; min-height:36px; font-size:14px; } .mh-top { flex-wrap:wrap; } .mh-form input { font-size:16px; padding:0 12px; } .mh-tree { height:280px; } .mh-card { padding:16px; } .mh-go { padding:0 14px; } }
     @media (prefers-reduced-motion:reduce) { .mh-tile { transition:none; opacity:1; transform:none; } }
     </style>
     <section class="home-sec mh" id="market" aria-labelledby="market-h">
-      <span class="overline" id="mh-over" hidden></span>
       <h2 class="home-h" id="market-h">Who's buying what you sell?</h2>
       <form class="mh-form" id="mh-form" action="/market/" method="get">
         <input id="mh-q" name="kw" type="search" enterkeyhint="search" placeholder="Company, product, agency" aria-label="Your company, product or agency" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -332,56 +322,37 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
     t.value = words; t.dispatchEvent(new Event('input', { bubbles: true })); t.scrollIntoView({ behavior: 'smooth', block: 'center' }); t.focus({ preventScroll: true }); track(ev); };
   document.getElementById('mh-form').addEventListener('submit', (e) => { if (!document.getElementById('mh-q').value.trim()) { e.preventDefault(); location.href = '/market/'; } track('home_market_search'); });
 
-  let sum = null; try { sum = JSON.parse(localStorage.getItem('fs.terrSum') || 'null'); } catch (e) {}
-  if (sum && sum.name && sum.sum >= 0) {            /* a returning visitor: their territory */
-    const over = document.getElementById('mh-over'); over.textContent = 'Your account'; over.hidden = false;
-    document.getElementById('market-h').textContent = sum.name;
-    const max = Math.max(1, ...(sum.quarters || []).map(q => q.s));
-    body.append(el('div', { class: 'mh-card' },
-      el('p', { class: 'mh-big' }, money(sum.sum)),
-      el('p', { class: 'mh-sub' }, 'reaches its current end date in the next 12 months, across ' + sum.n + (sum.n === 1 ? ' contract and ' : ' contracts and ') + sum.offices + (sum.offices === 1 ? ' buying office.' : ' buying offices.')),
-      el('p', { class: 'mh-cap' }, 'Full contract values' + (sum.scanned ? ', from the ' + sum.scanned + ' largest matching contracts' : '') + '. USAspending.gov, ' + day(sum.at) + '.'),
-      sum.verdict ? el('p', { class: 'mh-verdict' }, sum.verdict) : null,
-      (() => { const t = (sum.top || []).filter(x => x.step).sort((a, b) => (a.due || '9') < (b.due || '9') ? -1 : 1)[0];      // the next thing they said they'd do
-        return t ? el('p', { class: 'mh-next' }, el('b', {}, 'Your next step: '), t.step + ' (' + t.v + ')' + (t.due ? ', by ' + day(t.due) + '.' : '.')) : null; })(),
-      el('div', { style: 'margin-top:14px' }, (sum.quarters || []).map(q => el('div', { class: 'mh-q' },
-        el('span', {}, el('b', {}, q.k), el('small', {}, q.l)), el('span', { class: 'tr' }, el('i', { style: 'width:' + (q.s / max * 100) + '%' })),
-        el('span', { class: 'am' }, q.n ? money(q.s) : '', el('small', {}, q.n ? q.n + (q.n === 1 ? ' contract' : ' contracts') : 'none'))))),
-      el('div', { class: 'mh-acts' }, el('a', { class: 'mh-btn', href: '/market/?view=territory' }, 'Open your accounts'),
-        (() => { const b = el('button', { class: 'mh-btn', type: 'button' }, 'Ask Mark about it');
-          b.addEventListener('click', () => askMark("Here's one of my federal accounts: " + sum.name + '. ' + money(sum.sum) + ' in contracts ends in the next 12 months across ' + sum.n + (sum.n === 1 ? ' contract and ' : ' contracts and ') + sum.offices + (sum.offices === 1 ? ' buying office.' : ' buying offices.') + (sum.quota ? ' My quota is ' + money(sum.quota) + '.' : '') +
-            (Array.isArray(sum.top) && sum.top.length ? '\n\nThe awards I am looking at:\n' + sum.top.map((x, i) => (i + 1) + '. ' + x.v + ', ' + money(x.a) + ', ' + x.o + (x.e ? ', current end date ' + day(x.e) : '') + (x.step ? '. My next step: ' + x.step : '') + '. https://www.usaspending.gov/award/' + encodeURIComponent(x.id)).join('\n') + '\n\nName the first move you would make on one of them, and what I should verify before I pursue it.' : ' What would you do first?'), 'home_market_ask')); return b; })())));
-    document.getElementById('mh-q').placeholder = 'Check another market';
-    body.after(document.getElementById('mh-form'), document.querySelector('.mh-try'));      // someone with an account sees it first; the search follows
-    /* what's new in each account since it was last opened: the same comparison Market Check makes, against the snapshot it keeps in this browser */
-    (async () => {
-      let accts = []; try { accts = JSON.parse(localStorage.getItem('fs.accts') || '[]') || []; } catch (e) {}
-      const iso = (d) => d.toISOString().slice(0, 10), since = new Date(); since.setDate(since.getDate() - 90);
-      const found = []; let checked = 0, oldest = '';
-      for (const a of accts.filter(x => x && x.flt).slice(0, 6)) {
+  /* Someone who has saved accounts gets one quiet line about them. The example below always loads: a stray tap on "Save" must never replace it. */
+  let sum = null, accts = []; try { sum = JSON.parse(localStorage.getItem('fs.terrSum') || 'null'); accts = JSON.parse(localStorage.getItem('fs.accts') || '[]') || []; } catch (e) {}
+  accts = accts.filter(a => a && a.id && a.name);
+  if (accts.length) {
+    const link = (a) => { const l = el('a', { href: '/market/?view=territory&acct=' + encodeURIComponent(a.id) }, a.name); l.addEventListener('click', () => track('home_market_account')); return l; };
+    const shown = accts.slice(0, 3), links = new Map(shown.map(a => [a.id, link(a)]));
+    const strip = el('p', { class: 'mh-mine' }, el('span', {}, accts.length === 1 ? 'Your account:' : 'Your accounts:'), ...links.values(),
+      accts.length > 3 ? el('a', { href: '/market/?view=territory' }, 'and ' + (accts.length - 3) + ' more') : null);
+    document.getElementById('mh-form').before(strip);
+    (async () => {                               /* new awards since each was last opened: the comparison Market Check makes, against the snapshot it keeps in this browser */
+      const iso = (d) => d.toISOString().slice(0, 10), since = new Date(); since.setDate(since.getDate() - 90); let any = 0;
+      for (const a of shown.filter(x => x.flt)) {
         let snap = null; try { snap = JSON.parse(localStorage.getItem('fs.snap.' + a.id) || 'null'); } catch (e) {}
         if (!snap || !Array.isArray(snap.n)) continue;
         try {
           const res = await fetch('https://api.usaspending.gov/api/v2/search/spending_by_award/', { method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ filters: Object.assign({}, a.flt, { time_period: [{ start_date: iso(since), end_date: iso(new Date()), date_type: 'new_awards_only' }] }), fields: ['Award ID', 'Recipient Name', 'Award Amount', 'generated_internal_id'], sort: 'Award Amount', order: 'desc', limit: 50, page: 1, subawards: false }) });
           if (!res.ok) continue;
-          const fresh = ((await res.json()).results || []).filter(r => !snap.n.includes(r.generated_internal_id || String(r.internal_id)));
-          checked++; if (!oldest || snap.at < oldest) oldest = snap.at;
-          if (fresh.length) found.push({ a, n: fresh.length, top: fresh[0] });
+          const n = ((await res.json()).results || []).filter(r => !snap.n.includes(r.generated_internal_id || String(r.internal_id))).length;
+          if (n) { links.get(a.id).append(el('b', {}, n + ' new')); any++; }
         } catch (e) {}
       }
-      if (!checked) return;
-      const box = el('div', { class: 'mh-new' });
-      if (!found.length) box.append(el('p', {}, 'Nothing new in your accounts since ' + day(oldest) + '.'));
-      else box.append(el('p', { class: 'mh-new-h' }, 'New since your last look'), el('ul', {}, found.map(x => el('li', {},
-        el('a', { href: '/market/?view=territory&acct=' + encodeURIComponent(x.a.id) }, x.a.name), el('span', {}, x.n + (x.n === 1 ? ' new award' : ' new awards') + (x.top && x.top['Award Amount'] ? ', largest ' + money(x.top['Award Amount']) : '')))))); 
-      body.append(box); track('home_market_new_' + (found.length ? 'some' : 'none'));
+      track('home_market_new_' + (any ? 'some' : 'none'));
     })();
-    document.getElementById('mh-note').textContent = 'From your last visit to Market Check on ' + day(sum.at) + ". Saved in this browser only. It counts full contract values, so it's a ceiling, not a forecast. New awards are checked against USAspending.gov when you open this page.";
-    return;
   }
-  /* one example or several: {asOf, markets:[{label, kw, what, naics, naicsLabel, scanned, rows}]}; the older single-market shape still works */
+  const mine = sum && sum.earned && sum.id && Array.isArray(sum.rows) && sum.rows.some(r => r[3] > 0) && accts.some(a => a.id === sum.id) ? { account: true, label: 'Yours', name: sum.name, rows: sum.rows, asOf: sum.at, scanned: sum.scanned,
+    link: '/market/?view=territory&acct=' + encodeURIComponent(sum.id),
+    ask: "Here's one of my federal accounts: " + sum.name + '. ' + money(sum.sum) + ' in contracts reaches its current end date in the next 12 months across ' + sum.n + (sum.n === 1 ? ' contract and ' : ' contracts and ') + sum.offices + (sum.offices === 1 ? ' buying office.' : ' buying offices.') + (sum.quota ? ' My quota is ' + money(sum.quota) + '.' : '') +
+      (Array.isArray(sum.top) && sum.top.length ? '\n\nThe awards I am looking at:\n' + sum.top.map((x, i) => (i + 1) + '. ' + x.v + ', ' + money(x.a) + ', ' + x.o + (x.e ? ', current end date ' + day(x.e) : '') + (x.step ? '. My next step: ' + x.step : '') + '. https://www.usaspending.gov/award/' + encodeURIComponent(x.id)).join('\n') + '\n\nName the first move you would make on one of them, and what I should verify before I pursue it.' : ' What would you do first?') } : null;
   const MARKETS = (SNAP && Array.isArray(SNAP.markets) ? SNAP.markets : SNAP && Array.isArray(SNAP.rows) ? [SNAP] : []).filter(m => m && Array.isArray(m.rows) && m.rows.some(r => r[3] > 0));
+  if (mine && MARKETS.length) MARKETS.push(mine);  /* an account someone has worked gets a tab of its own, last, never the opening view */
   if (!MARKETS.length) return;                    /* no example built in: the box alone */
   const cap = (s) => String(s).replace(/\b[A-Z][A-Z'&.]+\b/g, w => w.length <= 3 ? w : w[0] + w.slice(1).toLowerCase());
   const ABBR = { 'Health and Human Services': 'HHS', 'Veterans Affairs': 'VA', 'Homeland Security': 'DHS', 'General Services Administration': 'GSA', 'National Aeronautics and Space Administration': 'NASA', 'Social Security Administration': 'SSA', 'Agriculture': 'USDA', 'Housing and Urban Development': 'HUD', 'Transportation': 'DOT', 'Defense Information Systems Agency': 'DISA', 'Commerce': 'DOC', 'Energy': 'DOE', 'Justice': 'DOJ', 'Interior': 'DOI', 'Labor': 'DOL', 'Education': 'ED', 'Air Force': 'USAF', 'Treasury': 'Treasury', 'State': 'State', 'Army': 'Army', 'Navy': 'Navy' };
@@ -392,7 +363,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
   const open = el('a', { class: 'mh-btn' }, 'Open this market'), askBtn = el('button', { class: 'mh-btn', type: 'button' }, 'Ask Mark about this market');
   let cur = null;
   const draw = () => {
-    const ags = cur.ags, link = cur.link;
+    const ags = cur.ags, link = cur.link; tree.style.height = ags.length < 2 ? '140px' : '';
     const keep = innerWidth <= 600 ? 9 : 13, list = ags.length > keep + 1 ? [...ags.slice(0, keep), { name: 'Other (' + (ags.length - keep) + ')', other: true, v: ags.slice(keep).reduce((t, o) => t + o.v, 0) }] : ags;
     let x = 0, yy = 0, w = tree.clientWidth, h = tree.clientHeight, rest = list.map(o => ({ o, a: o.v * w * h / list.reduce((t, q) => t + q.v, 0) })); const out = [];
     while (rest.length) {                        /* squarified treemap */
@@ -405,7 +376,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
     }
     tree.replaceChildren(...out.map((t, i) => {
       const o = t.o, tw = t.w - 2, th = t.h - 2, fs = Math.max(12, Math.min(30, Math.sqrt(tw * th) / 7.5));
-      const href = o.other ? link : link + (o.top && o.top !== o.name ? '&office=' + encodeURIComponent(o.name) + '&officeTop=' + encodeURIComponent(o.top) : '&agency=' + encodeURIComponent(o.name));
+      const href = o.other || cur.plain ? link : link + (o.top && o.top !== o.name ? '&office=' + encodeURIComponent(o.name) + '&officeTop=' + encodeURIComponent(o.top) : '&agency=' + encodeURIComponent(o.name));
       const a = el('a', { class: 'mh-tile' + (o.other ? ' other' : ''), role: 'listitem', href, style: 'left:' + t.x + 'px;top:' + t.y + 'px;width:' + tw + 'px;height:' + th + 'px;--c:var(--mhc' + (o.other ? 0 : Math.min(i + 1, 9) > 8 ? 0 : i + 1) + ');--d:' + Math.min(i * 45, 540) + 'ms',
         'aria-label': cap(o.name) + ', ' + money(o.v) + '. Open in Market Check.' },
         tw >= 44 && th >= 40 && (tw >= 60 || ABBR[cap(o.name).replace(/^Department of (the )?/, '')]) ? el('b', { style: 'font-size:' + Math.max(11, Math.min(20, fs * .62)) + 'px' }, label(cap(o.name), tw)) : el('i'),
@@ -416,22 +387,24 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
   };
   const show = (m) => {                           /* rows are [buyer, department, vendor, amount, end date] */
     const rows = m.rows.filter(r => r[3] > 0), total = rows.reduce((t, r) => t + r[3], 0), kw = m.kw || 'cloud';
-    const what = (m.naicsLabel ? m.naicsLabel + ' ' : '') + 'contracts that mention ' + (m.what || kw), link = '/market/?kw=' + encodeURIComponent(kw) + (m.naics ? '&naics=' + encodeURIComponent(m.naics) : '');
+    const what = m.account ? 'contracts in ' + m.name : (m.naicsLabel ? m.naicsLabel + ' ' : '') + 'contracts that mention ' + (m.what || kw), link = m.account ? m.link : '/market/?kw=' + encodeURIComponent(kw) + (m.naics ? '&naics=' + encodeURIComponent(m.naics) : '');
     const group = (i) => { const g = new Map(); for (const r of rows) { const k = r[i] || 'Not reported'; const o = g.get(k) || { name: k, v: 0, n: 0, top: r[1] }; o.v += r[3]; o.n++; g.set(k, o); } return [...g.values()].sort((a, b) => b.v - a.v); };
     const ags = group(0), vendors = group(2), exp = rows.filter(r => r[4] && r[4] >= today && r[4] <= cut), expSum = exp.reduce((t, r) => t + r[3], 0);
     const top3 = [...rows].sort((a, b) => b[3] - a[3]).slice(0, 3).map((r, i) => (i + 1) + '. ' + cap(r[0]) + ', held by ' + cap(r[2]) + ', ' + money(r[3]) + (r[4] ? ', current end date ' + day(r[4]) : '')).join('\n');
     const top3pct = Math.round(vendors.slice(0, 3).reduce((t, o) => t + o.v, 0) / total * 100);
-    cur = { ags, link, ask: "Here are the federal " + what + ': ' + money(total) + ' in active contracts across ' + ags.length + ' agencies and ' + vendors.length + ' vendors. ' +
+    const tiles = m.account && ags.length < 2 && vendors.length > 1 ? vendors : ags;      /* an account at one agency is more use split by who holds it */
+    cur = { ags: tiles, link, plain: !!m.account, ask: m.account ? m.ask : "Here are the federal " + what + ': ' + money(total) + ' in active contracts across ' + ags.length + ' agencies and ' + vendors.length + ' vendors. ' +
       (exp.length ? money(expSum) + ' of it reaches its current end date in the next 12 months. ' : '') + 'The top 3 vendors hold ' + top3pct + '%.\n\nThe three largest awards:\n' + top3 + '\n\nName the first move you would make on one of them, and what I should verify before I pursue it.' };
-    big.textContent = money(total); sub.textContent = 'Example: active federal ' + what + '.';
+    big.textContent = money(total); sub.textContent = m.account ? m.name + ': reaching its current end date in the next 12 months.' : 'Example: active federal ' + what + '.';
+    open.textContent = m.account ? 'Open this account' : 'Open this market'; askBtn.textContent = m.account ? 'Ask Mark about this account' : 'Ask Mark about this market';
     cap2.textContent = 'Full value of the ' + rows.length + ' largest. USAspending.gov, ' + day(m.asOf || SNAP.asOf).replace(/, \d{4}$/, '') + '.';
     tree.setAttribute('aria-label', 'Agencies with ' + what + ', sized by contract value');
     facts.replaceChildren(...[
-      el('li', {}, ags.length + ' agencies buy it, from ' + vendors.length + ' vendors.'),
-      exp.length ? el('li', {}, money(expSum) + ' of it reaches its current end date in the next 12 months. Some will be extended, some recompeted.') : null,
+      el('li', {}, m.account ? ags.length + (ags.length === 1 ? ' buyer, ' : ' buyers, ') + vendors.length + (vendors.length === 1 ? ' incumbent.' : ' incumbents.') : ags.length + ' agencies buy it, from ' + vendors.length + ' vendors.'),
+      exp.length && !m.account ? el('li', {}, money(expSum) + ' of it reaches its current end date in the next 12 months. Some will be extended, some recompeted.') : null,
       vendors.length > 3 ? el('li', {}, 'The top 3 vendors hold ' + top3pct + '%. ' + cap(vendors[0].name) + ' leads with ' + money(vendors[0].v) + '.') : null].filter(Boolean));
     open.href = link;
-    document.getElementById('mh-note').textContent = 'An example: ' + what + ', from USAspending.gov on ' + day(m.asOf || SNAP.asOf) + '. A live search reads today\'s data, so its totals will differ. Searches go to USAspending.gov.';
+    document.getElementById('mh-note').textContent = m.account ? 'Your account as of your last visit to Market Check on ' + day(m.asOf) + '. Saved in this browser only. Full contract values are a ceiling, not a forecast.' : 'An example: ' + what + ', from USAspending.gov on ' + day(m.asOf || SNAP.asOf) + '. A live search reads today\'s data, so its totals will differ. Searches go to USAspending.gov.';
     draw();
   };
   askBtn.addEventListener('click', () => askMark(cur.ask, 'home_market_ask'));
