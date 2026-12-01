@@ -168,7 +168,7 @@
           "name": "Does anything I enter leave my device?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Not from the calculators. They run in your browser: no account, no CRM connection, nothing sent to a server. What you type into an AI page goes to Google's Gemini through QuotaBird's server to get an answer, and isn't stored. Google Analytics counts page views but never sees your numbers. The details are on the privacy page."
+            "text": "Not from the calculators. They run in your browser: no account, no CRM connection, nothing sent to a server. What you type into an AI page goes to Google's Gemini through QuotaBird's server to get an answer, and isn't stored. Federal market searches, and the market figures on this page, come straight from your browser to USAspending.gov, a public government site. Google Analytics counts page views but never sees your numbers. The details are on the privacy page."
           }
         },
         {
@@ -286,7 +286,7 @@ __TOOLS__
     <details class="exp"><summary>Is any of this AI?</summary>
       <div class="body">The calculators aren't. They're questions and arithmetic, so the same inputs always give the same answer, and they show the math. Your forecast has enough imagination in it already. The chat on this page is AI, and so are Ask Mark, Meeting Prep, Account Plan, Update Upward, Partner Check and Federal Readiness Check. Each one says so, and the real Mark is a click away.</div></details>
     <details class="exp"><summary>Does anything I enter leave my device?</summary>
-      <div class="body">Not from the calculators. They run in your browser: no account, no CRM connection, nothing sent to a server. What you type into an AI page goes to Google's Gemini through QuotaBird's server to get an answer, and isn't stored. Google Analytics counts page views but never sees your numbers. The details are on the <a href="/privacy/">privacy page</a>.</div></details>
+      <div class="body">Not from the calculators. They run in your browser: no account, no CRM connection, nothing sent to a server. What you type into an AI page goes to Google's Gemini through QuotaBird's server to get an answer, and isn't stored. Federal market searches, and the market figures on this page, come straight from your browser to USAspending.gov, a public government site. Google Analytics counts page views but never sees your numbers. The details are on the <a href="/privacy/">privacy page</a>.</div></details>
     <details class="exp"><summary>Is there a Claude plugin?</summary>
       <div class="body">Yes. Search for QuotaBird in Claude's plugin directory. It runs thirteen of these checks inside Claude and works alongside Anthropic's Sales plugin.</div></details>
     <details class="exp"><summary>What does it cost?</summary>
@@ -393,11 +393,11 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
     const top3 = [...rows].sort((a, b) => b[3] - a[3]).slice(0, 3).map((r, i) => (i + 1) + '. ' + cap(r[0]) + ', held by ' + cap(r[2]) + ', ' + money(r[3]) + (r[4] ? ', current end date ' + day(r[4]) : '')).join('\n');
     const top3pct = Math.round(vendors.slice(0, 3).reduce((t, o) => t + o.v, 0) / total * 100);
     const tiles = m.account && ags.length < 2 && vendors.length > 1 ? vendors : ags;      /* an account at one agency is more use split by who holds it */
-    cur = { ags: tiles, link, plain: !!m.account, ask: m.account ? m.ask : "Here are the federal " + what + ': ' + money(total) + ' in active contracts across ' + ags.length + ' agencies and ' + vendors.length + ' vendors. ' +
+    cur = { m, ags: tiles, link, plain: !!m.account, ask: m.account ? m.ask : "Here are the federal " + what + ': ' + money(total) + ' in active contracts across ' + ags.length + ' agencies and ' + vendors.length + ' vendors. ' +
       (exp.length ? money(expSum) + ' of it reaches its current end date in the next 12 months. ' : '') + 'The top 3 vendors hold ' + top3pct + '%.\n\nThe three largest awards:\n' + top3 + '\n\nName the first move you would make on one of them, and what I should verify before I pursue it.' };
     big.textContent = money(total); sub.textContent = m.account ? m.name + ': reaching its current end date in the next 12 months.' : 'Example: active federal ' + what + '.';
     open.textContent = m.account ? 'Open this account' : 'Open this market'; askBtn.textContent = m.account ? 'Ask Mark about this account' : 'Ask Mark about this market';
-    cap2.textContent = 'Obligated to date on the ' + rows.length + ' largest. USAspending.gov, ' + day(m.asOf || SNAP.asOf).replace(/, \d{4}$/, '') + '.';
+    cap2.textContent = 'Obligated to date on the ' + rows.length + ' largest. USAspending.gov, ' + (m.live ? 'today' : day(m.asOf || SNAP.asOf).replace(/, \d{4}$/, '')) + '.';
     tree.setAttribute('aria-label', 'Agencies with ' + what + ', sized by contract value');
     facts.replaceChildren(...[
       m.year > 0 ? el('li', {}, money(m.year) + ' was obligated in the last 12 months across every matching contract, not only the largest.') : null,
@@ -405,18 +405,44 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
       exp.length && !m.account ? el('li', {}, money(expSum) + ' of it reaches its current end date in the next 12 months. Some will be extended, some recompeted.') : null,
       vendors.length > 3 ? el('li', {}, 'The top 3 vendors hold ' + top3pct + '%. ' + cap(vendors[0].name) + ' leads with ' + money(vendors[0].v) + '.') : null].filter(Boolean));
     open.href = link;
-    document.getElementById('mh-note').textContent = m.account ? 'Your account as of your last visit to Market Check on ' + day(m.asOf) + '. Saved in this browser only. Amounts are obligated to date on each contract.' : 'An example: ' + what + ', from USAspending.gov on ' + day(m.asOf || SNAP.asOf) + '. A live search reads today\'s data, so its totals will differ. Searches go to USAspending.gov.';
+    document.getElementById('mh-note').textContent = m.account ? 'Your account as of your last visit to Market Check on ' + day(m.asOf) + '. Saved in this browser only. Amounts are obligated to date on each contract.' : 'An example: ' + what + ', from USAspending.gov ' + (m.live ? 'today' : 'on ' + day(m.asOf || SNAP.asOf)) + '. This page and your searches ask USAspending.gov directly.';
     draw();
   };
   askBtn.addEventListener('click', () => askMark(cur.ask, 'home_market_ask'));
   const tabs = MARKETS.length > 1 ? el('div', { class: 'mh-tabs', role: 'group', 'aria-label': 'Example market' }, MARKETS.map((m, i) => {
     const b = el('button', { type: 'button', 'aria-pressed': i ? 'false' : 'true' }, m.label || m.kw);
-    b.addEventListener('click', () => { for (const o of tabs.children) o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); show(m); track('home_market_tab'); });
+    b.addEventListener('click', () => { for (const o of tabs.children) o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); show(m); refresh(m); track('home_market_tab'); });
     return b; })) : null;
   body.append(el('div', { class: 'mh-card', style: '--mhc0:#9AA6A0;--mhc1:#257de0;--mhc2:#f47230;--mhc3:#00b894;--mhc4:#f2a600;--mhc5:#ee7fac;--mhc6:#008a17;--mhc7:#6a4ce2;--mhc8:#ec4647' },
     el('div', { class: 'mh-top' }, big, tabs), sub, cap2, tree,
     document.querySelector('.mh-try'), facts, el('div', { class: 'mh-acts' }, open, askBtn)));
   show(MARKETS[0]);
+  /* The built-in snapshot draws at once. Then the tab on screen asks USAspending.gov for today's figures and redraws; other tabs do the same when opened.
+     If the request fails or is slow, the snapshot stays. A refreshed market is kept for the visit so going back and forth doesn't ask again. */
+  const SUFFIX = /,?\s*(L\.?L\.?C\.?|INC\.?|CORP\.?|CORPORATION|INCORPORATED|COMPANY|CO\.?|LTD\.?|L\.?L\.?P\.?|L\.?P\.?|P\.?L\.?L\.?C\.?|LIMITED LIABILITY COMPANY)\.?(?=\s*,|\s*$)/gi;
+  async function refresh(m) {
+    if (m.account || m.live || m.trying || !m.naics) return; m.trying = true;
+    const key = 'qb-live-' + m.label;
+    try { const c = JSON.parse(sessionStorage.getItem(key) || 'null'); if (c && c.asOf === today && Array.isArray(c.rows)) { Object.assign(m, c, { live: true }); if (cur.m === m) show(m); return; } } catch (e) {}
+    const iso = (d) => d.toISOString().slice(0, 10), end = new Date(), start = new Date(); start.setFullYear(end.getFullYear() - 1);
+    const filters = { time_period: [{ start_date: iso(start), end_date: iso(end) }], award_type_codes: ['A', 'B', 'C', 'D'], keywords: String(m.kw).split(',').map(x => x.trim()).filter(Boolean), naics_codes: { require: [m.naics] } };
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 8000), t0 = Date.now();
+    const post = (path, body) => fetch('https://api.usaspending.gov/api/v2' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl.signal }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+    const page = (p) => post('/search/spending_by_award/', { filters, fields: ['Award ID', 'Recipient Name', 'Awarding Agency', 'Awarding Sub Agency', 'Award Amount', 'End Date'], sort: 'Award Amount', order: 'desc', limit: 100, page: p, subawards: false });
+    try {
+      const [p1, p2, yr] = await Promise.all([page(1), page(2).catch(() => ({ results: [] })), post('/search/spending_over_time/', { group: 'fiscal_year', filters }).catch(() => null)]);
+      const all = [...(p1.results || []), ...(p2.results || [])];
+      const rows = all.filter(r => r['Award Amount'] > 0 && (!r['End Date'] || String(r['End Date']).slice(0, 10) >= today)).map(r => { const top = r['Awarding Agency'] || '', sub = r['Awarding Sub Agency'] || '';
+        return [/defense/i.test(top) && sub ? sub : top, top, String(r['Recipient Name'] || '').toUpperCase().replace(/\s+&\s+/g, ' AND ').replace(SUFFIX, '').trim(), Math.round(r['Award Amount']), r['End Date'] ? String(r['End Date']).slice(0, 10) : '']; });
+      if (rows.length < 5) return;                 /* too little to trust: keep the snapshot */
+      const fresh = { rows, scanned: all.length, asOf: today, year: yr ? Math.round((yr.results || []).reduce((t, r) => t + (r.aggregated_amount || 0), 0)) : m.year };
+      Object.assign(m, fresh, { live: true });
+      try { sessionStorage.setItem(key, JSON.stringify(fresh)); } catch (e) {}
+      track('home_market_live_' + (Date.now() - t0 < 1500 ? 'fast' : 'slow'));
+      if (cur.m === m) show(m);
+    } catch (e) { track('home_market_live_failed'); } finally { clearTimeout(timer); m.trying = false; }
+  }
+  refresh(MARKETS[0]);
   let rw = tree.clientWidth, rt; addEventListener('resize', () => { if (tree.clientWidth !== rw) { rw = tree.clientWidth; clearTimeout(rt); rt = setTimeout(draw, 120); } });
   if ('IntersectionObserver' in window) { const io = new IntersectionObserver((es) => { if (es.some(e => e.isIntersecting)) { tree.classList.add('in'); io.disconnect(); } }, { threshold: .25 }); io.observe(tree); }
   else tree.classList.add('in');

@@ -632,3 +632,10 @@ Not available, and not claimed anywhere: resale and marketplace spend by product
 - Accounts: the quota check compares the 12-month figure with the annual quota, then applies the share-of-contract percent. If the totals request fails there is no verdict. The brief and the roll-up carry the figure.
 - Home example: each market in `market-snapshot.json` can carry `year`; `market-snapshot.console.js` now fetches it. Cloud has it ($2.72B, checked Dec 1). AI and Cyber get it the next time the script is run.
 - The two figures cover different sets: the 12-month figure is every matching award; the headline is the largest 200 still active.
+
+## Home page: live market figures (Dec 1, 2026)
+
+- The built-in snapshot (`market-snapshot.json`) still draws at once. The tab on screen then asks USAspending.gov for today's figures (two pages of the award search and the 12-month total, in parallel) and redraws; the other tabs do the same when opened. A refreshed market is kept in sessionStorage for the visit.
+- If a request fails or takes longer than 8 seconds, the snapshot stays. So the snapshot is now a fallback and a first paint, and only needs refreshing occasionally.
+- This is a call to USAspending.gov on every home page visit. The home page's "Does anything I enter leave my device?" answer says so. The privacy page itself has not been edited.
+- Events `home_market_live_fast`, `home_market_live_slow` and `home_market_live_failed` show how it performs for real visitors.
