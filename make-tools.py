@@ -487,7 +487,7 @@ FOLD_FEDERAL = fold('five', 'What a federal business needs',
     'a five-question check', 'Tell me what you sell and who wants it',
     starter="Here's what we sell, who in government wants it, and how far we've gotten: ",
     move_label='Next:',
-    extra='    <p>How federal technology actually gets bought, and what a believable first year looks like, is on the <a href="/federal/">Federal GTM</a> page.</p>\n')
+    extra='    <p><strong>Want me to pressure-test this federal plan?</strong> Grab 20 minutes and I\'ll tell you what I think. It\'s free. How that works, and what a believable first year looks like, is on the <a href="/federal/">Federal GTM</a> page.</p>\n')
 
 # Old URL → where its questions live now. Each old URL keeps a small page that forwards there (noindex, canonical
 # to the new page), so shared links, the printed Field Kits and search results all still land somewhere useful.

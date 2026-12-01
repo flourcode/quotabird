@@ -89,7 +89,7 @@ a{color:var(--stamp)}
 .sugg button:hover,.sugg button.act{background:var(--hover)}
 .sugg .tips{margin:6px 14px 8px;color:var(--muted);font-size:.875rem}
 .sugg .tips code{font:inherit;font-weight:650;color:var(--ink)}
-.also{display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none;padding:10px 0 2px}
+.also{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0 2px}
 .also>*{flex:none}
 .also span{color:var(--muted);font-size:.875rem}
 .filt summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer;padding:10px 0;color:var(--muted)}
@@ -123,18 +123,18 @@ a{color:var(--stamp)}
 .chan .via{display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--muted);font-size:.875rem}
 .chan .via .chip{padding:4px 10px;font-size:.875rem;min-height:32px}
 .chan .more{margin-top:10px}
-.more{position:relative;display:inline-block}
-.more>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center}
-.more>summary::-webkit-details-marker{display:none}
-.more>summary::after{content:"";margin-left:8px;border:4px solid transparent;border-top-color:currentColor;transform:translateY(2px)}
-.more .menu{position:absolute;right:0;top:calc(100% + 6px);z-index:8;min-width:15rem;display:flex;flex-direction:column;padding:6px;background:var(--paper);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.14)}
-.more .menu button,.more .menu a{display:block;width:100%;min-height:44px;padding:10px 12px;border:0;border-radius:6px;background:none;color:var(--ink);font:inherit;font-weight:550;text-align:left;text-decoration:none;cursor:pointer}
-.more .menu button:hover,.more .menu a:hover{background:var(--hover,var(--ground))}
-.more .menu .danger{color:var(--bad)}
+.mmenu{position:relative;display:inline-block}
+.mmenu>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center}
+.mmenu>summary::-webkit-details-marker{display:none}
+.mmenu>summary::after{content:"";margin-left:8px;border:4px solid transparent;border-top-color:currentColor;transform:translateY(2px)}
+.mmenu .menu{position:absolute;right:0;top:calc(100% + 6px);z-index:8;min-width:15rem;display:flex;flex-direction:column;padding:6px;background:var(--paper);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.14)}
+.mmenu .menu button,.mmenu .menu a{display:block;width:100%;min-height:44px;padding:10px 12px;border:0;border-radius:6px;background:none;color:var(--ink);font:inherit;font-weight:550;text-align:left;text-decoration:none;cursor:pointer}
+.mmenu .menu button:hover,.mmenu .menu a:hover{background:var(--hover,var(--ground))}
+.mmenu .menu .danger{color:var(--bad)}
 .tsum{margin:10px 0 0;font-size:1.0625rem;max-width:60ch}
 .tsum b{font-size:1.5rem;letter-spacing:-.02em;margin-right:6px}
 @media print{
-  .mast nav,.searchwrap,.query,.more,.abar,.aform,.tacts,.save,.toast,footer,.quota-row,.qrow[disabled]{display:none!important}
+  .mast nav,.searchwrap,.query,.mmenu,.abar,.aform,.tacts,.save,.toast,footer,.quota-row,.qrow[disabled]{display:none!important}
   .tcard,.chan,.viz{break-inside:avoid;border:1px solid #bbb!important;background:none!important}
   .qrow{break-inside:avoid}
 }
@@ -146,6 +146,12 @@ a{color:var(--stamp)}
 .abar .nb,.tsince h3::after{font-size:.75rem;font-weight:700;border-radius:999px;padding:2px 8px;margin-left:8px;background:var(--stamp);color:var(--on-stamp,#fff);vertical-align:1px}
 .tsince h3::after{content:"New"}
 .tsince{outline:2px solid var(--stamp);outline-offset:-2px}
+.ttargets .tgt{display:block}
+.ttargets .twhat{color:var(--ink);font-size:.9375rem}
+.ttargets .tfields{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.ttargets .tfields input{font:inherit;font-size:1rem;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px}
+.ttargets .tfields input[type=text]{flex:1 1 14rem;min-width:0}
+@media print{.ttargets .tfields input{border:0;padding:0;min-height:0}.ttargets .tfields button{display:none}}
 .tquiet{margin:10px 0 0;color:var(--muted);font-size:.9375rem}
 .aform .afield{display:block;margin-top:12px}
 .aform .afield span{display:block;font-weight:600;font-size:.9375rem;margin-bottom:4px}
@@ -176,7 +182,8 @@ a{color:var(--stamp)}
 .tlist .l small{display:block;color:var(--muted)}
 .tlist .r{color:var(--muted);white-space:nowrap;text-align:right}
 .tacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.tacts a.plain{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
+.tacts a.plain{text-decoration:none;color:inherit}
+.tacts>button,.tacts>a,.tacts>.mmenu>summary,.vacts>button{display:inline-flex;align-items:center;min-height:44px;padding-top:0;padding-bottom:0;margin:0}
 .dq{padding:12px 0;border-top:1px solid var(--line)}
 .dq p{margin:0 0 4px;font-weight:600}
 .dq small{display:block;color:var(--muted);margin-bottom:8px}
@@ -203,7 +210,7 @@ input.blank::placeholder{color:var(--stamp);opacity:.55}
 .query[hidden]+.sheet{margin-top:28px}
 .sheet{background:var(--paper);border:1px solid var(--line);border-radius:6px;margin-bottom:56px}
 .shead{position:sticky;top:72px;z-index:2;background:var(--paper);border-radius:6px 6px 0 0}
-.tabs{display:flex;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:none}
+.tabs{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--line)}
 .tab{flex:none;background:none;border:0;border-bottom:3px solid transparent;padding:14px 18px 11px;font-weight:600;color:var(--muted);white-space:nowrap}
 .tab b{font-weight:500;margin-left:6px;font-size:.875rem}
 .tab.zero{opacity:.55}
@@ -336,17 +343,17 @@ footer p{margin:0 0 8px}
   .search .primary{padding:0 14px}
   .sentence{font-size:1.3rem}
   .shead{position:static}
-  .take{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-right:-14px;padding-right:14px}
-  .take article{flex:0 0 82%;scroll-snap-align:start;min-width:0}
+  .tabs button,.tabs a{padding:10px 10px;font-size:.9375rem}
+  .take{grid-template-columns:1fr;gap:8px}
+  .take article{padding:12px 14px}
+  .also>*:nth-child(n+5){display:none}
   .bar .status{flex-basis:100%}
   .tgrid{grid-template-columns:1fr}
   .qrow{grid-template-columns:6.6rem minmax(0,1fr) 4.6rem;gap:2px 8px}
   .qlist{margin:0 -18px}
-  .acts{overflow-x:auto;scrollbar-width:none;margin-right:-18px;padding-right:18px}
-  .acts>*{flex:none}
+  .acts{flex-wrap:wrap}
   .sortsel{display:inline-flex}
-  .starts{flex-wrap:nowrap;overflow-x:auto;margin-right:-14px;padding:2px 14px 4px 0;scrollbar-width:none}
-  .starts>*{flex:none}
+  .starts{flex-wrap:wrap}
   .dhead .pos{display:none}
   .cols{display:none}
   .row{grid-template-columns:1fr auto;gap:4px 14px;padding-right:56px}
@@ -356,7 +363,7 @@ footer p{margin:0 0 8px}
   .row>div:last-child{display:none}
   .mo{display:inline}
   .viz{padding:14px 12px 12px}
-  .vlegend{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+  .vlegend{flex-wrap:wrap}
   .vctl{width:100%}
   .tree{height:400px}
   .flow text{font-size:11px}
@@ -516,7 +523,7 @@ footer{padding-bottom:8px}
           </select>
         </span>
         <button class="plain" id="btn-terr">Add as an account</button>
-        <details class="more"><summary class="plain">More</summary><div class="menu"><button id="btn-copy">Copy link</button><button id="btn-csv">Download CSV</button></div></details>
+        <details class="mmenu"><summary class="plain">More</summary><div class="menu"><button id="btn-copy">Copy link</button><button id="btn-csv">Download CSV</button></div></details>
         </div>
       </div>
       </div>
@@ -1164,7 +1171,7 @@ function squarify(nodes, x, y, w, h) {
 }
 function drawTree(box, data, total, labels, sub) {
   const i = vz.dim, items = topN(agg(data, i), innerWidth <= 820 ? 14 : 28);
-  const W = box.clientWidth, H = innerWidth <= 820 ? 400 : 440;
+  const W = box.clientWidth, H = items.length < 2 ? 150 : items.length < 4 ? 260 : innerWidth <= 820 ? 400 : 440;      // one block needs no room; a few need less
   const wrap = el("div", {class:"tree", style:"height:" + H + "px"});
   for (const t of squarify(items, 0, 0, W, H)) {
     const o = t.n, w = t.w - 2, h = t.h - 2, go = pick(i, o, sub);
@@ -1250,10 +1257,13 @@ function drawViz() {
     : f.mode === "market" ? "Covers the " + K.label.toLowerCase() + " listed below: " + (sub ? "the largest from the past 12 months." : "still running, from the " + scanned + " largest funded in the past 12 months.")
     : data.length >= 100 ? "Covers the 100 largest " + K.label.toLowerCase() + " in this search, not every match." : "Covers every " + K.noun + " in this search.") +
     " Amounts are each award's full value to date, not one year's spending. Color shows the agency.";
+  const wantDim = vz.dim, split = i => agg(data, i).length > 1;
+  if (!split(vz.dim)) { const alt = [2, 1, 0].find(split); if (alt !== undefined) vz.dim = alt; }
   $("v-dim").hidden = vz.chart !== "tree";
   $("v-dim").replaceChildren(...labels.map((l, i) => el("button", {"aria-pressed": String(vz.dim === i), onclick: () => { vz.dim = i; store.set("fs.viz", vz); drawViz(); }}, "By " + l.toLowerCase().replace(/ies$/, "y").replace(/s$/, ""))));
   for (const b of $("v-kind").children) b.setAttribute("aria-pressed", String(b.dataset.chart === vz.chart));
   (vz.chart === "flow" ? drawFlow : drawTree)($("v-chart"), data, total, labels, sub);
+  vz.dim = wantDim;
   const shown = ags.filter(a => hueOf[a.name]).slice(0, 8), grey = ags.some(a => !hueOf[a.name]);
   $("v-legend").replaceChildren(...shown.map(a => el("li", {}, el("i", {style:"--c:" + hue(a.name)}), a.name)), ...(grey ? [el("li", {}, el("i", {style:"--c:var(--s0)"}), "Other agencies")] : []));
   $("v-legend").hidden = ags.length < 2;
@@ -1479,8 +1489,10 @@ function terrFacts() {
   const yr = tRows.filter(r => r.endDate <= cut && r.amount > 0), sum = yr.reduce((t, r) => t + r.amount, 0);
   const group = (rows, key) => { const m = new Map(); for (const r of rows) { const k = key(r); if (!k) continue; let o = m.get(k); if (!o) m.set(k, o = {name:k, value:0, count:0, next:r.endDate, row:r, who:{}}); o.value += r.amount || 0; o.count++; if (r.endDate < o.next) o.next = r.endDate; o.who[r.vendor] = (o.who[r.vendor] || 0) + (r.amount || 0); } return [...m.values()].sort((a, b) => b.value - a.value); };
   const holders = group(yr, r => r.vendor), offices = group(yr, r => r.office || r.subAgency || r.agency), vehicles = group(tRows, r => r.vehicle);
-  const starred = tRows.filter(r => saved.some(x => x.id === r.id)), starSum = starred.reduce((t, r) => t + (r.amount || 0), 0);
-  return {yr, sum, holders, offices, vehicles, starred, starSum, cut};
+  const mine = new Map(); for (const r of [...tRows, ...tNew]) if (!mine.has(r.id)) mine.set(r.id, r);
+  const starred = saved.filter(x => mine.has(x.id)).map(x => ({...mine.get(x.id), step: x.step || "", due: x.due || ""})), starSum = starred.reduce((t, r) => t + (r.amount || 0), 0);
+  const picks = [...yr].sort((a, b) => (b.amount || 0) - (a.amount || 0)).filter(r => !starred.some(x => x.id === r.id)).slice(0, 3);      // where to start when nothing's starred
+  return {yr, sum, holders, offices, vehicles, starred, starSum, cut, picks};
 }
 function spendVerdict(sum, quota) {            // QuotaBird's territory test: is there enough addressable spend to make the number twice over?
   if (!quota) return "";
@@ -1491,10 +1503,17 @@ function spendVerdict(sum, quota) {            // QuotaBird's territory test: is
 }
 function terrText() {
   const t = terrFacts(), L = [];
-  L.push("Account: " + terr.name, "Contracts reaching their current end date in the next 12 months: " + moneyFull(t.sum) + " across " + t.yr.length + " contracts and " + t.offices.length + " buying offices.");
+  L.push("Account: " + terr.name, "Contracts reaching their current end date in the next 12 months: " + moneyFull(t.sum) + " across " + t.yr.length + (t.yr.length === 1 ? " contract and " : " contracts and ") + t.offices.length + (t.offices.length === 1 ? " buying office" : " buying offices") + ". Full contract values, from the " + tScanned + " largest matching contracts on USAspending.gov, " + day(iso(new Date())) + ".");
   if (terr.quota) L.push("Quota: " + moneyFull(terr.quota) + ". " + spendVerdict(t.sum, terr.quota));
-  L.push("", "By fiscal quarter:");
-  for (const q of quarters()) L.push("  " + q.key + " (" + q.label + "): " + (q.rows.length ? money(q.sum) + " in " + q.rows.length + (q.rows.length === 1 ? " contract" : " contracts") : "nothing ending"));
+  const award = r => nice(r.vendor) + ", " + money(r.amount) + ", " + nice(r.office || r.subAgency || r.agency) + ", current end date " + (r.endDate ? day(r.endDate) : "not reported") + ". https://www.usaspending.gov/award/" + encodeURIComponent(r.id);
+  if (t.starred.length) { L.push("", "Named targets:"); t.starred.slice(0, 8).forEach((r, i) => L.push("  " + (i + 1) + ". " + award(r), "     Next step: " + (r.step || "not set") + (r.due ? ", by " + day(r.due) : ""))); }
+  else if (t.picks.length) { L.push("", "Three awards to start from (the largest reaching their end date):"); t.picks.forEach((r, i) => L.push("  " + (i + 1) + ". " + award(r))); }
+  const qsAll = quarters(), inYear = r => r.endDate <= t.cut, part = (q, keep) => { const rows = q.rows.filter(keep); return {q, rows, sum: rows.reduce((x, r) => x + (r.amount || 0), 0)}; };
+  const line = p => "  " + p.q.key + " (" + p.q.label + "): " + money(p.sum) + " in " + p.rows.length + (p.rows.length === 1 ? " contract" : " contracts");
+  L.push("", "By fiscal quarter, through " + day(t.cut) + " (adds up to the " + money(t.sum) + " above):");
+  const near = qsAll.map(q => part(q, inYear)).filter(p => p.rows.length); near.length ? near.forEach(p => L.push(line(p))) : L.push("  nothing ending");
+  const far = qsAll.map(q => part(q, r => !inYear(r))).filter(p => p.rows.length);
+  if (far.length) { L.push("", "After " + day(t.cut) + " (not in the total above):"); far.forEach(p => L.push(line(p))); }
   L.push("", "Buying offices with the most ending:");
   t.offices.slice(0, 10).forEach((o, i) => L.push("  " + (i + 1) + ". " + nice(o.name) + ": " + money(o.value) + " in " + o.count + ", held mostly by " + nice(Object.keys(o.who).sort((a, b) => o.who[b] - o.who[a])[0])));
   L.push("", "Who holds it:");
@@ -1551,7 +1570,7 @@ function renderTerritory() {
   quotaIn.addEventListener("keydown", e => { if (e.key === "Enter") quotaIn.blur(); });
   const actBox = el("div", {class:"tacts", style:"margin:0"});
   box.append(el("div", {class:"thead"},
-    el("div", {}, el("h2", {}, terr.name), el("p", {class:"sub"}, "From USAspending.gov. Saved in this browser only.")),
+    el("div", {}, el("h2", {}, terr.name)),
     actBox));
   const baseItems = () => [
       el("button", {onclick: () => { f = {...DEFAULTS, ...terr.q}; view = "search"; commit(); }}, "Open as a search"),
@@ -1560,13 +1579,14 @@ function renderTerritory() {
       accts.filter(a => a.src).length > 1 ? el("button", {onclick: () => shareAccounts(accts)}, "Copy a link to all accounts") : null,
       el("button", {class:"danger", onclick: () => { const gone = terr, at = accts.indexOf(gone); accts.splice(at, 1); terr = accts[0] || null; saveAccts(); try { localStorage.removeItem("fs.snap." + gone.id); } catch {} tFor = ""; renderTerritory();
         toast("Account removed", () => { accts.splice(at, 0, gone); pickAccount(gone); }); }}, "Remove this account")];
-  const menu = items => { const d = el("details", {class:"more"}, el("summary", {class:"plain"}, "More"), el("div", {class:"menu"}, ...items.filter(Boolean))); d.lastChild.addEventListener("click", () => { d.open = false; }); return d; };
+  const menu = items => { const d = el("details", {class:"mmenu"}, el("summary", {class:"plain"}, "More"), el("div", {class:"menu"}, ...items.filter(Boolean))); d.lastChild.addEventListener("click", () => { d.open = false; }); return d; };
   actBox.replaceChildren(menu(baseItems()));
   if (tState === "loading") { box.append(el("div", {class:"tcard"}, el("p", {class:"sub", role:"status"}, "Pulling the largest contracts in this account from USAspending.gov…"), el("div", {class:"skel", style:"margin-top:12px"}), el("div", {class:"skel"}))); return; }
   if (tState === "error") { box.append(el("div", {class:"tcard"}, el("h3", {style:"color:var(--bad)"}, "Couldn't reach USAspending.gov"), el("p", {class:"sub"}, "This account couldn't be loaded. Check your connection, then try again."), el("div", {class:"tacts"}, el("button", {class:"primary", onclick: () => { tFor = ""; renderTerritory(); }}, "Try again")))); return; }
   const t = terrFacts(), qs = quarters(), max = Math.max(1, ...qs.map(q => q.sum));
   // a short summary other pages can show without calling the API again
-  store.set("fs.terrSum", {name: terr.name, sum: t.sum, n: t.yr.length, offices: t.offices.length, holders: t.holders.length, quota: terr.quota || 0,
+  store.set("fs.terrSum", {name: terr.name, sum: t.sum, n: t.yr.length, offices: t.offices.length, holders: t.holders.length, quota: terr.quota || 0, scanned: tScanned,
+    top: (t.starred.length ? t.starred : t.picks).slice(0, 3).map(r => ({v: nice(r.vendor), a: r.amount, o: nice(r.office || r.subAgency || r.agency), e: r.endDate, id: r.id, step: r.step || "", due: r.due || ""})),
     verdict: spendVerdict(t.sum, terr.quota), quarters: qs.slice(0, 4).map(q => ({k:q.key, l:q.label, s:q.sum, n:q.rows.length})), scanned: tScanned, at: iso(new Date())});
   const roomCard = () => {
     if (tHeld && tHeld.sum > 0) { const room = Math.max(0, tHeld.sum - tHeld.named), share = Math.round(tHeld.named / tHeld.sum * 100);
@@ -1576,10 +1596,10 @@ function renderTerritory() {
         el("p", {class:"tnote"}, "From their " + tHeld.n + " largest active contracts. A contract can use a product without naming it, so treat this as where to ask, not what's missing."),
         el("div", {class:"tacts"}, el("button", {class:"plain", onclick: () => { f = {...DEFAULTS, ...terr.q, kw: (terr.q.kw || "").split(" AND ").slice(0, -1).join(" AND ")}; view = "search"; commit(); }}, "See everything they hold here")))); }
   };
-  const starCard = () => { if (!saved.length) return;
-    const card = el("div", {class:"tcard"}, el("h3", {}, "Your starred contracts")), list = el("div", {class:"qlist"});
-    for (const r of saved.slice(0, 12)) list.append(rowNode(r));
-    card.append(list, el("p", {class:"tnote"}, saved.length > 12 ? "Showing 12 of " + saved.length + ". Stars stay in this browser." : "Stars stay in this browser.")); box.append(card); };
+  const starCard = () => { const here = new Set([...tRows, ...tNew].map(r => r.id)), other = saved.filter(r => !here.has(r.id)); if (!other.length) return;
+    const card = el("div", {class:"tcard"}, el("h3", {}, "Starred outside this account")), list = el("div", {class:"qlist"});
+    for (const r of other.slice(0, 12)) list.append(rowNode(r));
+    card.append(list, el("p", {class:"tnote"}, other.length > 12 ? "Showing 12 of " + other.length + ". Stars stay in this browser." : "Stars stay in this browser.")); box.append(card); };
   const sinceCard = () => {
     const c = changeMemo[terr.id]; if (!c) return;
     const fresh = tNew.filter(r => c.fresh.includes(r.id)), moved = c.moved.map(m => ({...m, r: tRows.find(r => r.id === m.id)})).filter(m => m.r);
@@ -1598,7 +1618,21 @@ function renderTerritory() {
   };
   if (!tRows.length) { box.append(el("div", {class:"tcard"}, el("h3", {}, "Nothing is ending here in the next two years"), el("p", {class:"sub"}, "None of the " + tScanned + " largest contracts in this account has an end date in that window. Widen the account, or open it as a search to see what's active."))); sinceCard(); newCard(); roomCard(); starCard(); checkOthers(); return; }
 
-  box.append(el("p", {class:"tsum"}, el("b", {}, money(t.sum)), " reaches its current end date in the next 12 months, across " + t.yr.length + (t.yr.length === 1 ? " contract and " : " contracts and ") + t.holders.length + (t.holders.length === 1 ? " incumbent." : " incumbents.")));
+  box.append(el("p", {class:"tsum"}, el("b", {}, money(t.sum)), " reaches its current end date in the next 12 months, across " + t.yr.length + (t.yr.length === 1 ? " contract and " : " contracts and ") + t.holders.length + (t.holders.length === 1 ? " incumbent." : " incumbents.")),
+    el("p", {class:"tquiet"}, "Full contract values, not annual spend. From the " + tScanned + " largest matching contracts on USAspending.gov, " + day(iso(new Date())) + ". Your accounts are saved in this browser only."));
+  const setTarget = (id, key, val) => { const x = saved.find(v => v.id === id); if (x) { x[key] = val; store.set("fs.saved", saved); } };
+  const tline = r => el("span", {class:"l"}, el("button", {onclick: () => openDrawer(r)}, nice(r.vendor)), r.description ? el("small", {class:"twhat"}, sentence(r.description).slice(0, 90)) : null,
+    el("small", {}, money(r.amount) + ", " + nice(r.office || r.subAgency || r.agency) + ", ends " + (r.endDate ? day(r.endDate) : "not reported")));
+  const targets = el("div", {class:"tcard ttargets"}, el("h3", {}, t.starred.length ? "Your named targets" : "Pick three contracts to investigate"),
+    el("p", {class:"sub"}, t.starred.length ? "Give each one a next step and a date. They go in your brief." : "Add the ones you'll chase. Each gets a next step and a date, and they go in your brief."),
+    t.starred.length ? el("ul", {class:"tlist"}, t.starred.map(r => el("li", {class:"tgt"}, tline(r),
+      el("span", {class:"tfields"},
+        el("input", {type:"text", value: r.step, placeholder:"Next step", "aria-label":"Next step for " + nice(r.vendor), maxlength:"120", onchange: e => setTarget(r.id, "step", e.target.value.trim())}),
+        el("input", {type:"date", value: r.due, "aria-label":"Date for the next step", onchange: e => setTarget(r.id, "due", e.target.value)}),
+        el("button", {class:"plain", onclick: () => toggleSave(r)}, "Remove"))))) : null,
+    t.picks.length && t.starred.length < 3 ? el("p", {class:"tnote"}, t.starred.length ? "Others worth a look:" : "The largest reaching their end date in the next 12 months:") : null,
+    t.picks.length && t.starred.length < 3 ? el("ul", {class:"tlist"}, t.picks.map(r => el("li", {}, tline(r), el("span", {class:"r"}, el("button", {class:"plain", onclick: () => toggleSave(r)}, "Add target"))))) : null);
+  box.append(targets);
   const quotaCard = el("div", {class:"tcard"},
     el("h3", {}, "Is there enough spend to make your number?"),
     el("p", {class:"tbig"}, money(t.sum)),
@@ -1606,18 +1640,20 @@ function renderTerritory() {
     el("div", {class:"quota-row"}, el("label", {for:"t-quota"}, "Your quota for the year"), quotaIn),
     terr.quota ? el("p", {class:"tverdict"}, spendVerdict(t.sum, terr.quota)) : null,
     el("p", {class:"tnote"}, "This is a ceiling, not a forecast. It counts the full value of each contract, only the " + tScanned + " largest funded in the past 12 months, and an end date doesn't guarantee a recompete."),
-    t.starred.length ? el("p", {class:"tnote"}, "You've starred " + t.starred.length + " of these as targets, worth " + money(t.starSum) + ".") : el("p", {class:"tnote"}, "Star the contracts you'll chase and they become your named targets here."),
+    t.starred.length ? el("p", {class:"tnote"}, "Your " + t.starred.length + (t.starred.length === 1 ? " named target is" : " named targets are") + " worth " + money(t.starSum) + ".") : null,
   );
   const mainActs = [
       el("button", {class:"primary", onclick: async () => { try { await navigator.clipboard.writeText(terrText()); toast("Brief copied"); } catch { toast("Couldn't copy the brief."); } }}, "Copy the brief"),
-      el("a", {class:"plain", href: askMark("Here's one of my federal accounts" + (terr.quota ? " and my number" : "") + ". What would you do first?\n\n" + terrText()), onclick: () => track("market_ask_territory")}, "Ask Mark about this account"),
+      el("a", {class:"plain", href: askMark("Here's one of my federal accounts" + (terr.quota ? " and my number" : "") + ", with the specific awards. Name the first move you'd make on one of them, and what I should verify before I pursue it.\n\n" + terrText()), onclick: () => track("market_ask_territory")}, "Ask Mark"),
   ];
   const links = [
       el("a", {href: QB + "/quota-case/#territory"}, "The five territory questions"),
       terr.quota ? el("a", {class:"plain", href: QB + "/pipeline/#t=" + terr.quota + (t.starSum ? "&p=" + Math.round(t.starSum) : "")}, t.starSum ? "Check coverage of your targets" : "Open Pipeline Check with your quota") : null];
 
-  const cal = el("div", {class:"tcard"}, el("h3", {}, "What's ending, by federal fiscal quarter"));
-  for (const q of qs) {
+  const cal = el("div", {class:"tcard"}, el("h3", {}, "What's ending, by federal fiscal quarter"),
+    el("p", {class:"tnote", style:"margin-top:0"}, "The next eight quarters. The " + money(t.sum) + " above counts only contracts ending by " + day(t.cut) + "."));
+  const emptyQ = qs.filter(q => !q.rows.length).map(q => q.key);
+  for (const q of qs.filter(q => q.rows.length)) {
     const open = tOpen === q.key;
     cal.append(el("button", {class:"qrow", disabled: !q.rows.length, "aria-expanded": q.rows.length ? String(open) : null, onclick: () => { tOpen = open ? "" : q.key; tAll = false; renderTerritory(); }},
       el("span", {}, el("b", {}, q.key), el("small", {}, q.label)),
@@ -1630,6 +1666,7 @@ function renderTerritory() {
       cal.append(list);
     }
   }
+  if (emptyQ.length) cal.append(el("p", {class:"tnote"}, "Nothing ending in " + emptyQ.join(", ") + "."));
   actBox.replaceChildren(...mainActs, menu([el("button", {onclick: () => window.print()}, "Print this page"),
     el("button", {onclick: terrCsv}, tOpen ? "Download " + tOpen + " for Pipeline Check" : "Download for Pipeline Check"), ...links, ...baseItems()]));
   sinceCard(); newCard(); box.append(cal); checkOthers();
@@ -1643,6 +1680,9 @@ function renderTerritory() {
       el("span", {class:"l"}, nice(o.name), el("small", {}, "Held mostly by " + lead(o))),
       el("span", {class:"r"}, money(o.value))))))));
   roomCard(); box.append(quotaCard); starCard();
+  box.append(el("div", {class:"tcard"}, el("h3", {}, "Want me to pressure-test this federal plan?"),
+    el("p", {class:"sub"}, "Grab 20 minutes and bring this brief. I'll tell you what I think about who's asking, where the money comes from and how they can buy. It's free."),
+    el("div", {class:"tacts"}, el("a", {class:"plain", href: QB + "/federal/", onclick: () => track("market_advisory")}, "See how that works"))));
   if (t.vehicles.length) box.append(el("div", {class:"tcard"}, el("h3", {}, "Vehicles this account buys through"),
     el("ul", {class:"tlist"}, t.vehicles.slice(0, 6).map(o => el("li", {}, el("span", {class:"l"}, o.name), el("span", {class:"r"}, o.count + (o.count === 1 ? " contract" : " contracts"))))),
     el("p", {class:"tnote"}, "Recognized from award numbers. Contracts on other vehicles aren't listed.")));
@@ -1696,8 +1736,8 @@ function toast(msg, undo) {
 function toggleSave(r) {
   const after = () => { store.set("fs.saved", saved); render(); if (current) { syncDrawerSave(); syncDrawerNav(); } };
   const i = saved.findIndex(s => s.id === r.id);
-  if (i >= 0) { const [gone] = saved.splice(i, 1); after(); toast("Removed from saved", () => { saved.splice(i, 0, gone); after(); }); }
-  else { saved.unshift(r); after(); toast("Starred. It's on your Accounts tab."); }
+  if (i >= 0) { const [gone] = saved.splice(i, 1); after(); toast(view === "territory" ? "Target removed" : "Star removed", () => { saved.splice(i, 0, gone); after(); }); }
+  else { saved.unshift(r); after(); toast(view === "territory" ? "Added to your named targets" : "Starred. It's on your Accounts tab."); }
 }
 function onlyRecipient(key, name) {
   f.recipient = key; f.recipientName = name; view = "search";

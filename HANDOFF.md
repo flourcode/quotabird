@@ -575,3 +575,21 @@ Below the Ask Mark hero and above "Run the numbers", `home.src.html` has a `#mar
 - The home page does the same check for up to six accounts when a returning visitor opens it, and links each line to `/market/?view=territory&acct=<id>`. That is the home page's only call to USAspending.gov. It does not move the snapshot.
 - Each account also stores the filter it last searched with (`flt`) so the home page can run that check without the app.
 - Calculator pages: the dek is hidden at phone widths (`site.css`, last rule) so the first field shares the first screen with the example.
+
+## Changes from the first outside review (Dec 1, 2026)
+
+- Home: the search box sits above the example chart, which now reads "Example: ..." with a caption saying what the total counts and its date. The product links moved under the chart.
+- Every headline dollar figure carries its population and date ("Full contract values, not annual spend. From the N largest matching contracts on USAspending.gov, <date>"). The home example is a frozen snapshot; a saved account reads live data, so the two differ, and the note under the example says so.
+- The brief's fiscal quarters are split at the 12-month cut-off so the first block adds up to the headline figure; later quarters are listed separately as "not in the total above".
+- Accounts open with named targets: "Pick three contracts to investigate" offers the three largest reaching their end date; an added target gets a next step and a date (stored on the starred contract in `fs.saved` as `step` and `due`) and is listed first in the brief with its USAspending link.
+- Ask Mark hand-offs (account page and both home cards) now carry up to three specific awards with buying office, incumbent, current end date and source link, and ask for the first move and what to verify.
+- "Want me to pressure-test this federal plan?" appears at the foot of every account page and at the end of Federal Readiness Check, linking to /federal/.
+
+## Market Check: second UI pass
+
+- Nothing scrolls sideways. The "Also try" row, kind tabs, quick-take cards, result actions, starter chips and chart legend all wrap or stack on phones.
+- Action rows share one height (44px). An account header is one line: Copy the brief, Ask Mark, More.
+- The More menu's class is `mmenu` (`more` is the "Show all" footer inside lists; the two clashed).
+- The treemap sizes itself to its content (150px for one block, 260px for two or three) and groups by whichever level actually splits the money when the chosen one doesn't.
+- Fiscal quarters with nothing ending are listed in one line under the chart, not as empty rows.
+- Named targets show what the contract is for, not just who holds it.
