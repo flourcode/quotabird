@@ -316,7 +316,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
   const track = (n) => { if (typeof window.qbTrack === 'function') window.qbTrack(n); else (window.qbTrackQ = window.qbTrackQ || []).push(n); };
   const el = (tag, attrs, ...kids) => { const n = document.createElement(tag); for (const k in attrs || {}) { if (attrs[k] != null) n.setAttribute(k, attrs[k]); } n.append(...kids.flat().filter(x => x != null)); return n; };
   const money = (n) => { const a = Math.abs(n), t = (v, d) => d ? v.toFixed(d).replace(/\.?0+$/, '') : v.toFixed(0);
-    return a >= 9.995e8 ? '$' + t(a / 1e9, a >= 1e11 ? 0 : a >= 1e10 ? 1 : 2) + 'B' : a >= 1e6 ? '$' + t(a / 1e6, a >= 1e8 ? 0 : a >= 1e7 ? 1 : 2) + 'M' : a >= 1e4 ? '$' + Math.round(a / 1e3) + 'K' : '$' + Math.round(a).toLocaleString('en-US'); };
+    return a >= 9.995e11 ? '$' + t(a / 1e12, a >= 1e14 ? 0 : a >= 1e13 ? 1 : 2) + 'T' : a >= 9.995e8 ? '$' + t(a / 1e9, a >= 9.995e10 ? 0 : a >= 1e10 ? 1 : 2) + 'B' : a >= 9.995e5 ? '$' + t(a / 1e6, a >= 9.995e7 ? 0 : a >= 1e7 ? 1 : 2) + 'M' : a >= 1e4 ? '$' + Math.round(a / 1e3) + 'K' : '$' + Math.round(a).toLocaleString('en-US'); };
   const day = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : ''; };
   const askMark = (words, ev) => { const t = document.getElementById('askText'); if (!t) { location.href = '/ask-mark/#draft=' + encodeURIComponent(words); return; }
     t.value = words; t.dispatchEvent(new Event('input', { bubbles: true })); t.scrollIntoView({ behavior: 'smooth', block: 'center' }); t.focus({ preventScroll: true }); track(ev); };
@@ -400,6 +400,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
     cap2.textContent = 'Obligated to date on the ' + rows.length + ' largest. USAspending.gov, ' + day(m.asOf || SNAP.asOf).replace(/, \d{4}$/, '') + '.';
     tree.setAttribute('aria-label', 'Agencies with ' + what + ', sized by contract value');
     facts.replaceChildren(...[
+      m.year > 0 ? el('li', {}, money(m.year) + ' of new money was obligated in the last 12 months, across every match.') : null,
       el('li', {}, m.account ? ags.length + (ags.length === 1 ? ' buyer, ' : ' buyers, ') + vendors.length + (vendors.length === 1 ? ' incumbent.' : ' incumbents.') : ags.length + ' agencies buy it, from ' + vendors.length + ' vendors.'),
       exp.length && !m.account ? el('li', {}, money(expSum) + ' of it reaches its current end date in the next 12 months. Some will be extended, some recompeted.') : null,
       vendors.length > 3 ? el('li', {}, 'The top 3 vendors hold ' + top3pct + '%. ' + cap(vendors[0].name) + ' leads with ' + money(vendors[0].v) + '.') : null].filter(Boolean));

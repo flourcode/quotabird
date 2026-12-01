@@ -38,8 +38,12 @@
       const all = await fetchAll(m.keywords, NAICS, 2), act = active(all);
       const rows = act.map(r => { const top = r['Awarding Agency'] || '', sub = r['Awarding Sub Agency'] || '';
         return [/defense/i.test(top) && sub ? sub : top, top, clean(r['Recipient Name']), Math.round(r['Award Amount']), r['End Date'] ? String(r['End Date']).slice(0, 10) : '']; });
-      out.markets.push({ label: m.label, kw: m.keywords.join(', '), what: m.what, naics: NAICS, naicsLabel: NAICS_LABEL, scanned: all.length, rows });
-      check.markets[m.label] = { returned: all.length, active: act.length, totalM: Math.round(act.reduce((t, r) => t + r['Award Amount'], 0) / 1e6),
+      let year = 0;                              // what was obligated in the last 12 months on every match, from USAspending's own totals
+      try { const res = await fetch('https://api.usaspending.gov/api/v2/search/spending_over_time/', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ group: 'fiscal_year', filters: { time_period: [{ start_date: iso(start), end_date: iso(end) }], award_type_codes: ['A','B','C','D'], keywords: m.keywords, naics_codes: { require: [NAICS] } } }) });
+        if (res.ok) year = Math.round(((await res.json()).results || []).reduce((t, r) => t + (r.aggregated_amount || 0), 0)); } catch (e) {}
+      out.markets.push({ label: m.label, kw: m.keywords.join(', '), what: m.what, naics: NAICS, naicsLabel: NAICS_LABEL, scanned: all.length, year, rows });
+      check.markets[m.label] = { yearM: Math.round(year / 1e6), returned: all.length, active: act.length, totalM: Math.round(act.reduce((t, r) => t + r['Award Amount'], 0) / 1e6),
         topAgencies: tally(act, r => r['Awarding Agency']), topVendors: tally(act, r => r['Recipient Name']), topNaics: tally(act, r => r['NAICS'] && r['NAICS'].code, 4),
         sampleDescriptions: all.slice(0, 5).map(r => String(r['Description'] || '').slice(0, 80)) };
     } catch (e) { check.markets[m.label] = 'FAILED ' + e.message; }

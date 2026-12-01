@@ -158,6 +158,8 @@ a{color:var(--stamp)}
   .tcard,.chan,.viz{break-inside:avoid;border:1px solid #bbb!important;background:none!important}
   .qrow{break-inside:avoid}
 }
+.vyear{margin:6px 0 0;font-size:.9375rem;max-width:62ch}
+.vyear b{font-size:1.0625rem}
 .vacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 @media print{.vacts{display:none}}
 .abar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
@@ -275,7 +277,7 @@ input.blank::placeholder{color:var(--stamp);opacity:.55}
 .flow.hot .lk.on{opacity:.7}
 .flow .nd{cursor:pointer}
 .flow .nd.fixed{cursor:default}
-.flow text{font-size:13px;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+.flow text{font-size:13px;fill:var(--ink);pointer-events:none}
 .flow text.v{fill:var(--muted);font-size:12px}
 .flow .hd{font-size:12px;fill:var(--muted);stroke:none}
 .vlegend{display:flex;flex-wrap:wrap;gap:4px 16px;margin:12px 0 0;padding:0;list-style:none;font-size:.875rem;color:var(--muted)}
@@ -513,6 +515,7 @@ footer{padding-bottom:8px}
         <div>
           <p class="vtotal" id="v-total"></p>
           <p class="vsub" id="v-sub"></p>
+          <p class="vyear" id="v-year" hidden></p>
         </div>
         <div class="vctl">
           <div class="seg" role="group" aria-label="Size tiles by" id="v-dim"></div>
@@ -681,14 +684,19 @@ try {                              // a shared link wins over what this browser 
 const tidy = () => { if (!KINDS[f.kind] || (f.mode === "ending" && !CAN_END.includes(f.kind))) f.kind = "contracts"; };
 tidy();
 let saved = store.get("fs.saved", []);
-let scanned = 0;
+let scanned = 0, yearNow = null;                // what was obligated in the last 12 months on everything this search matches
+async function yearSpend(flt, signal) {        // USAspending adds this up itself: one request, every matching award, not just the largest
+  const end = new Date(), start = new Date(); start.setFullYear(end.getFullYear() - 1);
+  const d = await api("/search/spending_over_time/", {group: "fiscal_year", filters: {...flt, time_period: [{start_date: iso(start), end_date: iso(end)}]}}, signal);
+  return (d.results || []).reduce((t, r) => t + (r.aggregated_amount || 0), 0);
+}
 let accts = store.get("fs.accts", null), terr = null;
 if (!Array.isArray(accts)) { const old = store.get("fs.terr", null); accts = old ? [{id:"a1", ...old}] : []; }       // the single territory from earlier versions becomes the first account
 for (const w of store.get("fs.watch", []) || []) if (w && w.q && !accts.some(a => a.name === w.name)) accts.push({id: "w" + accts.length + Date.now().toString(36), q: w.q, name: String(w.name || "Saved search").replace(/^Active contracts,?\s*/, "") || "Saved search", quota: 0, at: w.at});
 store.set("fs.watch", []);
 terr = accts.find(a => a.id === store.get("fs.acct", "")) || accts[0] || null;
 const saveAccts = () => { store.set("fs.accts", accts); store.set("fs.acct", terr ? terr.id : ""); if (terr) store.set("fs.terr", terr); else { store.del ? store.del("fs.terr") : store.set("fs.terr", null); store.set("fs.terrSum", null); } };
-let tNew = [], tAdd = false, tErr = "", tRoll = false;
+let tNew = [], tYear = null, tAdd = false, tErr = "", tRoll = false;
 /* What changed since the last visit. Each account keeps a small snapshot in this browser (fs.snap.<id>): the ids of the new awards it has
    already shown and the end date of each contract. The next visit compares against it. Comparing ids, not dates, catches awards that agencies report late. */
 const awardMemo = {};                          // award detail by id: ceiling, obligated, and the end date with all options
@@ -775,8 +783,9 @@ const money = n => {
   if (n == null || n === "" || isNaN(n)) return "";
   const a = Math.abs(n), s = n < 0 ? "-" : "";
   const trim = (v, d) => d ? v.toFixed(d).replace(/\.?0+$/, "") : v.toFixed(0);
-  if (a >= 9.995e8) return s + "$" + trim(a/1e9, a >= 1e11 ? 0 : a >= 1e10 ? 1 : 2) + "B";      // three significant figures at every size
-  if (a >= 1e6) return s + "$" + trim(a/1e6, a >= 1e8 ? 0 : a >= 1e7 ? 1 : 2) + "M";
+  if (a >= 9.995e11) return s + "$" + trim(a/1e12, a >= 1e14 ? 0 : a >= 1e13 ? 1 : 2) + "T";      // three significant figures at every size
+  if (a >= 9.995e8) return s + "$" + trim(a/1e9, a >= 9.995e10 ? 0 : a >= 1e10 ? 1 : 2) + "B";
+  if (a >= 9.995e5) return s + "$" + trim(a/1e6, a >= 9.995e7 ? 0 : a >= 1e7 ? 1 : 2) + "M";
   if (a >= 1e4) return s + "$" + Math.round(a/1e3) + "K";
   return s + "$" + Math.round(a).toLocaleString("en-US");
 };
@@ -1013,6 +1022,11 @@ const normalize = (r, kind) => {
   };
 };
 
+function showYear() {
+  const n = $("v-year"); if (yearNow == null || !(yearNow > 0) || f.mode === "new" || KINDS[f.kind].sub) { n.hidden = true; return; }
+  n.replaceChildren(el("b", {}, money(yearNow)), " of new money was obligated in the last 12 months, across every match. The figure above is everything obligated to date on the largest ones.");
+  n.hidden = false;
+}
 async function search(append) {
   if (ctl) ctl.abort();
   ctl = new AbortController();
@@ -1021,6 +1035,8 @@ async function search(append) {
   if (!append) page = 1;
   render();
   if (!append) { loadCounts(signal); loadViz(signal); }
+  if (!append) { yearNow = null; $("v-year").hidden = true;
+    if (pooled && !K.sub) yearSpend(filters(true), signal).then(v => { if (signal.aborted) return; yearNow = v; showYear(); }).catch(() => {}); }
   const body = p => ({
     filters: filters(true),
     fields: K.sub ? SUB_FIELDS : [...BASE_FIELDS, K.date, K.amount, ...K.extra],
@@ -1511,10 +1527,11 @@ async function scanTerritory() {
     }
     const lim = new Date(); lim.setMonth(lim.getMonth() + 24);
     tRows = got.filter(r => r.endDate && r.endDate >= today && r.endDate <= iso(lim)).sort((a, b) => a.endDate.localeCompare(b.endDate));
-    tScanned = n; tNew = []; let tNewOk = false; const acct = terr;
+    tScanned = n; tNew = []; tYear = null; let tNewOk = false; const acct = terr;
     const since = new Date(); since.setDate(since.getDate() - 90);
     const extra = [awardSearch({filters: {...flt, time_period: [{start_date: iso(since), end_date: iso(new Date()), date_type: "new_awards_only"}]}, fields: [...BASE_FIELDS, K.date, K.amount, ...K.extra], sort: K.amount, order:"desc", limit:50, page:1, subawards:false}, signal)
       .then(d => { tNewOk = true; tNew = (d.results || []).map(r => normalize(r, "contracts")).filter(r => !tKeep || tKeep(r)); }).catch(() => {})];
+    extra.push(yearSpend(flt, signal).then(v => { tYear = v; }).catch(() => {}));
     await Promise.all(extra); if (signal.aborted) return;
     if (tNewOk && acct) { const base = {...flt}; delete base.time_period; acct.flt = base; saveAccts(); noteChanges(acct, tNew, tRows); }
     tState = "ready";
@@ -1523,7 +1540,7 @@ async function scanTerritory() {
 }
 function saveSummary(t) {           // what the roll-up shows for this account without loading it again
   if (!terr) return; const lead = t.holders[0];
-  store.set("fs.sum." + terr.id, {sum: t.sum, n: t.yr.length, holders: t.holders.length, lead: lead ? nice(lead.name) : "", won: tNew.length, scanned: tScanned,
+  store.set("fs.sum." + terr.id, {year: tYear, sum: t.sum, n: t.yr.length, holders: t.holders.length, lead: lead ? nice(lead.name) : "", won: tNew.length, scanned: tScanned,
     targets: t.starred.map(r => ({v: nice(r.vendor), a: r.amount, step: r.step || "", due: r.due || ""})), at: iso(new Date())});
 }
 async function loadAllAccounts() {  // open each account in turn so the roll-up has today's figures
@@ -1534,7 +1551,7 @@ async function loadAllAccounts() {  // open each account in turn so the roll-up 
 function rollText() {
   const L = ["Accounts, " + day(iso(new Date())), ""];
   for (const a of accts) { const m = store.get("fs.sum." + a.id, null);
-    L.push(a.name + ": " + (m ? money(m.sum) + " obligated on " + m.n + (m.n === 1 ? " contract" : " contracts") + " whose current period ends in the next 12 months" + (m.lead ? "; largest incumbent " + m.lead : "") + "; " + m.won + " won in the last 90 days (as of " + day(m.at) + ")" : "not loaded yet"));
+    L.push(a.name + ": " + (m ? (m.year > 0 ? money(m.year) + " obligated in the last 12 months; " : "") + money(m.sum) + " obligated to date on " + m.n + (m.n === 1 ? " contract" : " contracts") + " whose current period ends in the next 12 months" + (m.lead ? "; largest incumbent " + m.lead : "") + "; " + m.won + " won in the last 90 days (as of " + day(m.at) + ")" : "not loaded yet"));
     if (m) for (const x of m.targets) L.push("  Target: " + x.v + ", " + money(x.a) + ". Next step: " + (x.step || "not set") + (x.due ? ", by " + day(x.due) : ""));
   }
   L.push("", "Source: USAspending.gov. Amounts are obligated to date on the largest matching contracts. Accounts can overlap, so don't add them up.");
@@ -1551,25 +1568,26 @@ function terrFacts() {
   return {yr, sum, holders, offices, vehicles, starred, starSum, cut, picks};
 }
 function parseKwOf(q) { const keep = f; f = {...DEFAULTS, ...q}; try { return parseKw().keywords; } finally { f = keep; } }
-function sliceVerdict(sum, quota, sharePct) {      // with the seller's own estimate of how much of a contract is what they sell
-  const slice = sum * sharePct / 100; if (!quota) return "At " + sharePct + "%, your part of what's ending is " + money(slice) + ".";
+function sliceVerdict(sum, quota, sharePct) {      // a year's spending here, times the seller's own estimate of how much of a contract is what they sell
+  const slice = sum * sharePct / 100; if (!quota) return "At " + sharePct + "%, your part of a year's spending here is " + money(slice) + ".";
   const x = slice / quota, times = x >= 10 ? Math.round(x).toLocaleString("en-US") + " times" : (Math.round(x * 10) / 10) + " times";
-  return "At " + sharePct + "%, your part of what's ending is " + money(slice) + ". " + (x >= 2 ? "That's " + times + " your number: enough to make it without winning everything."
+  return "At " + sharePct + "%, your part of a year's spending here is " + money(slice) + ". " + (x >= 2 ? "That's " + times + " your number: enough to make it without winning everything."
     : x >= 1 ? "That's " + times + " your number. It's thin. You'd need to win most of it." : "That's less than your number. This account alone doesn't cover it.");
 }
-function spendVerdict(sum, quota) {            // QuotaBird's territory test: is there enough addressable spend to make the number twice over?
+function spendVerdict(sum, quota) {            // a year's spending against a year's number
   if (!quota) return "";
   const x = sum / quota, times = x >= 10 ? Math.round(x).toLocaleString("en-US") + " times" : (Math.round(x * 10) / 10) + " times";
   const p = quota / sum * 100, share = p < 0.1 ? "under 0.1%" : (p < 10 ? Math.round(p * 10) / 10 : Math.round(p)) + "%";
-  return x >= 2 ? "That's " + times + " your number, so your number is " + share + " of it. Whether that's reachable depends on how much of each contract is what you sell."
-    : x >= 1 ? "That's " + times + " your number. It's thin. You'd need to win most of what comes up."
-    : "That's less than your number. What's ending this year doesn't cover it.";
+  return x >= 2 ? "That's " + times + " your number, so your number is " + share + " of a year's spending here. Whether that's reachable depends on how much of each contract is what you sell."
+    : x >= 1 ? "That's " + times + " your number. It's thin. You'd need nearly all of it."
+    : "That's less than your number. A year's spending here doesn't cover it.";
 }
 function terrText() {
   const t = terrFacts(), L = [];
   L.push("Account: " + terr.name, "Contracts reaching their current end date in the next 12 months: " + moneyFull(t.sum) + " across " + t.yr.length + (t.yr.length === 1 ? " contract and " : " contracts and ") + t.offices.length + (t.offices.length === 1 ? " buying organization" : " buying organizations") + ". Amounts are obligated to date, from the " + tScanned + " largest matching contracts on USAspending.gov, " + day(iso(new Date())) + ".");
-  if (terr.share) L.push((terr.quota ? "Quota: " + moneyFull(terr.quota) + ". " : "") + sliceVerdict(t.sum, terr.quota, terr.share) + " (The " + terr.share + "% is my estimate of my share of a contract.)");
-  else if (terr.quota) L.push("Quota: " + moneyFull(terr.quota) + ". " + spendVerdict(t.sum, terr.quota));
+  if (tYear > 0) L.push("Obligated in this account in the last 12 months, across every matching contract: " + moneyFull(Math.round(tYear)) + ".");
+  if (tYear > 0 && terr.share) L.push((terr.quota ? "Quota: " + moneyFull(terr.quota) + ". " : "") + sliceVerdict(tYear, terr.quota, terr.share) + " (The " + terr.share + "% is my estimate of my share of a contract.)");
+  else if (tYear > 0 && terr.quota) L.push("Quota: " + moneyFull(terr.quota) + ". " + spendVerdict(tYear, terr.quota));
   const award = r => nice(r.vendor) + ", " + money(r.amount) + " obligated, " + nice(r.office || r.subAgency || r.agency) + ", current period ends " + (r.endDate ? day(r.endDate) : "not reported") + ". " + (moreText(awardMemo[r.id]) ? moreText(awardMemo[r.id]) + " " : "") + "https://www.usaspending.gov/award/" + encodeURIComponent(r.id);
   if (t.starred.length) { L.push("", "Named targets:"); t.starred.slice(0, 8).forEach((r, i) => L.push("  " + (i + 1) + ". " + award(r), "     Next step: " + (r.step || "not set") + (r.due ? ", by " + day(r.due) : ""))); }
   else if (t.picks.length) { L.push("", "Three awards to start from (the largest reaching their end date):"); t.picks.forEach((r, i) => L.push("  " + (i + 1) + ". " + award(r))); }
@@ -1627,10 +1645,10 @@ function renderTerritory() {
         el("button", {class:"primary", onclick: async () => { try { await navigator.clipboard.writeText(rollText()); toast("Roll-up copied"); } catch { toast("Couldn't copy the roll-up."); } }}, "Copy the roll-up"),
         el("button", {class:"plain", onclick: e => { e.currentTarget.disabled = true; e.currentTarget.textContent = "Loading…"; loadAllAccounts(); }}, missing ? "Load all " + accts.length : "Refresh all"),
         el("button", {class:"plain", onclick: () => window.print()}, "Print"))),
-      el("p", {class:"tquiet"}, "Obligated to date on contracts whose current period ends in the next 12 months. Accounts can overlap, so there's no total. Figures are from the last time each account was opened in this browser."),
+      el("p", {class:"tquiet"}, "The figure on the right is obligated to date on contracts whose current period ends in the next 12 months. Accounts can overlap, so there's no total. Figures are from the last time each account was opened in this browser."),
       el("div", {class:"tcard"}, el("ul", {class:"tlist roll"}, sums.map(([a, m]) => el("li", {},
         el("span", {class:"l"}, el("button", {onclick: () => { tRoll = false; pickAccount(a); }}, a.name),
-          m ? el("small", {}, m.n + (m.n === 1 ? " contract, " : " contracts, ") + m.holders + (m.holders === 1 ? " incumbent" : " incumbents") + (m.lead ? ", largest " + m.lead : "") + ". " + m.won + " won in the last 90 days. As of " + day(m.at) + ".") : el("small", {}, "Not loaded yet."),
+          m ? el("small", {}, (m.year > 0 ? money(m.year) + " obligated in the last 12 months. " : "") + m.n + (m.n === 1 ? " contract ending, " : " contracts ending, ") + m.holders + (m.holders === 1 ? " incumbent" : " incumbents") + (m.lead ? ", largest " + m.lead : "") + ". " + m.won + " won in the last 90 days. As of " + day(m.at) + ".") : el("small", {}, "Not loaded yet."),
           m && m.targets.length ? el("small", {class:"twhat"}, m.targets.length + (m.targets.length === 1 ? " target. " : " targets. ") + (() => { const x = m.targets.filter(v => v.step).sort((p, q) => (p.due || "9") < (q.due || "9") ? -1 : 1)[0]; return x ? "Next: " + x.step + " (" + x.v + ")" + (x.due ? ", by " + day(x.due) : "") + "." : "No next step set."; })()) : null),
         el("span", {class:"r"}, m ? money(m.sum) : ""))))));
     return;
@@ -1672,7 +1690,7 @@ function renderTerritory() {
     rows: [...t.yr].sort((a, b) => (b.amount || 0) - (a.amount || 0)).slice(0, 150).map(r => [svc(r), r.agency, nice(r.vendor), Math.round(r.amount || 0), r.endDate]),
     name: terr.name, sum: t.sum, n: t.yr.length, offices: t.offices.length, holders: t.holders.length, quota: terr.quota || 0, scanned: tScanned,
     top: (t.starred.length ? t.starred : t.picks).slice(0, 3).map(r => ({v: nice(r.vendor), a: r.amount, o: nice(r.office || r.subAgency || r.agency), e: r.endDate, id: r.id, step: r.step || "", due: r.due || ""})),
-    verdict: spendVerdict(t.sum, terr.quota), quarters: qs.slice(0, 4).map(q => ({k:q.key, l:q.label, s:q.sum, n:q.rows.length})), scanned: tScanned, at: iso(new Date())});
+    year: tYear, verdict: tYear > 0 ? spendVerdict(tYear, terr.quota) : "", quarters: qs.slice(0, 4).map(q => ({k:q.key, l:q.label, s:q.sum, n:q.rows.length})), scanned: tScanned, at: iso(new Date())});
   saveSummary(t);
   const starCard = () => { const here = new Set([...tRows, ...tNew].map(r => r.id)), other = saved.filter(r => !here.has(r.id)); if (!other.length) return;
     const card = el("div", {class:"tcard"}, el("h3", {}, "Starred outside this account")), list = el("div", {class:"qlist"});
@@ -1713,15 +1731,16 @@ function renderTerritory() {
     t.picks.length && t.starred.length < 3 ? el("ul", {class:"tlist"}, t.picks.map(r => el("li", {}, tline(r), el("span", {class:"r"}, el("button", {class:"plain", onclick: () => toggleSave(r)}, "Add target"))))) : null);
   box.append(targets);
   for (const r of [...t.starred, ...t.picks].slice(0, 8)) if (!(r.id in awardMemo)) awardMore(r.id).then(m => { const n = box.querySelector('[data-more="' + r.id + '"]'); if (n) n.textContent = moreText(m); });
+  const base = tYear > 0 ? tYear : null;         // the quota check needs a year against a year; without the 12-month figure it says so and gives no verdict
   const quotaCard = el("div", {class:"tcard"},
     el("h3", {}, "Is there enough spend to make your number?"),
-    el("p", {class:"tbig"}, money(t.sum)),
-    el("p", {class:"sub"}, "reaches its current end date in the next 12 months, across " + t.yr.length + (t.yr.length === 1 ? " contract, " : " contracts, ") + t.offices.length + " buying organizations and " + t.holders.length + " incumbents."),
+    base ? el("p", {class:"tbig"}, money(base)) : null,
+    el("p", {class:"sub"}, base ? "was obligated in this account in the last 12 months, across every matching contract." : "The 12-month total didn't load, so there's no comparison. Refresh to try again."),
     el("div", {class:"quota-row"}, el("label", {for:"t-quota"}, "Your quota for the year"), quotaIn),
     el("div", {class:"quota-row"}, el("label", {for:"t-share"}, "How much of a contract is what you sell?"), shareIn),
-    terr.share ? el("p", {class:"tverdict"}, sliceVerdict(t.sum, terr.quota, terr.share)) : terr.quota ? el("p", {class:"tverdict"}, spendVerdict(t.sum, terr.quota)) : null,
+    !base ? null : terr.share ? el("p", {class:"tverdict"}, sliceVerdict(base, terr.quota, terr.share)) : terr.quota ? el("p", {class:"tverdict"}, spendVerdict(base, terr.quota)) : null,
     terr.share ? el("p", {class:"tnote"}, "The " + terr.share + "% is your estimate. USAspending doesn't break a contract down by product.") : null,
-    el("p", {class:"tnote"}, "Read this as scale, not forecast. It counts what's been obligated on each whole contract, your product is one part of that, it covers only the " + tScanned + " largest funded in the past 12 months, and an end date doesn't guarantee a recompete."),
+    el("p", {class:"tnote"}, "Read this as scale, not forecast. It's new money obligated over the last 12 months on whole contracts, and your product is one part of each."),
     t.starred.length ? el("p", {class:"tnote"}, "Your " + t.starred.length + (t.starred.length === 1 ? " named target is" : " named targets are") + " worth " + money(t.starSum) + ".") : null,
   );
   const mainActs = [

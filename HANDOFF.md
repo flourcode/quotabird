@@ -624,3 +624,11 @@ Removed, because the data can't support it:
 - Any wording that called amounts a ceiling or implied a recompete date.
 
 Not available, and not claimed anywhere: resale and marketplace spend by product, forecasts or solicitations inside the site, and subcontracts beyond what primes report (the Subcontracts tab says so).
+
+## Market Check: the 12-month figure (Dec 1, 2026)
+
+- Lifetime obligations on a long-running contract can dwarf a year's spending (a search led by Energy lab contracts showed $1.25T). Every search and account now also asks USAspending's totals endpoint, `/search/spending_over_time/`, for what was obligated in the trailing 12 months on every match. It accepts keywords and answers in about 200 ms.
+- Search: a line under the headline gives the 12-month figure. The headline, treemap and money flow are unchanged (obligated to date on the largest active contracts, the same selection Govhoo used).
+- Accounts: the quota check compares the 12-month figure with the annual quota, then applies the share-of-contract percent. If the totals request fails there is no verdict. The brief and the roll-up carry the figure.
+- Home example: each market in `market-snapshot.json` can carry `year`; `market-snapshot.console.js` now fetches it. Cloud has it ($2.72B, checked Dec 1). AI and Cyber get it the next time the script is run.
+- The two figures cover different sets: the 12-month figure is every matching award; the headline is the largest 200 still active.
