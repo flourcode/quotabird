@@ -16,14 +16,14 @@
 <meta property="og:title" content="Market Check: Who's buying, and what's ending?">
 <meta property="og:description" content="Search any federal market by keyword, agency, company or code. See who buys, who holds the work, what's ending by fiscal quarter, and whether your territory supports your number.">
 <meta property="og:site_name" content="QuotaBird">
-<meta property="og:image" content="https://quotabird.com/card.jpg?v=ea74d04e">
+<meta property="og:image" content="https://quotabird.com/card-market.jpg?v=b0646a2f">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Market Check: Who's buying, and what's ending?">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Market Check: Who's buying, and what's ending?">
 <meta name="twitter:description" content="Search any federal market by keyword, agency, company or code. See who buys, who holds the work, what's ending by fiscal quarter, and whether your territory supports your number.">
-<meta name="twitter:image" content="https://quotabird.com/card.jpg?v=ea74d04e">
+<meta name="twitter:image" content="https://quotabird.com/card-market.jpg?v=b0646a2f">
 <meta name="twitter:image:alt" content="Market Check: Who's buying, and what's ending?">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FFFFFF">
@@ -1121,6 +1121,12 @@ async function loadViz(signal) {
 }
 const hueOf = {}; let hueN = 0;                // an agency keeps its color for the whole visit, whatever the filters
 const hue = a => "var(--s" + (hueOf[a] || 0) + ")";
+/* Color follows the agency while there's more than one. Once a search is down to a single agency (someone tapped into it), every block would be the
+   same color, so color moves to the first level that still splits the money: buying organization, then recipient. */
+let cDim = 0; const tintOf = {};
+const colorFor = (o, lvl) => { if (o.other) return "var(--s0)"; if (cDim === 0) return hue(o.agency);
+  const key = lvl === cDim ? o.name : lvl > cDim && o.row ? (levelsOf(o.row)[cDim] || "Not reported") : null;
+  return key == null ? null : "var(--s" + (tintOf[key] || 0) + ")"; };
 const svc = r => /defense/i.test(r.agency) && r.subAgency ? r.subAgency : r.agency;     // show Army, Navy, Air Force as buyers in their own right
 const levelsOf = r => r.prime !== undefined ? [svc(r), vendorOf(r.prime), r.vendor || r.recipient] : [svc(r), r.office || r.subAgency || r.agency, r.vendor || r.recipient];
 function agg(rows, i) {
@@ -1243,7 +1249,7 @@ function drawTree(box, data, total, labels, sub) {
     const lines = Math.max(1, Math.floor((h - 14 - (showV ? fs : 0)) / (ns * 1.14)));
     const share = Math.round(o.value / total * 100);
     const b = el("button", {class:"tile" + (o.other ? " other" : ""), disabled: !go,
-      style:"left:" + t.x + "px;top:" + t.y + "px;width:" + w + "px;height:" + h + "px;--c:" + hue(o.agency),
+      style:"left:" + t.x + "px;top:" + t.y + "px;width:" + w + "px;height:" + h + "px;--c:" + (colorFor(o, i) || hue(o.agency)),
       "aria-label": nice(o.name) + ", " + money(o.value) + ", " + share + "% of the total" + (go ? ". Show only this." : ""), onclick: go},
       showN ? el("span", {class:"tn", style:"font-size:" + ns + "px;-webkit-line-clamp:" + lines}, nice(o.name)) : el("span"),
       showV ? el("span", {class:"tv", style:"font-size:" + Math.min(fs, w / 4.6) + "px"}, money(o.value)) : null);
@@ -1278,7 +1284,7 @@ function drawFlow(box, data, total, labels, sub) {
     links.sort((p, q) => p.t.k - q.t.k || p.s.k - q.s.k).forEach(l => { l.ty = l.t.y + l.t.to; l.t.to += l.v * ky; });
     for (const l of links) {
       const x0 = l.s.x + nw, x1 = l.t.x, mx = (x0 + x1) / 2, th = Math.max(1, l.v * ky);
-      const path = sv("path", {class:"lk", fill: hue(l.s.other ? "" : l.s.agency),
+      const path = sv("path", {class:"lk", fill: colorFor(l.s, lv[c]) || colorFor(l.t, lv[c + 1]) || hue(l.s.agency),
         d: "M" + x0 + "," + l.sy + "C" + mx + "," + l.sy + " " + mx + "," + l.ty + " " + x1 + "," + l.ty + "L" + x1 + "," + (l.ty + th) + "C" + mx + "," + (l.ty + th) + " " + mx + "," + (l.sy + th) + " " + x0 + "," + (l.sy + th) + "Z"});
       tipOn(path, nice(l.s.name) + " to " + nice(l.t.name), [money(l.v) + " (" + (Math.round(l.v / total * 100) || "<1") + "% of the total)"]);
       path.addEventListener("pointerenter", () => { svg.classList.add("hot"); path.classList.add("on"); });
@@ -1290,7 +1296,7 @@ function drawFlow(box, data, total, labels, sub) {
   cols.forEach((list, c) => list.forEach(o => {
     const go = pick(lv[c], o, sub), end = c === last, tx = end ? o.x - 6 : o.x + nw + 6, share = Math.round(o.value / total * 100) || "<1";
     const g = sv("g", {class:"nd" + (go ? "" : " fixed"), tabindex: go ? 0 : null, role: go ? "button" : null, "aria-label": nice(o.name) + ", " + money(o.value) + (go ? ". Show only this." : "")},
-      sv("rect", {x:o.x, y:o.y, width:nw, height:o.h, rx:2, fill: o.other ? "var(--s0)" : lv[c] === 2 ? "var(--ink)" : hue(o.agency)}),
+      sv("rect", {x:o.x, y:o.y, width:nw, height:o.h, rx:2, fill: o.other ? "var(--s0)" : lv[c] === 2 && cDim !== 2 ? "var(--ink)" : colorFor(o, lv[c]) || hue(o.agency)}),
       sv("rect", {x: end ? o.x - 150 : o.x, y:o.y - 3, width:nw + 150, height:o.h + 6, fill:"transparent"}));
     if (o.h >= 11) {
       const two = o.h >= 30, cy = o.y + o.h / 2;
@@ -1319,17 +1325,24 @@ function drawViz() {
   $("v-note").textContent = (f.mode === "ending" ? "Covers the " + K.label.toLowerCase() + " listed below, ending " + optText("f-horizon", f.horizon).replace("the next", "within") + "."
     : f.mode === "market" ? "Covers the " + K.label.toLowerCase() + " listed below: " + (sub ? "the largest from the past 12 months." : "still running, from the " + scanned + " largest funded in the past 12 months.")
     : data.length >= 100 ? "Covers the 100 largest " + K.label.toLowerCase() + " in this search, not every match." : "Covers every " + K.noun + " in this search.") +
-    " Amounts are what's been obligated on each award so far: not one year's spending, and not the contract's ceiling. Color shows the agency.";
+    " Amounts are what's been obligated on each award so far: not one year's spending, and not the contract's ceiling. Color shows the " + (ags.length > 1 ? "agency" : recs.length > 1 ? labels[agg(data, 1).length > 1 ? 1 : 2].toLowerCase().replace(/ies$/, "y").replace(/s$/, "") : "agency") + ".";
   const wantDim = vz.dim, split = i => agg(data, i).length > 1;
+  cDim = [0, 1, 2].find(split) || 0; for (const k in tintOf) delete tintOf[k];
+  if (cDim) topN(agg(data, cDim), 8).filter(o => !o.other).forEach((o, n) => { tintOf[o.name] = n + 1; });
   if (!split(vz.dim)) { const alt = [2, 1, 0].find(split); if (alt !== undefined) vz.dim = alt; }
   $("v-dim").hidden = vz.chart !== "tree";
   $("v-dim").replaceChildren(...labels.map((l, i) => el("button", {"aria-pressed": String(vz.dim === i), onclick: () => { vz.dim = i; store.set("fs.viz", vz); drawViz(); }}, "By " + l.toLowerCase().replace(/ies$/, "y").replace(/s$/, ""))));
   for (const b of $("v-kind").children) b.setAttribute("aria-pressed", String(b.dataset.chart === vz.chart));
   (vz.chart === "flow" ? drawFlow : drawTree)($("v-chart"), data, total, labels, sub);
   vz.dim = wantDim;
-  const shown = ags.filter(a => hueOf[a.name]).slice(0, 8), grey = ags.some(a => !hueOf[a.name]);
-  $("v-legend").replaceChildren(...shown.map(a => el("li", {}, el("i", {style:"--c:" + hue(a.name)}), a.name)), ...(grey ? [el("li", {}, el("i", {style:"--c:var(--s0)"}), "Other agencies")] : []));
-  $("v-legend").hidden = ags.length < 2;
+  if (cDim) { const keys = Object.keys(tintOf), more = agg(data, cDim).length > keys.length;      // the legend names whatever the colors stand for
+    $("v-legend").replaceChildren(...keys.map(k => el("li", {}, el("i", {style:"--c:var(--s" + tintOf[k] + ")"}), nice(k))), ...(more ? [el("li", {}, el("i", {style:"--c:var(--s0)"}), "Others")] : []));
+    $("v-legend").setAttribute("aria-label", labels[cDim].replace(/ies$/, "y").replace(/s$/, "") + " colors"); $("v-legend").hidden = keys.length < 2;
+  } else {
+    const shown = ags.filter(a => hueOf[a.name]).slice(0, 8), grey = ags.some(a => !hueOf[a.name]);
+    $("v-legend").replaceChildren(...shown.map(a => el("li", {}, el("i", {style:"--c:" + hue(a.name)}), a.name)), ...(grey ? [el("li", {}, el("i", {style:"--c:var(--s0)"}), "Other agencies")] : []));
+    $("v-legend").setAttribute("aria-label", "Agency colors"); $("v-legend").hidden = ags.length < 2;
+  }
 }
 async function loadAgencies() {
   try {

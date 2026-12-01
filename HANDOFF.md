@@ -671,3 +671,13 @@ Drafted, not published:
 - The first data-driven Field Note ("Who holds federal cloud right now"). It was handed to Mark as a draft to edit; it is not in NOTES. It names real companies and dated figures.
 
 Still open: the DIB Jobs employer view, a share image for Market Check, and a quote from a real user.
+
+## Dec 1, 2026: share image, and the Field Note is cancelled
+
+- Market Check has its own share image, `card-market.jpg`, made by `python3 make-card.py market` from the cloud snapshot (blocks by department, no dollar figures so it doesn't go stale). `/market/` points to it.
+- The data-driven Field Note is cancelled. Users come for a specific check, not a market overview, so there is no monthly note and none is planned. The draft was discarded.
+
+## Dec 1, 2026: chart colors after a drill-down, and the home share card
+
+- Chart color follows the agency while a search spans more than one. Once it's down to a single agency, color moves to the first level that still splits the money (buying organization, then recipient), in both the treemap and the money flow. The legend and the "Color shows the ..." note follow. See `colorFor` in `market.src.html`.
+- The home share card (`card.jpg`, and the `home-b` variant) reads "Manage up before you're managed out." with the line "Useful tools for federal sellers". The home page's link title and image description match. Regenerate with `python3 make-card.py home`.

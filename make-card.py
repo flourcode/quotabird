@@ -112,13 +112,13 @@ arg = sys.argv[1] if len(sys.argv) > 1 else 'home'
 # Ask Mark: the same white page and chunky headline, but the right-hand card is a two-turn chat, the way the
 # page looks after the first answer. The exchange is real Mark voice, picked for the person who's had the week.
 ASKCARDS = {
-  'home': dict(out='card.jpg', wordmark='USEFUL TOOLS FOR PEOPLE WHO CARRY A NUMBER',
-    headline='Manage up\nbefore you get\nmanaged.',
+  'home': dict(out='card.jpg', wordmark='USEFUL TOOLS FOR FEDERAL SELLERS',
+    headline="Manage up\nbefore you're\nmanaged out.",
     dek="Preflight your hard conversations: the forecast call, a slipped deal, your quota pushback.",
     url='quotabird.com',
     you='My manager wants to know what I can pull forward.',
     mark="Tell him what's real first. Pulling in a deal the customer isn't ready for just moves the slip to next quarter."),
-  'home-b': dict(out='card-home-b.jpg', wordmark='USEFUL TOOLS FOR PEOPLE WHO CARRY A NUMBER',
+  'home-b': dict(out='card-home-b.jpg', wordmark='USEFUL TOOLS FOR FEDERAL SELLERS',
     headline='Got a sales\nproblem?\nAsk Mark.',
     dek="Twenty years of federal sales in a chatbot. He'll tell you what he thinks. Free.",
     url='quotabird.com',
@@ -191,6 +191,55 @@ if arg in ASKCARDS:
     d.text((M, H - M - 28), A['url'], font=font(700, 28), fill=INK)
     chat_card(im, d, (W - M - 470, M + 20, W - M, H - M - 20), A['you'], A['mark'])
     save(im, A['out']); sys.exit(0)
+
+# Market Check: the same white page and chunky headline, with a treemap where the other cards carry a result.
+# The blocks are sized from market-snapshot.json (cloud, by department). No dollar figures: they'd be stale by the time the link is shared.
+if arg == 'market':
+    import json
+    W, H, M = 1200, 630, 64
+    im = Image.new('RGB', (W, H), WHITE); d = ImageDraw.Draw(im); brand(im, d, M, M - 6)
+    LW = 560; y = 150
+    d.text((M, y), 'MARKET CHECK', font=font(700, 22), fill=MUT); y += 44
+    lines = ["Who's buying", 'what you sell?']; s = 84
+    while s > 44 and max(d.textlength(l, font=font(900, s)) for l in lines) > LW: s -= 2
+    for l in lines: d.text((M - 3, y), l, font=font(900, s), fill=INK); y += int(s * 1.02)
+    ty = y + 18; df = font(500, 26)
+    for tl in wrap(d, 'Type a product, a partner or an agency. Live federal contract data.', df, LW)[:3]: d.text((M, ty), tl, font=df, fill=MUT); ty += 34
+    d.text((M, H - M - 28), 'quotabird.com/market', font=font(700, 28), fill=INK)
+    SHORT = {'Department of Health and Human Services': 'HHS', 'Department of Veterans Affairs': 'VA', 'Department of Commerce': 'Commerce', 'Department of Defense': 'Defense', 'Department of Agriculture': 'USDA',
+             'Department of the Treasury': 'Treasury', 'General Services Administration': 'GSA', 'Department of State': 'State', 'National Aeronautics and Space Administration': 'NASA', 'Department of Energy': 'Energy',
+             'Department of Homeland Security': 'DHS', 'Department of Labor': 'Labor', 'Department of Justice': 'Justice', 'Department of the Interior': 'Interior', 'Social Security Administration': 'SSA'}
+    rows = next(m for m in json.load(open('market-snapshot.json'))['markets'] if m['label'] == 'Cloud')['rows']
+    tot = {}
+    for r in rows: tot[r[1]] = tot.get(r[1], 0) + r[3]
+    items = sorted(tot.items(), key=lambda kv: -kv[1]); top = items[:9]; top.append(('Other', sum(v for _, v in items[9:])))
+    box = (W - M - 470, M + 20, W - M, H - M - 20); d.rounded_rectangle(box, radius=34, fill=hexc('#EEF2F8'))
+    pad = 22; x, y0, w, h = box[0] + pad, box[1] + pad, box[2] - box[0] - 2 * pad, box[3] - box[1] - 2 * pad
+    total = sum(v for _, v in top); rest = [(k, v * w * h / total) for k, v in top]; out = []
+    while rest:                                    # squarified treemap, the same layout the page draws
+        side = min(w, h)
+        def worst(r):
+            sm = sum(a for _, a in r); return max(side * side * max(a for _, a in r) / (sm * sm), sm * sm / (side * side * min(a for _, a in r)))
+        k = 1
+        while k < len(rest) and worst(rest[:k + 1]) <= worst(rest[:k]): k += 1
+        row, sm = rest[:k], sum(a for _, a in rest[:k])
+        if w >= h:
+            rw = sm / h; p = y0
+            for name, a in row: out.append((name, x, p, rw, a / rw)); p += a / rw
+            x += rw; w -= rw
+        else:
+            rh = sm / w; p = x
+            for name, a in row: out.append((name, p, y0, a / rh, rh)); p += a / rh
+            y0 += rh; h -= rh
+        rest = rest[k:]
+    PAL = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647', '#3aa0b8']
+    for i, (name, tx, ty2, tw, th) in enumerate(out):
+        col = '#9AA6A0' if name == 'Other' else PAL[i % len(PAL)]
+        d.rounded_rectangle((tx + 3, ty2 + 3, tx + tw - 3, ty2 + th - 3), radius=10, fill=hexc(col))
+        lab = SHORT.get(name, name); fs = int(max(18, min(40, (tw * th) ** .5 / 5.2)))
+        while fs > 16 and d.textlength(lab, font=font(800, fs)) > tw - 26: fs -= 2
+        if d.textlength(lab, font=font(800, fs)) <= tw - 22 and th >= fs + 22: d.text((tx + 15, ty2 + 12), lab, font=font(800, fs), fill=WHITE)
+    save(im, 'card-market.jpg'); sys.exit(0)
 
 if arg == 'banner':
     for sc, out in ((1, 'linkedin-banner.jpg'), (2, 'linkedin-banner@2x.jpg')):
