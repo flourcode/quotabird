@@ -702,3 +702,9 @@ Still open: the DIB Jobs employer view, a share image for Market Check, and a qu
 - Wide screens (over 700px) draw three columns: agencies, offices (the awarding sub-agency), awardees. Phones draw two: agencies to awardees.
 - Rows gained a sixth value, the buying office: `[buyer, department, vendor, amount, end date, office]`. The live refresh, `market-snapshot.console.js` and the saved-account summary all write it. Rows without it (the Dec 1 `market-snapshot.json`) draw two columns until the live figures arrive; rerun the console script to give the snapshot offices too.
 - Live results are cached under `qb-live2-<label>` (was `qb-live-`).
+
+## Dec 1: How to use Market Check (/market/how/)
+
+- Built in `make-tools.py` (the block after Privacy). One worked example in ten steps plus "What the numbers mean".
+- Every bold term on the page is a real label in Market Check. If a button is renamed in `/home/claude/index.html`, change the page too.
+- Linked from the Market Check intro line ("How to use it"), the home market card, and every footer.

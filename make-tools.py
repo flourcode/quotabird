@@ -2875,6 +2875,67 @@ assert '—' not in _privacy and '–' not in _privacy
 os.makedirs('privacy', exist_ok=True)
 open('privacy/index.html', 'w').write(_privacy)
 
+# ────────────────────────────── HOW TO USE MARKET CHECK (/market/how/) ───────────────────────────
+# One worked example, start to finish. Every button named here is the label on the page; change both together.
+_how = note_head('How to use Market Check', 'A worked example in ten steps: from a search for AWS to a QBR brief with named targets. What each part of Market Check does and what the numbers mean.', 'https://quotabird.com/market/how/') + '''</head>
+<body>
+
+<div class="wrap">
+  <header class="appbar"></header>
+</div>
+<article class="note">
+  <span class="overline">Market Check</span>
+  <h1>How to use Market Check</h1>
+  <p class="dek">One example, start to finish. You sell AWS through GDIT, and your QBR is Thursday.</p>
+  <p><a class="btn btn-primary" href="/market/">Open Market Check</a></p>
+
+  <h2>1. Search the way you'd say it</h2>
+  <p>Type <strong>aws</strong> in the search box. Market Check searches for "Amazon Web Services", not the letters, so you don't get contracts that just happen to contain "aws". It knows the common vendors, resellers and integrators by their short names. If a short term had to be matched as a whole word, you'll see how many results were hidden and a link to show them.</p>
+
+  <h2>2. See who holds the work</h2>
+  <p>Under the chart, <strong>Who holds contracts that name</strong> your product ranks the companies carrying it, with the agencies each one sells into. The maker is tagged <strong>Direct</strong>. Most resale and marketplace buying never names the product, so read this as who to call, not as market share.</p>
+
+  <h2>3. Follow the money</h2>
+  <p>Tap an agency in the treemap to go inside it. The colors change to show the buying offices in that agency, and one level further they show the companies. Switch to <strong>Money flow</strong> to see which office funds which company. <strong>By office</strong> and <strong>By recipient</strong> regroup the same contracts.</p>
+
+  <h2>4. Save it as an account</h2>
+  <p>Tap <strong>Save as an account</strong>. An account is any mix of what you sell, a partner and a place: "AWS through GDIT at HHS" is one account, and so is "Zscaler at DoD". Keep as many as you carry. <strong>All accounts</strong> puts them on one screen, which is the view for a manager with several teams or partners.</p>
+
+  <h2>5. Name your targets</h2>
+  <p>Star the two or three awards you're going after, and give each a next step and a date. They move to the top of the account. Tap any award to open its details: what it's for, the recipient, any subcontractors on record, and a draft opener you can copy.</p>
+
+  <h2>6. Check it against your number</h2>
+  <p>Enter your quota on the account. Market Check compares it with what was obligated in that account over the last 12 months, a year against a year, and shows the share you'd need to win.</p>
+
+  <h2>7. Take the brief to the meeting</h2>
+  <p><strong>Copy the brief</strong> gives you a plain summary to paste into your QBR notes: your targets and next steps, what reaches its end date by quarter, and the 12-month figure. <strong>Print this page</strong>, under <strong>More</strong>, gives you the account on paper. Deal Check, Pipeline Check and the calculators have their own Copy the brief and Print buttons.</p>
+
+  <h2>8. Ask Mark about it</h2>
+  <p><strong>Ask Mark</strong> on the account sends the awards you're looking at, with amounts, end dates and your next steps, and asks for a first move and what to verify before you chase it. He's an AI version of me, and he can be wrong, so check what he tells you.</p>
+
+  <h2>9. Come back next week</h2>
+  <p>Open the account again and it starts with what changed since your last look: new awards and end dates that moved. The home page shows a count of what's new beside your account, and adds a tab for it next to Cloud, AI and Cyber.</p>
+
+  <h2>10. Share it</h2>
+  <p>Under <strong>More</strong>, <strong>Copy a link to this account</strong> makes a link that sets up the same account in a teammate's browser. There's one for all your accounts too. Nothing is stored on QuotaBird's servers, so the link is how your accounts travel. They live in the browser you made them in.</p>
+
+  <h2>What the numbers mean</h2>
+  <ul>
+    <li><strong>Obligated to date</strong> is the money the government has committed on a contract so far. It isn't the ceiling and it isn't one year's spending.</li>
+    <li><strong>The last 12 months</strong> figure counts every matching contract, not only the largest ones in the chart. Use it when you're sizing a year.</li>
+    <li><strong>Period ends</strong> is the current end date. Some contracts get extended and some get recompeted.</li>
+    <li>The data comes from <a href="https://www.usaspending.gov/">USAspending.gov</a>. Your searches go straight there from your browser. See <a href="/privacy/">Privacy</a>.</li>
+  </ul>
+  <p><a class="btn btn-primary" href="/market/">Open Market Check</a></p>
+</article>
+
+<section class="band" id="about"></section>
+
+''' + NOTE_TAIL
+assert '—' not in _how and '–' not in _how
+os.makedirs('market/how', exist_ok=True)
+open('market/how/index.html', 'w').write(_how)
+
 
 # ────────────────────────────── WORK WITH MARK and FEDERAL ───────────────────────────
 # One Mark, one front door. The tools stay free and ungated; this is the paid version of the same idea.
@@ -3144,7 +3205,7 @@ def chrome(path):
     if 'rel="preload" href="/inter.woff2"' not in s:
         s = s.replace('<meta name="viewport"', '<link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin>\n<meta name="viewport"', 1)
     s = re.sub(r'<header class="appbar">.*?</header>', lambda m: header(path), s, count=1, flags=re.S)
-    nav = f'<p class="foot-nav"><a href="/ask-mark/">Ask Mark</a><a href="/market/">Market</a><a href="/tools/">Tools</a><a href="/notes/">Field Notes</a><a href="/about/">About</a><a href="/work-with-mark/">Work with Mark</a><a href="/privacy/">Privacy</a></p>'
+    nav = f'<p class="foot-nav"><a href="/ask-mark/">Ask Mark</a><a href="/market/">Market</a><a href="/market/how/">How to use Market Check</a><a href="/tools/">Tools</a><a href="/notes/">Field Notes</a><a href="/about/">About</a><a href="/work-with-mark/">Work with Mark</a><a href="/privacy/">Privacy</a></p>'
     s = re.sub(r'\s*<p class="foot-nav">.*?</p>', '', s, count=1, flags=re.S)          # the footer nav is regenerated every build, so every page matches
     s = s.replace('<footer class="sitefoot">', '<footer class="sitefoot">\n  ' + nav, 1)
     # one contact line in every footer, for questions and security issues
@@ -3165,7 +3226,7 @@ def chrome(path):
         s = re.sub(r'<section class="band" id="(?:about|mark)"[^>]*>.*?</section>\n*', lambda m: mark, s, count=1, flags=re.S)
     open(path, 'w').write(s)
 exec(open('make-ask.py', encoding='utf-8').read())   # Ask Mark, the workflow pages, tools/*.js, lambda/quotabird-catalog.mjs
-PAGES = ['index.html', 'tools/index.html', 'pipeline/index.html', 'deal/index.html', 'market/index.html', 'about/index.html'] + [f'{t["slug"]}/index.html' for t in (REP,)] \
+PAGES = ['index.html', 'tools/index.html', 'pipeline/index.html', 'deal/index.html', 'market/index.html', 'market/how/index.html', 'about/index.html'] + [f'{t["slug"]}/index.html' for t in (REP,)] \
         + [f'{c["slug"]}/index.html' for c in CALCS] + ['notes/index.html'] + [f'notes/{n["slug"]}/index.html' for n in NOTES] + ['math/index.html'] + [f'math/{p["slug"]}/index.html' for p in MATH] + ['kits/index.html', 'seller/index.html', 'kit/index.html', 'leader/index.html', 'stuff/index.html', 'how-quotas-get-built/index.html', 'shorts/index.html', 'quota-by-the-numbers/index.html', 'methodology/index.html', 'privacy/index.html', 'work-with-mark/index.html', 'federal/index.html'] + ASK_PAGES + ['404.html']
 for _p in PAGES:
     chrome(_p)

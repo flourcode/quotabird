@@ -250,6 +250,7 @@ __CHAT__
     .mh-try a { display:inline-flex; align-items:center; min-height:36px; padding:0 12px; border-radius:999px; background:var(--card); color:var(--ink); font-weight:600; text-decoration:none; }
     .mh-acts { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
     .mh-btn { display:inline-flex; align-items:center; min-height:44px; padding:0 16px; border:0; border-radius:999px; background:var(--seg); color:var(--ink); font:600 15px/1 var(--font); text-decoration:none; cursor:pointer; }
+    .mh-how { align-self:center; margin-left:6px; color:var(--ink); font-weight:600; font-size:15px; text-decoration:underline; text-underline-offset:3px; }
     .mh-form { display:flex; gap:8px; margin-top:16px; }
     .mh-form input { flex:1; min-width:0; height:50px; padding:0 16px; font:500 18px/1 var(--font); color:var(--ink); background:var(--card); border:1.5px solid transparent; border-radius:var(--r-md,12px); outline:none; }
     .mh-form input:focus { border-color:var(--ink); }
@@ -444,7 +445,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
     return b; })) : null;
   body.append(el('div', { class: 'mh-card', style: '--mhc0:#9AA6A0;--mhc1:#257de0;--mhc2:#f47230;--mhc3:#00b894;--mhc4:#f2a600;--mhc5:#ee7fac;--mhc6:#008a17;--mhc7:#6a4ce2;--mhc8:#ec4647' },
     el('div', { class: 'mh-top' }, big, tabs), sub, cap2, tree,
-    document.querySelector('.mh-try'), facts, el('div', { class: 'mh-acts' }, open, askBtn)));
+    document.querySelector('.mh-try'), facts, el('div', { class: 'mh-acts' }, open, askBtn, el('a', { class: 'mh-how', href: '/market/how/' }, 'How to use it'))));
   show(MARKETS[0]);
   /* The built-in snapshot draws at once. Then the tab on screen asks USAspending.gov for today's figures and redraws; other tabs do the same when opened.
      If the request fails or is slow, the snapshot stays. A refreshed market is kept for the visit so going back and forth doesn't ask again. */
