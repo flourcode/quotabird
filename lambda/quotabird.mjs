@@ -22,7 +22,7 @@ import { PLAYBOOKS, pickPlaybooks, playbookText } from "./quotabird-playbooks.mj
 import { CHAT_BRIEF } from "./quotabird-voice.mjs";   // the whole brief for the chat, in Mark's words
 
 export const QB_KINDS = ["qb_mark", "qb_coach", "qb_route", "qb_explain", "qb_meeting_prep", "qb_account_plan", "qb_update_upward"];
-export const QB_VERSION = "3.1.2";
+export const QB_VERSION = "3.2.0";
 export { CATALOG_BUILD };
 
 const BY_SLUG = new Map(CATALOG.map((t) => [t.slug, t]));

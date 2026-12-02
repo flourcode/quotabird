@@ -740,3 +740,26 @@ Still open: the DIB Jobs employer view, a share image for Market Check, and a qu
 - Nothing changes on the home page until the snapshot is rerun and saved as `market-snapshot.json`.
 - Dec 2 snapshot installed with the new filters: Cloud 132 contracts, $6.27B to date, $4.07B in 12 months; AI 147, $1.30B, $543M; Cyber 128, $4.04B, $2.14B. The CHECK output confirmed the multi-code filter on the live API (hosting code 518210 appears in Cloud's top codes).
 - Home name casing: short ordinary words (WEB, ONE, AND, OF, THE) are no longer left in capitals as if they were acronyms.
+
+## Dec 2: search sweep (`market-sweep.console.js`)
+
+- Pasted into the Console on quotabird.com/market/. Opens a second window and loads 74 searches one at a time by link (a fresh page each), reads the real page, and flags: errors shown, "NaN"/"undefined" on screen, sideways scroll, no results where some are expected, results that don't mention the term or aren't the company asked for, a report that won't open, slow loads. Three cases tap into a treemap block; a dozen open the report; three run in a narrow window.
+- Uses a pop-up window, not an iframe: the site sends `X-Frame-Options: DENY`.
+- Result goes to `window.QB_SWEEP`. `window.QB_SWEEP_ONLY = /regex/` before pasting reruns a subset.
+- Saves and restores `fs.filters` and `fs.viz`. Touches no accounts.
+- Verified against the mock site only (`test/sweep.py`), where every search returns the same ServiceNow rows, so the relevance flags there mean nothing.
+
+## Dec 2: first live sweep, and the fixes it led to
+
+Live run on quotabird.com: 74 searches, 0 failures flagged, no errors, no "NaN", no sideways scroll, every report opened. Reading the detail found six real problems, all fixed in `/home/claude/index.html`:
+
+- "Amazon Web Services, Inc." searched for "Inc." as its own term and matched $177B of everything. Legal suffixes are now dropped (`LEGAL`, `LEGAL_END` in `parseKw`).
+- Agency short names in lower case ("va", "nasa", "dhs", "disa", "cms") were treated as words, or ("va") dropped, which silently showed every contract. `resolveAgency` now accepts them in any case, except a few that are also ordinary words (`AMBIG`: ice, state, doc, dot, doe, sec, dos, census, nps).
+- A term with fewer than three letters or digits ("it", "a", "c++") was dropped without a word. A note now says "Left out ...: too short to search on".
+- `cloud AND migration` narrowed the list to 7 awards but the chart and total still showed all of "cloud" ($8.85B). The chart and the report now use the same rows as the list (`vizData`).
+- The 12-month figure is USAspending's sum over every text match. For "siem" it showed $629M (mostly Siemens) beside 8 real awards. It is now hidden whenever this page has thrown matches out: the whole-word rule, an AND term, or a buying office (`yearOk`).
+- "gcp" also matched other meanings of GCP, which put Lockheed Martin at the top of "who holds Google Cloud". It now searches the long form only, like OCI, SAP and PAN.
+- Names: "Deloitte and Touche L" (LLP was cut to L), "The Boeing" (now Boeing), and casing for ECS, CMA, USG, NTT, L3Harris, AT&T, UT-Battelle.
+
+Not bugs: first lookups of a big company took 6 to 15 seconds (USAspending's side; the repeat took 2). The "default view" cases showed the user's own last search, as designed.
+The sweep now checks these: notes for agencies and ignored terms, chart total against the list for AND, and no 12-month figure while matches are hidden.

@@ -667,7 +667,7 @@ input.blank::placeholder{color:var(--mut);opacity:1}
 <script>
 (() => {
 "use strict";
-window.QB_BUILD = "2026-11-18.1700";
+window.QB_BUILD = "2026-12-02.1900";
 const API = "https://api.usaspending.gov/api/v2";
 const SITE = "https://www.usaspending.gov";
 const PAGE = 50;
@@ -717,8 +717,9 @@ const SUBTIER = {
 };
 const abbr = {usaid:"Agency for International Development",usace:"Corps of Engineers - Civil Works",usda:"Department of Agriculture",doc:"Department of Commerce",commerce:"Department of Commerce",dod:DOD,doed:"Department of Education",doe:"Department of Energy",hhs:HHS,dhs:DHS,hud:"Department of Housing and Urban Development",doj:DOJ,dol:"Department of Labor",dos:"Department of State",state:"Department of State",dot:"Department of Transportation",va:"Department of Veterans Affairs",doi:DOI,treasury:"Department of the Treasury",epa:"Environmental Protection Agency",fcc:"Federal Communications Commission",fdic:"Federal Deposit Insurance Corporation",ftc:"Federal Trade Commission",gsa:"General Services Administration",gao:"Government Accountability Office",nasa:"National Aeronautics and Space Administration",nara:"National Archives and Records Administration",nsf:"National Science Foundation",nrc:"Nuclear Regulatory Commission",opm:"Office of Personnel Management",sec:"Securities and Exchange Commission",sba:"Small Business Administration",ssa:"Social Security Administration"};   // short name -> USAspending agency name; the live agency list adds to it
 const strip = n => n.toLowerCase().replace(/^(department of (the )?|office of (the )?|u\.s\. )/, "").trim();
+const AMBIG = new Set(["ice","state","doc","dot","doe","sec","dos","census","nps"]);
 function resolveAgency(part) {     // "VA", "Air Force", "homeland security" -> an agencies filter entry
-  const low = part.toLowerCase().trim(), caps = part === part.toUpperCase();
+  const low = part.toLowerCase().trim(), caps = part === part.toUpperCase() || !AMBIG.has(low);      // "va", "nasa", "disa" mean the agency however they're typed; "ice" or "state" in lower case may just be a word
   if (SUBTIER[low] && (caps || low.length > 5 || low.includes(" "))) return {type:"awarding", tier:"subtier", name:SUBTIER[low][0], toptier_name:SUBTIER[low][1]};
   if (abbr[low] && (caps || low.length > 5)) return {type:"awarding", tier:"toptier", name:abbr[low]};
   if (low.length < 6) return null;
@@ -728,13 +729,13 @@ function resolveAgency(part) {     // "VA", "Air Force", "homeland security" -> 
 }
 const VEHICLES = [[/^GS-\d{2,3}F/i,"GSA Schedule"],[/^47Q[A-Z]{2}A/i,"OASIS+"],[/^47QTCK/i,"OASIS SB"],[/^HC102[89]/i,"CIO-SP3"],[/^HC1013/i,"CIO-SP4"],[/^W15QKN/i,"ITES"],[/^W52P1J/i,"CHESS"],[/^FA870[12]/i,"NETCENTS"],[/^N0017[89]/i,"SeaPort"],[/^47QFCA/i,"STARS III"],[/^75N98/i,"NITAAC"],[/^VA118/i,"T4NG"],[/^36C10X/i,"VETS 2"]];
 const vehicleOf = id => { for (const [re, name] of VEHICLES) if (re.test(id || "")) return name; return ""; };
-const SUFFIX = /,?\s*(L\.?L\.?C\.?|INC\.?|CORP\.?|CORPORATION|INCORPORATED|COMPANY|CO\.?|LTD\.?|L\.?P\.?|P\.?L\.?L\.?C\.?)\.?(?=\s*,|\s*$)/gi;
+const SUFFIX = /,?\s*(L\.?L\.?C\.?|INC\.?|CORP\.?|CORPORATION|INCORPORATED|COMPANY|CO\.?|LTD\.?|L\.?L\.?P\.?|L\.?P\.?|P\.?L\.?L\.?C\.?|LIMITED LIABILITY COMPANY)\.?(?=\s*,|\s*$)/gi;
 const FAMILY = [["BOOZ ALLEN HAMILTON","BOOZ ALLEN HAMILTON"],["SCIENCE APPLICATIONS INTERNATIONAL","SAIC"],["GENERAL DYNAMICS INFORMATION TECHNOLOGY","GENERAL DYNAMICS IT"],["GENERAL DYNAMICS","GENERAL DYNAMICS"],["NORTHROP GRUMMAN","NORTHROP GRUMMAN"],["LOCKHEED MARTIN","LOCKHEED MARTIN"],["RAYTHEON","RAYTHEON"],["BAE SYSTEMS","BAE SYSTEMS"],["ACCENTURE FEDERAL SERVICES","ACCENTURE FEDERAL SERVICES"],["DELOITTE CONSULTING","DELOITTE CONSULTING"],["LEIDOS","LEIDOS"],["PERATON","PERATON"],["CACI","CACI"],["MANTECH","MANTECH"],["AMENTUM","AMENTUM"],["CARAHSOFT","CARAHSOFT"],["WORLD WIDE TECHNOLOGY","WORLD WIDE TECHNOLOGY"],["INTERNATIONAL BUSINESS MACHINES","IBM"],["AMAZON WEB SERVICES","AMAZON WEB SERVICES"]];
 const vmemo = {};
 function vendorOf(raw) {            // one name per company, so the same vendor's legal entities group together in the charts
   if (!raw) return "";
   if (vmemo[raw]) return vmemo[raw];
-  let n = raw.toUpperCase().replace(/\s+&\s+/g, " AND ").replace(SUFFIX, "").trim();
+  let n = raw.toUpperCase().replace(/\s+&\s+/g, " AND ").replace(SUFFIX, "").trim().replace(/^THE\s+(?=\S+$)/, "");      // "THE BOEING COMPANY" is Boeing
   for (const [pre, canon] of FAMILY) if (n === pre || n.startsWith(pre + " ") || n.startsWith(pre + ",")) { n = canon; break; }
   return vmemo[raw] = n || raw;
 }
@@ -767,7 +768,7 @@ try {                              // a shared link wins over what this browser 
 const tidy = () => { if (!KINDS[f.kind] || (f.mode === "ending" && !CAN_END.includes(f.kind))) f.kind = "contracts"; };
 tidy();
 let saved = store.get("fs.saved", []);
-let scanned = 0, vizTotal = 0, yearNow = null;                // what was obligated in the last 12 months on everything this search matches
+let scanned = 0, vizTotal = 0, vizHidden = 0, yearNow = null;                // what was obligated in the last 12 months on everything this search matches
 async function yearSpend(flt, signal) {        // USAspending adds this up itself: one request, every matching award, not just the largest
   const end = new Date(), start = new Date(); start.setFullYear(end.getFullYear() - 1);
   const d = await api("/search/spending_over_time/", {group: "fiscal_year", filters: {...flt, time_period: [{start_date: iso(start), end_date: iso(end)}]}}, signal);
@@ -836,6 +837,7 @@ const BASE_TITLE = document.title;
 try { if (new URLSearchParams(location.search).get("view") === "territory" || (!location.search && accts.length)) view = "territory"; } catch {}      // someone with accounts opens on them
 let rows = [], page = 1, hasNext = false, loading = false, appending = false, ctl = null, current = null;
 const seen = new Set();
+const vizData = () => { const must = parseKw().must; return vizRows.filter(r => r.amount > 0 && r.kind === f.kind && (!f.bo || r.office === f.bo) && must.every(g => g.some(w => wordRe(w).test(hayOf(r))))); };
 const visible = () => {
   const must = parseKw().must; if (!must.length && !f.bo) return rows;
   return rows.filter(r => { if (f.bo && r.office !== f.bo) return false; const t = hayOf(r); return must.every(g => g.some(w => wordRe(w).test(t))); });
@@ -891,8 +893,8 @@ const untilText = s => {
   const days = Math.round((new Date(+m[1], +m[2]-1, +m[3]) - new Date().setHours(0,0,0,0)) / 864e5);
   return days < 0 ? "" : days === 0 ? "today" : days < 60 ? "in " + days + (days === 1 ? " day" : " days") : "in " + Math.round(days / 30.4) + " months";
 };
-const KEEP = new Set(["LLC","LLP","LP","PLLC","PC","USA","US","U.S.","IT","II","III","IV","JV","DBA","NA","N.A.","IBM","AT&T","SAIC","CACI","BAE","KBR","UPS","AECOM","RTX","L3HARRIS","NASA","VA","USDA","SSA","DHS","CISA","DOL","DOJ","DOD","DOE","HHS","GSA","NIH","CDC","FDA","IRS","DISA","DARPA","NOAA","OCIO","AQM","JPL","USAF","EPA","FEMA","CMS","OASAM","ACC","AFLCMC","GDIT","AWS","HQ","AG","AI","PBC","DLT","FCN","CDW","WWT","HPE","SAP","ICF","DLH","NSS","MVH","CGI","DXC","KPMG","HII","NCI","SMX","ASRC","NR","DNI"]);
-const BRAND = {SERVICENOW:"ServiceNow", CROWDSTRIKE:"CrowdStrike", SENTINELONE:"SentinelOne", IMMIXGROUP:"immixGroup", THUNDERCAT:"ThunderCat", GOVSMART:"GovSmart", V3GATE:"V3Gate", GITLAB:"GitLab", GITHUB:"GitHub", VMWARE:"VMware",
+const KEEP = new Set(["LLC","LLP","LP","PLLC","PC","USA","US","U.S.","IT","II","III","IV","JV","DBA","NA","N.A.","IBM","AT&T","SAIC","CACI","BAE","KBR","UPS","AECOM","RTX","L3HARRIS","NASA","VA","USDA","SSA","DHS","CISA","DOL","DOJ","DOD","DOE","HHS","GSA","NIH","CDC","FDA","IRS","DISA","DARPA","NOAA","OCIO","AQM","JPL","USAF","EPA","FEMA","CMS","OASAM","ACC","AFLCMC","GDIT","AWS","HQ","AG","AI","PBC","DLT","FCN","CDW","WWT","HPE","SAP","ICF","DLH","NSS","MVH","CGI","DXC","KPMG","HII","NCI","SMX","ASRC","NR","DNI","ECS","CMA","USG","NTT","BCS","DCS","ISS"]);
+const BRAND = {L3HARRIS:"L3Harris", ATT:"AT&T", "UT-BATTELLE":"UT-Battelle", SERVICENOW:"ServiceNow", CROWDSTRIKE:"CrowdStrike", SENTINELONE:"SentinelOne", IMMIXGROUP:"immixGroup", THUNDERCAT:"ThunderCat", GOVSMART:"GovSmart", V3GATE:"V3Gate", GITLAB:"GitLab", GITHUB:"GitHub", VMWARE:"VMware",
   MANTECH:"ManTech", OPENAI:"OpenAI", NVIDIA:"NVIDIA", PWC:"PwC", MCKINSEY:"McKinsey", NETAPP:"NetApp", SAILPOINT:"SailPoint", CYBERARK:"CyberArk", BEYONDTRUST:"BeyondTrust", SOLARWINDS:"SolarWinds", DOCUSIGN:"DocuSign",
   FEDSTORE:"FedStore", GOVPLACE:"GovPlace", FEDTEC:"FedTec", TECHTREND:"TechTrend", TRUSSWORKS:"TrussWorks", SHOREPOINT:"ShorePoint", ACCELGOV:"AccelGov", CLEARAVENUE:"ClearAvenue", SKYEPOINT:"SkyePoint", IGNITEACTION:"IgniteAction",
   CLOUDSHAPE:"CloudShape", EPATHUSA:"ePathUSA", MINDPETAL:"MindPetal", TREKFED:"TrekFed", SEV1TECH:"Sev1Tech", "3CHIEF":"3Chief", AMVET:"AMVET", ARETECSBD:"AretecSBD", HUMANIT:"HumanIT", LECOR:"LeCor", WESTWIND:"WestWind"};
@@ -956,7 +958,7 @@ const ENTS = [
   [["m365","o365","office 365","microsoft 365"], ent("Microsoft 365", ["microsoft 365","office 365"], {acr:["M365","O365"], maker:"microsoft"})],
   [["defender","microsoft defender"], ent("Microsoft Defender", ["microsoft defender"], {maker:"microsoft"})],
   [["sentinel","microsoft sentinel"], ent("Microsoft Sentinel", ["microsoft sentinel"], {maker:"microsoft"})],
-  [["gcp","google cloud"], ent("Google Cloud", ["google cloud"], {acr:["GCP"], maker:"google"})],
+  [["gcp","google cloud"], ent("Google Cloud", ["google cloud"], {maker:"google"})],
   [["gws","google workspace"], ent("Google Workspace", ["google workspace"], {maker:"google"})],
   [["oci","oracle cloud"], ent("Oracle Cloud", ["oracle cloud"], {maker:"oracle"})],
   [["ibm"], ent("IBM", ["international business machines"], {acr:["IBM"], maker:"international business machines|ibm"})],
@@ -1011,8 +1013,9 @@ function whereOf(raw) {             // one place a seller covers: an agency, a s
   const a = resolveAgency(t) || resolveAgency(t.toUpperCase());
   return a ? {label: a.name, list: [a]} : null;
 }
+const LEGAL = /^(inc|llc|l\.l\.c|corp|corporation|incorporated|co|ltd|llp|lp|pllc|pbc)\.?$/i, LEGAL_END = /[\s,]+(inc|llc|l\.l\.c|corp|corporation|incorporated|ltd|llp|pllc)\.?$/i;
 function parseKw() {              // reads the keyword box: commas = or, AND narrows, codes and agency names are recognised
-  const out = {keywords:[], naics:[], psc:[], agencies:[], must:[], notes:[], recipients:[], acr:[], whole:[], canon:"", maker:""};
+  const out = {keywords:[], naics:[], psc:[], agencies:[], must:[], notes:[], recipients:[], acr:[], whole:[], ignored:[], canon:"", maker:""};
   let text = false;
   for (const part of f.kw.split(/\s+AND\s+/).map(x => x.trim()).filter(Boolean)) {
     const low = part.toLowerCase();
@@ -1022,10 +1025,11 @@ function parseKw() {              // reads the keyword box: commas = or, AND nar
     else if (resolveAgency(part)) { const a = resolveAgency(part); out.agencies.push(a); out.notes.push((a.tier === "subtier" ? "Office: " : "Agency: ") + a.name); }
     else if (part.includes(",") && part.split(",").every(x => whereOf(x))) { for (const x of part.split(",")) out.agencies.push(...whereOf(x).list); out.notes.push("Agencies: " + part.split(",").map(x => whereOf(x).label).join(", ")); }
     else {
-      const typed = part.split(",").map(t => t.trim()).filter(Boolean), terms = [], also = [];
+      // "Amazon Web Services, Inc." is one company, not "Amazon Web Services" or "Inc."; a term needs three letters or digits to be worth searching
+      const typed = part.split(",").map(t => t.trim().replace(LEGAL_END, "").trim()).filter(t => t && !LEGAL.test(t)), terms = [], also = [];
       for (const t of typed) {
         const e = ENT[t.toLowerCase()];
-        if (!e) { if (t.length >= 3) { terms.push(t); if (!text && t.length <= 4 && /^[A-Za-z0-9]+$/.test(t)) out.whole.push(t); } continue; }
+        if (!e) { if (t.replace(/[^A-Za-z0-9]/g, "").length >= 3) { terms.push(t); if (!text && t.length <= 4 && /^[A-Za-z0-9]+$/.test(t)) out.whole.push(t); } else out.ignored.push(t); continue; }
         terms.push(...e.kw); also.push(...(e.acr || []));
         if (text) continue;
         if (e.recip) { out.recipients.push(...e.recip); out.notes.push("Company: " + e.name); continue; }
@@ -1038,6 +1042,7 @@ function parseKw() {              // reads the keyword box: commas = or, AND nar
       else if (uniq.length || also.length) { out.must.push([...uniq, ...also]); out.notes.push("Loaded rows that also mention " + [...uniq, ...also].join(" or ")); }
     }
   }
+  if (out.ignored.length) out.notes.push("Left out \u201c" + out.ignored.join("\u201d, \u201c") + "\u201d: too short to search on");
   return out;
 }
 function period(sub) {
@@ -1105,8 +1110,10 @@ const normalize = (r, kind) => {
   };
 };
 
+// The 12-month figure is USAspending's own sum over every text match. Once this page has thrown matches out (whole-word rule, AND terms, a buying office), that sum no longer describes what's shown, so it isn't shown.
+const yearOk = () => yearNow > 0 && f.mode !== "new" && !KINDS[f.kind].sub && !strictHidden && !vizHidden && !f.bo && !parseKw().must.length;
 function showYear() {
-  const n = $("v-year"); if (yearNow == null || !(yearNow > 0) || f.mode === "new" || KINDS[f.kind].sub) { n.hidden = true; return; }
+  const n = $("v-year"); if (!yearOk()) { n.hidden = true; return; }
   n.replaceChildren(el("b", {}, money(yearNow)), " was obligated in the last 12 months across every matching " + KINDS[f.kind].noun + "." +
     (yearNow > vizTotal && vizTotal > 0 ? " That's more than the figure above because it counts every match, and the chart shows only the largest still running." : " The chart shows only the largest still running."));
   n.hidden = false;
@@ -1128,7 +1135,7 @@ async function search(append) {
     order: "desc", limit: pooled ? 100 : PAGE, page: p, subawards: !!K.sub,
   });
   const q = parseKw(), keep = strictKeep(q), strict = list => { if (!keep) return list; const ok = list.filter(keep); strictHidden += list.length - ok.length; return ok; };
-  if (!append) strictHidden = 0;
+  if (!append) strictHidden = vizHidden = 0;
   try {
     let got = [], next = false;
     if (pooled) {
@@ -1149,7 +1156,7 @@ async function search(append) {
       scanned = n;
       got = got.filter(r => ending ? r.endDate && r.endDate >= today && r.endDate <= until : !r.endDate || r.endDate >= today);
       got = strict(got);
-      vizRows = got; drawViz();
+      vizRows = got; vizHidden = strictHidden; drawViz();
     } else {
       const data = await awardSearch(body(page), signal);
       got = strict((data.results || []).map(r => normalize(r, kind)));
@@ -1189,8 +1196,8 @@ async function loadViz(signal) {
       sort: K.amount, order: "desc", limit: 100, page: 1, subawards: !!K.sub,
     }, signal);
     if (signal.aborted) return;
-    const keep = strictKeep(parseKw());
-    vizRows = (d.results || []).map(r => normalize(r, kind)).filter(r => !keep || keep(r));
+    const keep = strictKeep(parseKw()), all = (d.results || []).map(r => normalize(r, kind));
+    vizRows = all.filter(r => !keep || keep(r)); vizHidden = all.length - vizRows.length;
   } catch (e) { if (e.name === "AbortError") return; vizRows = []; }
   drawViz();
 }
@@ -1387,7 +1394,7 @@ function drawFlow(box, data, total, labels, sub) {
   box.replaceChildren(svg);
 }
 function drawViz() {
-  const sec = $("market"), data = vizRows.filter(r => r.amount > 0 && r.kind === f.kind && (!f.bo || r.office === f.bo));
+  const sec = $("market"), data = vizData();
   $("tip").hidden = true;
   if (view !== "search" || !data.length) { sec.hidden = $("take").hidden = $("chan").hidden = $("also").hidden = true; return; }
   sec.hidden = false;
@@ -2081,7 +2088,7 @@ try { wantReport = new URLSearchParams(location.search).get("report") === "1"; }
 const monYear = s => { const m = /^(\d{4})-(\d{2})/.exec(s || ""); return m ? new Date(+m[1], +m[2] - 1, 1).toLocaleDateString("en-US", {month:"short", year:"numeric"}) : ""; };
 const reportUrl = () => { const u = shareUrl(); return u + (u.includes("?") ? "&" : "?") + "report=1"; };
 function reportData() {
-  const K = KINDS[f.kind], data = vizRows.filter(r => r.amount > 0 && r.kind === f.kind && (!f.bo || r.office === f.bo));
+  const K = KINDS[f.kind], data = vizData();
   if (K.sub || data.length < 3) return null;
   const q = parseKw(), total = data.reduce((t, r) => t + r.amount, 0), today = iso(new Date());
   const c18 = new Date(); c18.setMonth(c18.getMonth() + 18); const cut = iso(c18), d90 = new Date(); d90.setDate(d90.getDate() - 90); const since = iso(d90);
@@ -2135,7 +2142,7 @@ function buildReport(d) {
   const lead = [];
   lead.push(el("p", {}, b(money(d.total)), " has been obligated so far on the " + (f.mode === "market" ? many(d.data.length, "largest " + K.noun, "largest " + K.label.toLowerCase()) + " still running" : many(d.data.length, K.noun, K.label.toLowerCase()) + " in this view") +
     ", across " + many(d.ags.length, "agency", "agencies") + " and " + many(d.recs.length, "recipient", "recipients") + ". That’s money committed to date: not one year’s spending, and not the ceiling."));
-  if (yearNow > 0 && f.mode !== "new") lead.push(el("p", {}, b(money(yearNow)), " was obligated in the last 12 months across every matching " + K.noun + ", not only the largest. Use that figure to size a year."));
+  if (yearOk()) lead.push(el("p", {}, b(money(yearNow)), " was obligated in the last 12 months across every matching " + K.noun + ", not only the largest. Use that figure to size a year."));
   if (d.recs.length > 3) { const top3 = d.recs.slice(0, 3).reduce((t, o) => t + o.value, 0), conc = Math.round(top3 / d.total * 100);
     lead.push(el("p", {}, b(nice(d.recs[0].name)), " holds the most: " + money(d.recs[0].value) + ", " + pct(d.recs[0].value) + " of the money here. The top three recipients hold " + conc + "%. " +
       (conc >= 60 ? "That’s concentrated, and the way in usually runs through one of them." : "That’s spread out, with room to win directly."))); }
