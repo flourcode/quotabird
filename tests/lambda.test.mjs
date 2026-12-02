@@ -15,7 +15,7 @@ let n = 0; const t = async (name, fn) => { await fn(); n++; console.log('ok', na
 
 await t('health check', async () => {
   const r = await NEW.bufferedHandler({ headers: {}, requestContext: { http: { method: 'GET' } } }); const b = JSON.parse(r.body);
-  assert.equal(b.service, 'quotabird'); assert.equal(b.version, '3.2.0'); assert.ok(b.catalog); assert.equal(b.stream, false); assert.equal(b.model, 'gemini-3.5-flash-lite');
+  assert.equal(b.service, 'quotabird'); assert.equal(b.version, '3.2.1'); assert.ok(b.catalog); assert.equal(b.stream, false); assert.equal(b.model, 'gemini-3.5-flash-lite');
 });
 await t('origin not allowed is refused', async () => {
   const r = await NEW.bufferedHandler({ headers: { origin: 'https://evil.example' }, requestContext: { http: { method: 'POST', sourceIp: '9.9.9.9' } }, body: '{"kind":"qb_route","text":"hello there"}' });
@@ -150,7 +150,7 @@ await t('review fixes: bio only when asked, playbooks from the latest turn, quot
   reply = { reply: 'Ask them for one named account.', tool: 'none' };
   await call({ kind: 'qb_mark', messages: [{ role: 'user', text: 'How should I get AWS to help on this deal? I read a book about it.' }] });
   let sys = calls.at(-1).body.systemInstruction.parts[0].text;
-  assert.ok(!sys.includes('Auburn'), 'mentioning AWS or a book is not asking about Mark'); assert.ok(sys === q.CHAT_BRIEF, 'the chat is the brief and nothing else');
+  assert.ok(!sys.includes('Auburn'), 'mentioning AWS or a book is not asking about Mark'); assert.ok(sys === q.CHAT_BRIEF + '\n\n' + q.SITE_TOOLS, 'the chat is the brief, the list of tools by name, and nothing else'); assert.ok(q.SITE_TOOLS.split(/\s+/).length < 260, 'the tools note stays short');
   await call({ kind: 'qb_mark', messages: [{ role: 'user', text: 'My quota went up 30% and my territory did not change.' }, { role: 'mark', text: 'Ask what else changed.' }, { role: 'user', text: 'Separate thing: my partner keeps promising intros and nothing happens.' }] });
   assert.ok(calls.at(-1).body.contents.length === 3, 'the whole conversation goes along');
   await call({ kind: 'qb_mark', messages: [{ role: 'user', text: 'Did you work at Amazon?' }] });
@@ -243,6 +243,13 @@ await t('ask mark: knows Market Check and opens it on what they asked about', as
   reply = { reply: 'Start in Market Check.', tool: 'market', search: 'Zscaler <b>', followups: [] };
   const r = await call({ kind: 'qb_mark', messages: [{ role: 'user', text: 'How do I find out who is actually spending on Zscaler right now?' }] });
   assert.equal(r.body.tool.slug, 'market'); assert.equal(r.body.tool.url, '/market/?kw=Zscaler%20b'); assert.equal(r.body.tool.cta, 'Look it up');
+  reply = { reply: 'Start in Market Check.', tool: 'market', search: 'Splunk', agency: 'Army', followups: [] };
+  const rA = await call({ kind: 'qb_mark', messages: [{ role: 'user', text: 'I sell Splunk and just got the Army. Where do I start?' }] });
+  assert.equal(rA.body.tool.url, '/market/?kw=Splunk%20AND%20Army'); assert.equal(rA.body.tool.name, 'Market Check: Splunk at Army');
+  reply = { reply: 'Start in Market Check.', tool: 'market', search: '', agency: 'DISA', followups: [] };
+  const rB = await call({ kind: 'qb_mark', messages: [{ role: 'user', text: 'What is up for recompete at DISA?' }] }); assert.equal(rB.body.tool.url, '/market/?kw=DISA');
+  const sys = calls.at(-1).body.systemInstruction.parts[0].text;
+  assert.ok(/Commission Check/.test(sys) && /Deal Check/.test(sys) && /Never work out what a comp plan/.test(sys) && !/Meeting Prep \(/.test(sys), 'the chat knows the tools by name');
   reply = { reply: 'Start in Market Check.', tool: 'market', search: '', followups: [] };
   const r2 = await call({ kind: 'qb_mark', messages: [{ role: 'user', text: 'How do I find out who is actually spending right now?' }] });
   assert.equal(r2.body.tool.url, '/market/'); assert.equal(r2.body.tool.name, 'Market Check');

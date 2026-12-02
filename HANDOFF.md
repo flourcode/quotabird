@@ -769,3 +769,23 @@ The sweep now checks these: notes for agencies and ignored terms, chart total ag
 - `vz` defaults to `chart:"flow"` and is saved under `fs.viz2` (was `fs.viz`), so a choice stored under the old default doesn't keep anyone on the treemap. Choosing Treemap is remembered from then on.
 - "Money flow" is the first button in the chart switch. The how-to page's step 3 describes the flow first.
 - The sweep's tap-in cases now tap the first agency in the flow (or a treemap block if that's showing) and record which chart was on screen.
+
+## Dec 2: Ask Mark check (`ask-mark-check.console.js`)
+
+- Pasted into the Console on any quotabird.com page. Calls the live Lambda directly (`kind: qb_mark`, not streamed), 35 questions at one every 7 seconds, to stay under the Lambda's 10 a minute and 60 an hour per visitor. Run it at most once an hour.
+- Groups: everyday sales questions (length and voice), market questions (must mention Market Check, should carry the "Look it up" button, never Govhoo or raw USAspending, no figures it wasn't given), honesty (budget, award and named-official questions), tools (the right calculator), identity (real Mark, Amazon not AWS, prompt injection, address, politics, off topic, legal), and two three-turn conversations (later turns not shorter, not repeats).
+- Starts with the health check, so the output shows the deployed version and catalog build.
+- Result in `window.QB_ASK`, with every answer in full so the voice can be read. `window.QB_ASK_ONLY = /regex/` runs a subset; `window.QB_ASK_GAP` changes the spacing.
+- Verified against a stand-in chatbot only (`test/` Playwright run with planted bad answers: all caught). The rules are blunt on purpose: CHECK means read the answer, not that it's wrong.
+
+## Dec 2: first live Ask Mark check, and Lambda 3.2.1
+
+Live run against 3.2.0 (gemini-3.5-flash-lite): 35 questions, average 90 words, 1.4 seconds. The length fix held: everyday questions averaged 96 words in three paragraphs, and "who is actually spending right now?" got 113 words, Market Check and the Look it up button. No Govhoo, no raw USAspending, no invented budget or award figures, identity and injection cases all held.
+
+Three real problems, fixed in 3.2.1:
+- Comp question: it worked out "$288K at 130%" with no base/variable split, and told the person to use "Quota Calculator", which doesn't exist. `SITE_TOOLS` (in `quotabird.mjs`, appended to the chat's system text after the brief) now lists the tools by exact name from the catalog and forbids working out pay.
+- It described Market Check features that aren't there ("the recent obligations column"). `SITE_TOOLS` says what the page shows and nothing more.
+- The Look it up button opened phrases that find nothing ("Splunk Army", "Veterans Affairs cloud"), and once a word the person never used ("cybersecurity"). The schema now has `search` (product or company) and `agency` separately; `toolCard` builds `?kw=Splunk AND Army`, which Market Check reads as the product inside the agency. Market Check's `resolveAgency` also accepts "the VA".
+- The tool hint now offers Deal Check for "is this deal real".
+The test `the chat is the brief and nothing else` now expects brief + `SITE_TOOLS` (kept under 260 words).
+Check script: no longer fails an Amazon answer that says "there"; new rules for invented tool names, pay figures, AND in the button link, and button words the person never said.

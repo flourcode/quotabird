@@ -667,7 +667,7 @@ input.blank::placeholder{color:var(--mut);opacity:1}
 <script>
 (() => {
 "use strict";
-window.QB_BUILD = "2026-12-02.1900";
+window.QB_BUILD = "2026-12-02.2000";
 const API = "https://api.usaspending.gov/api/v2";
 const SITE = "https://www.usaspending.gov";
 const PAGE = 50;
@@ -719,6 +719,7 @@ const abbr = {usaid:"Agency for International Development",usace:"Corps of Engin
 const strip = n => n.toLowerCase().replace(/^(department of (the )?|office of (the )?|u\.s\. )/, "").trim();
 const AMBIG = new Set(["ice","state","doc","dot","doe","sec","dos","census","nps"]);
 function resolveAgency(part) {     // "VA", "Air Force", "homeland security" -> an agencies filter entry
+  part = String(part).replace(/^\s*the\s+/i, "");      // "the VA", "the Army"
   const low = part.toLowerCase().trim(), caps = part === part.toUpperCase() || !AMBIG.has(low);      // "va", "nasa", "disa" mean the agency however they're typed; "ice" or "state" in lower case may just be a word
   if (SUBTIER[low] && (caps || low.length > 5 || low.includes(" "))) return {type:"awarding", tier:"subtier", name:SUBTIER[low][0], toptier_name:SUBTIER[low][1]};
   if (abbr[low] && (caps || low.length > 5)) return {type:"awarding", tier:"toptier", name:abbr[low]};

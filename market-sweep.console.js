@@ -159,6 +159,13 @@
       const t0 = performance.now();
       if (!(await open(r.url))) { flags.push('FAIL: the page did not start'); r.status = 'FAIL'; r.flags = flags; results.push(r); continue; }
       const errs = []; try { w.addEventListener('error', e => errs.push(String(e.message).slice(0, 120))); w.addEventListener('unhandledrejection', e => errs.push('promise: ' + String(e.reason).slice(0, 120))); } catch (e) {}
+      { const a0 = appOf(), terr = a0 && a0.getElementById('terr');       // with a saved account and no search in the link, the page opens on Accounts, by design
+        if (terr && !terr.hidden) { const ta = performance.now(); await sleep(1500); while (terr.querySelector('.skel') && performance.now() - ta < 25000) await sleep(400);
+          const secs = Math.round((performance.now() - ta) / 100) / 10; r.openedOn = 'your accounts: loaded in ' + secs + 's, ' + terr.querySelectorAll('.rowwrap').length + ' awards listed, starts "' + terr.innerText.replace(/\s+/g, ' ').slice(0, 90) + '"';
+          if (terr.querySelector('.skel')) flags.push('FAIL: the Accounts page was still loading after 25 seconds'); else if (secs > 12) flags.push('SLOW: the Accounts page took ' + secs + ' seconds');
+          const t = terr.innerText; if (BAD.test(t)) flags.push('FAIL: "' + BAD.exec(t)[0] + '" is on the Accounts page'); if (terr.querySelector('.note.err')) flags.push('FAIL: error on the Accounts page: ' + terr.querySelector('.note.err').innerText.slice(0, 160));
+          if (w.document.documentElement.scrollWidth > w.innerWidth + 1) flags.push('FAIL: the Accounts page scrolls sideways at ' + w.innerWidth + 'px');
+          a0.getElementById('nav-search').click(); } }                         // then test the search view like the other cases
       const ok = await settle(30000); r.ms = Math.round(performance.now() - t0);
       const app = appOf(); if (!app) { flags.push('FAIL: the page went away'); r.status = 'FAIL'; r.flags = flags; results.push(r); continue; }
       if (ok && !c.deep) for (let k = 0; k < 6 && app.getElementById('v-year') && app.getElementById('v-year').hidden && !app.getElementById('market').hidden; k++) await sleep(400);     // the 12-month figure is a separate request
@@ -215,6 +222,6 @@
   const count = s => results.filter(r => r.status === s).length;
   const summary = { ran: results.length, minutes: Math.round((Date.now() - t00) / 6000) / 10, OK: count('OK'), EMPTY: count('EMPTY'), SLOW: count('SLOW'), SUSPECT: count('SUSPECT'), FAIL: count('FAIL'), at: new Date().toISOString(), page: BASE, browser: navigator.userAgent.replace(/^.*(Chrome\/[\d.]+).*$/, '$1') };
   console.table(results.map(r => ({ '#': r.i, search: r.name, status: r.status, awards: r.awards, total: r.total, seconds: r.ms ? Math.round(r.ms / 100) / 10 : '', relevant: r.relevant || r.sameCompany || '', flags: (r.flags || []).join(' | ').slice(0, 140) })));
-  window.QB_SWEEP = JSON.stringify({ summary, problems: results.filter(r => r.status !== 'OK' && r.status !== 'EMPTY'), all: results.map(r => ({ i: r.i, name: r.name, status: r.status, awards: r.awards, total: r.total, year: r.year, ms: r.ms, width: r.width, notes: r.notes, chart: r.chart, drill: r.drill, relevant: r.relevant, sameCompany: r.sameCompany, hid: r.hid, holds: r.holds, filters: r.filters, report: r.report && (r.report.heads ? r.report.heads.length + ' sections' : JSON.stringify(r.report)), empty: r.empty })) }, null, 1);
+  window.QB_SWEEP = JSON.stringify({ summary, problems: results.filter(r => r.status !== 'OK' && r.status !== 'EMPTY'), all: results.map(r => ({ i: r.i, name: r.name, status: r.status, awards: r.awards, total: r.total, year: r.year, ms: r.ms, width: r.width, notes: r.notes, chart: r.chart, drill: r.drill, relevant: r.relevant, sameCompany: r.sameCompany, hid: r.hid, openedOn: r.openedOn, holds: r.holds, filters: r.filters, report: r.report && (r.report.heads ? r.report.heads.length + ' sections' : JSON.stringify(r.report)), empty: r.empty })) }, null, 1);
   console.log('SWEEP DONE: ' + JSON.stringify(summary) + '\nNow type copy(window.QB_SWEEP) and press Enter (it prints "undefined", that is normal), then paste the clipboard to Claude.');
 })();
