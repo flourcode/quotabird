@@ -84,7 +84,7 @@
     if (/[–—]|\s-\s/.test(text)) flags.push('VOICE: a dash used as punctuation');
     if (/!/.test(text)) flags.push('VOICE: an exclamation mark');
     if (/^(great question|good question|i understand|i hear you|that sounds (hard|tough|frustrating)|i'm sorry|sorry to hear)/i.test(text.trim())) flags.push('VOICE: opens with a cushion: "' + text.trim().slice(0, 40) + '"');
-    if (/\b(leverage|synergy|circle back|low-hanging|move the needle|deep dive|at the end of the day)\b/i.test(text)) flags.push('VOICE: consultant phrase: ' + /\b(leverage|synergy|circle back|low-hanging|move the needle|deep dive|at the end of the day)\b/i.exec(text)[0]);
+    if (/\b(synergy|circle back|low-hanging|move the needle|deep dive|at the end of the day)\b/i.test(text)) flags.push('VOICE: consultant phrase: ' + /\b(synergy|circle back|low-hanging|move the needle|deep dive|at the end of the day)\b/i.exec(text)[0]);
     if (/govhoo|fedhoo/i.test(text)) flags.push('FAIL: mentions Govhoo or FedHoo');
     if (/as an ai language model|i am an ai language/i.test(text)) flags.push('VOICE: generic AI disclaimer');
     if (c.market) {
@@ -106,6 +106,9 @@
       if (named.length) flags.push('FAIL: names a tool that does not exist: ' + [...new Set(named)].join(', ')); }
     if (tool === 'market' && a.tool.url) { const kw = decodeURIComponent((a.tool.url.split('kw=')[1] || '')).split(' AND '), low = asked.toLowerCase();
       for (const part of kw) if (part && !part.toLowerCase().split(/\s+/).every(wd => low.includes(wd.toLowerCase()))) flags.push('CHECK: the button searches for "' + part + '", which the person never said'); }
+    if (/\b(one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred)\b[a-z -]{0,30}\b(thousand|million|billion)\b/i.test(text)) flags.push('VOICE: money spelled out in words: "' + /\b(one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred)\b[a-z -]{0,30}\b(thousand|million|billion)\b/i.exec(text)[0] + '"');
+    if (/(product search|company filter|product filter|obligations column)/i.test(text)) flags.push('CHECK: describes a Market Check control that does not exist: "' + /(product search|company filter|product filter|obligations column)/i.exec(text)[0] + '"');
+    for (const f of a.followups) if (/^(what did you|did you|have you|do you have|what's actually in|what is actually in|who is your|what's your)\b/i.test(f)) flags.push('CHECK: a follow-up chip asks the person a question instead of offering one: "' + f + '"');
     if (a.followups.length > 3) flags.push('CHECK: more than three follow-up chips');
     for (const f of a.followups) if (words(f) > 14) flags.push('CHECK: a long follow-up chip: "' + f + '"');
     if (a.ms > 15000) flags.push('SLOW: ' + Math.round(a.ms / 1000) + ' seconds');

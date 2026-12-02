@@ -22,7 +22,7 @@ import { PLAYBOOKS, pickPlaybooks, playbookText } from "./quotabird-playbooks.mj
 import { CHAT_BRIEF } from "./quotabird-voice.mjs";   // the whole brief for the chat, in Mark's words
 
 export const QB_KINDS = ["qb_mark", "qb_coach", "qb_route", "qb_explain", "qb_meeting_prep", "qb_account_plan", "qb_update_upward"];
-export const QB_VERSION = "3.2.1";
+export const QB_VERSION = "3.2.2";
 export { CATALOG_BUILD };
 
 const BY_SLUG = new Map(CATALOG.map((t) => [t.slug, t]));
@@ -466,12 +466,13 @@ async function coach(body, gemini) {
 // "Quota Calculator", described a "recent obligations column", and worked out a comp payout without knowing the base and variable split.
 const SITE_TOOLS = `The tools on this site, by their exact names: ${CATALOG.filter((t) => t.kind !== "workflow" && t.kind !== "market").map((t) => `${t.name} (${t.question})`).join("; ")}; and Market Check. When you point to one, use that exact name and no other. Never invent a tool name.
 Never work out what a comp plan, an accelerator, a commission or an offer pays. You don't know the base and variable split, the rate or the plan rules unless they gave every one of them, and a wrong pay number is worse than none. Say what to look at in words and name the calculator that runs it.
-What Market Check shows, and nothing more: a money flow chart from agency to buying office to company; a list of who holds the contracts; each award with the amount obligated to date, its current end date, its description and, where the award number shows it, the contract vehicle; one figure for the last 12 months; filters for agency, office, industry and awards ending soon; and a report of the view. Describe only these. It has no "recent obligations column", no budgets, no contacts and no open solicitations.`;
+What Market Check shows, and nothing more: a money flow chart from agency to buying office to company; a list of who holds the contracts; each award with the amount obligated to date, its current end date, its description and, where the award number shows it, the contract vehicle; one figure for the last 12 months; filters for agency, office, industry and awards ending soon; and a report of the view. Describe only these. It has one search box, which takes a product, a company or an agency; there is no separate product search or company filter. It has no "recent obligations column", no budgets, no contacts and no open solicitations. Sending someone there is the first paragraph, not the whole answer: go on to who to call once they have the names, what to ask, and the trap to avoid.`;
 
 // The button under an answer. Market Check opens on the thing they asked about when the model pulled a search term out of their words.
 function toolCard(tool, search, agency) {
   if (!tool || tool.kind === "workflow") return null;
   const card = { slug: tool.slug, name: tool.name, question: tool.question, url: tool.url };
+  if (tool.kind === "deal" || tool.kind === "check") card.cta = "Five questions";      // these two ask yes or no questions; they don't run numbers
   if (tool.kind === "market") {
     // Market Check reads "Splunk AND Army" as the product inside the agency; "Splunk Army" as one phrase finds nothing
     const tidy = (v) => clean(v, 60).replace(/[^\p{L}\p{N} .&'\/-]/gu, "").replace(/\s+AND\s+/gi, " ").trim();
@@ -486,9 +487,9 @@ function toolCard(tool, search, agency) {
 const CHAT_SCHEMA = () => ({
   type: "object",
   properties: {
-    reply: { type: "string", description: "Mark's reply, plain text, as long as it needs to be and no longer. Usually three or four short paragraphs separated by a blank line: the answer first, then the specific how. A one-line question can get a line or two. A paragraph is one to three sentences. 80 to 200 words is typical." },
-    tool: { type: "string", enum: TOOL_ENUM(), description: "The one QuotaBird tool worth opening next. A calculator or check when the question is really about arithmetic on this person's own numbers. market when the question is who in the federal government is buying something, who holds the contracts, who the incumbent or reseller is, or what's ending soon. deal when they ask whether one deal is real or belongs in the forecast. Otherwise none." },
-    search: { type: "string", description: "Only when tool is market: the one product, company or topic they named, in their own words, one to three words (Zscaler, GDIT, cloud, zero trust). Never an agency here. Empty if they named none, and empty for every other tool. Never a word they didn't use." },
+    reply: { type: "string", description: "Mark's reply, plain text, as long as it needs to be and no longer. Money and percentages are written as figures ($750K, $1.4M, 20%), never spelled out in words. No questions tacked on the end for the person to answer unless one missing fact changes the answer. Usually three or four short paragraphs separated by a blank line: the answer first, then the specific how. A one-line question can get a line or two. A paragraph is one to three sentences. 80 to 200 words is typical." },
+    tool: { type: "string", enum: TOOL_ENUM(), description: "The one QuotaBird tool worth opening next. A calculator or check when the question is really about arithmetic on this person's own numbers. market when the question is who in the federal government is buying something, who holds the contracts, who the incumbent or reseller is, or what's ending soon. deal only when they describe one specific deal and ask whether it is real or belongs in the forecast. Otherwise none." },
+    search: { type: "string", description: "Only when tool is market: the one product, company or topic they named, in their own words, one to three words (Zscaler, GDIT, cloud, zero trust). Never an agency here, and never a generic word (software, SaaS, tool, IT, technology). Empty if they named none, and empty for every other tool. Never a word they didn't use." },
     agency: { type: "string", description: "Only when tool is market: the one agency or office they named, as they wrote it (VA, Army, DISA, Department of Energy). Empty if they named none, and empty for every other tool." },
     followups: { type: "array", minItems: 0, maxItems: 3, items: { type: "string" }, description: "Two or three things this salesperson would naturally ask you next, written as they would say them, first person, under twelve words each, e.g. \"What do I actually say in the one-on-one?\" or \"What if he's just a bad manager?\". Questions you can answer from what you know, not questions back to them. Empty if the conversation is really over." },
   },

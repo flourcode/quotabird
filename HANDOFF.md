@@ -789,3 +789,14 @@ Three real problems, fixed in 3.2.1:
 - The tool hint now offers Deal Check for "is this deal real".
 The test `the chat is the brief and nothing else` now expects brief + `SITE_TOOLS` (kept under 260 words).
 Check script: no longer fails an Amazon answer that says "there"; new rules for invented tool names, pay figures, AND in the button link, and button words the person never said.
+
+## Dec 2: second live Ask Mark check (3.2.1), and Lambda 3.2.2
+
+Live run against 3.2.1: 30 OK, 5 CHECK, 0 FAIL. Confirmed: no pay figure on the comp question (it sent the person to Pay Check "without guessing on the split"), only real tool names, the Look it up button opens `cloud AND VA`, `Splunk AND Army`, `Carahsoft AND DHS`, `zero trust AND Army`, and "is this deal real" carries Deal Check.
+Polish in 3.2.2, from reading the answers:
+- Market answers had become shorter (the original question went from 113 words to 63; two came back as one block). `SITE_TOOLS` now says sending someone to Market Check is the first paragraph, not the whole answer.
+- It described a "product search" and a "company filter". `SITE_TOOLS` says there is one search box.
+- One answer spelled money out ("one point three five million") and ended with questions back to the person. The `reply` description now asks for figures and no tacked-on questions.
+- The Deal Check nudge was too loose (it appeared on "Is September really when federal deals close?"). Narrowed to one specific deal. Deal Check and Rep Check buttons now read "Five questions" instead of "Run your numbers".
+- The button search no longer takes generic words ("SaaS").
+Check script: "leverage" removed from the banned phrases (it's a normal noun); new rules for spelled-out money, controls that don't exist, and follow-up chips that ask the person a question.
