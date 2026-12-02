@@ -355,7 +355,8 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
   const MARKETS = (SNAP && Array.isArray(SNAP.markets) ? SNAP.markets : SNAP && Array.isArray(SNAP.rows) ? [SNAP] : []).filter(m => m && Array.isArray(m.rows) && m.rows.some(r => r[3] > 0));
   if (mine && MARKETS.length) MARKETS.push(mine);  /* an account someone has worked gets a tab of its own, last, never the opening view */
   if (!MARKETS.length) return;                    /* no example built in: the box alone */
-  const cap = (s) => String(s).replace(/\b[A-Z][A-Z'&.]+\b/g, w => w.length <= 3 ? w : w[0] + w.slice(1).toLowerCase());
+  const SMALL = new Set(['AND', 'OF', 'FOR', 'THE']), PLAIN = new Set(['WEB', 'ONE', 'NEW', 'RED', 'SKY', 'LAB', 'AIR', 'SEA', 'BAY', 'BIG', 'TOP', 'KEY', 'BY']);   // short words that aren't acronyms
+  const cap = (s) => String(s).replace(/\b[A-Z][A-Z'&.]+\b/g, (w, at) => SMALL.has(w) ? (at ? w.toLowerCase() : w[0] + w.slice(1).toLowerCase()) : w.length <= 3 && !PLAIN.has(w) ? w : w[0] + w.slice(1).toLowerCase());
   const ABBR = { 'Health and Human Services': 'HHS', 'Veterans Affairs': 'VA', 'Homeland Security': 'DHS', 'General Services Administration': 'GSA', 'National Aeronautics and Space Administration': 'NASA', 'Social Security Administration': 'SSA', 'Agriculture': 'USDA', 'Housing and Urban Development': 'HUD', 'Transportation': 'DOT', 'Defense Information Systems Agency': 'DISA', 'Commerce': 'DOC', 'Energy': 'DOE', 'Justice': 'DOJ', 'Interior': 'DOI', 'Labor': 'DOL', 'Education': 'ED', 'Air Force': 'USAF', 'Treasury': 'Treasury', 'State': 'State', 'Army': 'Army', 'Navy': 'Navy' };
   const label = (n, w) => { if (w >= 170) return n; const short = n.replace(/^Department of (the )?/, ''); return w < 110 && ABBR[short] ? (w >= 80 && short.length <= 9 ? short : ABBR[short]) : short; };
   const today = new Date().toISOString().slice(0, 10), y = new Date(); y.setFullYear(y.getFullYear() + 1); const cut = y.toISOString().slice(0, 10);
@@ -455,7 +456,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
     const key = 'qb-live2-' + m.label;
     try { const c = JSON.parse(sessionStorage.getItem(key) || 'null'); if (c && c.asOf === today && Array.isArray(c.rows)) { Object.assign(m, c, { live: true }); if (cur.m === m) show(m); return; } } catch (e) {}
     const iso = (d) => d.toISOString().slice(0, 10), end = new Date(), start = new Date(); start.setFullYear(end.getFullYear() - 1);
-    const filters = { time_period: [{ start_date: iso(start), end_date: iso(end) }], award_type_codes: ['A', 'B', 'C', 'D'], keywords: String(m.kw).split(',').map(x => x.trim()).filter(Boolean), naics_codes: { require: [m.naics] } };
+    const filters = { time_period: [{ start_date: iso(start), end_date: iso(end) }], award_type_codes: ['A', 'B', 'C', 'D'], keywords: String(m.kw).split(',').map(x => x.trim()).filter(Boolean), naics_codes: { require: String(m.naics).split(',') } };
     const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 8000), t0 = Date.now();
     const post = (path, body) => fetch('https://api.usaspending.gov/api/v2' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl.signal }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
     const page = (p) => post('/search/spending_by_award/', { filters, fields: ['Award ID', 'Recipient Name', 'Awarding Agency', 'Awarding Sub Agency', 'Award Amount', 'End Date'], sort: 'Award Amount', order: 'desc', limit: 100, page: p, subawards: false });

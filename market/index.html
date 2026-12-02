@@ -740,7 +740,7 @@ function vendorOf(raw) {            // one name per company, so the same vendor'
 }
 const BASE_FIELDS = ["Award ID","Recipient Name","Recipient UEI","Recipient Location","Awarding Agency","Awarding Sub Agency","Awarding Office","Description","recipient_id","generated_internal_id"];
 const STATES = {AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",CT:"Connecticut",DE:"Delaware",DC:"District of Columbia",FL:"Florida",GA:"Georgia",HI:"Hawaii",ID:"Idaho",IL:"Illinois",IN:"Indiana",IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",MA:"Massachusetts",MI:"Michigan",MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",NE:"Nebraska",NV:"Nevada",NH:"New Hampshire",NJ:"New Jersey",NM:"New Mexico",NY:"New York",NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",PR:"Puerto Rico",RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",VT:"Vermont",VA:"Virginia",WA:"Washington",WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming"};
-const NAICS = [["5415","IT and software services"],["5416","consulting"],["5413","engineering and architecture"],["5417","R&D"],["54","all professional services"],["23","construction"],["31","manufacturing (food, textiles)"],["32","manufacturing (chemicals, materials)"],["33","manufacturing (metal, machinery, electronics)"],["42","wholesale"],["48","transportation"],["51","information and telecom"],["52","finance and insurance"],["56","facilities and admin support"],["5616","security services"],["5617","janitorial and landscaping"],["61","education and training"],["62","health care"],["72","lodging and food service"],["81","repair and maintenance"]];
+const NAICS = [["5415","IT and software services"],["5415,5182,5112","IT, hosting and software"],["5415,5417,5416,5182,5112","technology, R&D and consulting"],["5415,5416,5112","IT, consulting and software"],["5182","hosting and data processing"],["5112","software publishers"],["5416","consulting"],["5413","engineering and architecture"],["5417","R&D"],["54","all professional services"],["23","construction"],["31","manufacturing (food, textiles)"],["32","manufacturing (chemicals, materials)"],["33","manufacturing (metal, machinery, electronics)"],["42","wholesale"],["48","transportation"],["51","information and telecom"],["52","finance and insurance"],["56","facilities and admin support"],["5616","security services"],["5617","janitorial and landscaping"],["61","education and training"],["62","health care"],["72","lodging and food service"],["81","repair and maintenance"]];
 const STARTS = [
   {label:"Contracts ending in 6 months", set:{kind:"contracts",mode:"ending",horizon:"6",sort:"date"}},
   {label:"Small-business wins this month", set:{kind:"contracts",mode:"new",window:"30",rtype:"small_business",sort:"date"}},
@@ -1062,7 +1062,7 @@ function filters(withKind) {
   if (q.agencies.length) { ag.length = 0; ag.push(...q.agencies); }       // an agency typed in the search box wins over one picked earlier
   if (ag.length) x.agencies = ag;
   if (f.min) x.award_amounts = [{lower_bound:+f.min}];
-  const naics = [f.naics, ...q.naics].filter(Boolean);
+  const naics = [...f.naics.split(","), ...q.naics].filter(Boolean);        // the home page's examples link here with a few codes at once
   if (naics.length) x.naics_codes = {require: naics};
   if (q.psc.length) x.psc_codes = q.psc;
   if (f.recipient) x.recipient_search_text = [f.recipient];

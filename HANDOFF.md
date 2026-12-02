@@ -729,3 +729,14 @@ Still open: the DIB Jobs employer view, a share image for Market Check, and a qu
 - Buttons: Back to the market, Copy the report (plain text, ends with the link), Copy link (`&report=1` opens the report on load), Print (siblings get class `np`; print CSS shows only the report). "Ask Mark about this market" sends the report text.
 - The flow chart's middle and right labels now split the gap between them (they could overlap before, in the main view too).
 - Tested with mock data only (`test/report.py`): desktop, phone, dark, text copy, link, PDF print, deep link. The subaward request has not been run against the live API.
+
+## Dec 2: wider industry filters for the home examples
+
+- Decided from `naics-check.console.js` (the user's Dec 2 run). IT services alone (5415) held 50% of active Cloud dollars, 43% of AI and 53% of Cyber.
+- Cloud: 5415 + 5182 (hosting; the AWS JWCC task orders sit here) + 5112 (software publishers). Not unfiltered: a $2.0B Lockheed weather satellite and an AT&T telecom order match "cloud".
+- AI: 5415 + 5417 (R&D, 42% of the dollars, ECS Federal's Army work) + 5416 + 5182 + 5112. Leaves out construction of AI facilities.
+- Cyber: 5415 + 5416 + 5112. Not widened further: outside IT, "cybersecurity" is mostly a clause in aircraft sustainment, simulator and weapons-engineering contracts. Engineering services (5413, 13%) is mixed and was left out.
+- `market-snapshot.console.js` carries the codes per market and writes `naics` as a comma list. The home page's live refresh and its Market Check links pass the list through. Market Check's `f.naics` accepts a comma list and has the three combinations as named industry options.
+- Nothing changes on the home page until the snapshot is rerun and saved as `market-snapshot.json`.
+- Dec 2 snapshot installed with the new filters: Cloud 132 contracts, $6.27B to date, $4.07B in 12 months; AI 147, $1.30B, $543M; Cyber 128, $4.04B, $2.14B. The CHECK output confirmed the multi-code filter on the live API (hosting code 518210 appears in Cloud's top codes).
+- Home name casing: short ordinary words (WEB, ONE, AND, OF, THE) are no longer left in capitals as if they were acronyms.
