@@ -13,7 +13,7 @@
 (async () => {
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const BASE = location.origin + '/market/';
-  const keep = ['fs.filters', 'fs.viz'].map(k => [k, localStorage.getItem(k)]);       // the page remembers its last search; put yours back afterwards
+  const keep = ['fs.filters', 'fs.viz2'].map(k => [k, localStorage.getItem(k)]);       // the page remembers its last search; put yours back afterwards
   const w = window.open('about:blank', 'qbsweep', 'width=1300,height=950');
   if (!w) { console.log('The pop-up was blocked. Allow pop-ups for this site (the icon at the right of the address bar), then paste the script again.'); return; }
 
@@ -134,7 +134,7 @@
       year: shown('v-year') ? $('v-year').textContent.slice(0, 60) : '', hid: hid.slice(0, 60), error: err ? err.innerText.replace(/\s+/g, ' ').slice(0, 200) : '',
       note: !err && note ? note.innerText.replace(/\s+/g, ' ').slice(0, 120) : '', filters: ($('filt-sum') || {}).textContent || '',
       holds: shown('chan') ? [...$('chan').querySelectorAll('.who')].slice(0, 3).map(b => b.textContent) : null,
-      bad: (BAD.exec(main.innerText) || [''])[0], wide: w.document.documentElement.scrollWidth > w.innerWidth + 1, tiles: app.querySelectorAll('#v-chart .tile').length };
+      bad: (BAD.exec(main.innerText) || [''])[0], wide: w.document.documentElement.scrollWidth > w.innerWidth + 1, tiles: app.querySelectorAll('#v-chart .tile').length, chart: app.querySelector('#v-chart svg') ? 'flow' : app.querySelector('#v-chart .tile') ? 'treemap' : '' };
   };
   async function report(app) {
     const btn = app.getElementById('v-report'); if (!btn) return { missing: 'this build has no report button' };
@@ -162,7 +162,7 @@
       const ok = await settle(30000); r.ms = Math.round(performance.now() - t0);
       const app = appOf(); if (!app) { flags.push('FAIL: the page went away'); r.status = 'FAIL'; r.flags = flags; results.push(r); continue; }
       if (ok && !c.deep) for (let k = 0; k < 6 && app.getElementById('v-year') && app.getElementById('v-year').hidden && !app.getElementById('market').hidden; k++) await sleep(400);     // the 12-month figure is a separate request
-      const s = read(app); Object.assign(r, { width: w.innerWidth, awards: s.n, total: s.total, year: s.year, hid: s.hid, notes: s.tags, filters: s.filters.slice(0, 90), holds: s.holds, sub: s.sub });
+      const s = read(app); Object.assign(r, { width: w.innerWidth, awards: s.n, total: s.total, year: s.year, hid: s.hid, notes: s.tags, chart: s.chart, filters: s.filters.slice(0, 90), holds: s.holds, sub: s.sub });
       if (!ok) flags.push('FAIL: still loading after 30 seconds');
       if (s.error) flags.push('FAIL: error shown: ' + s.error);
       if (s.bad) flags.push('FAIL: "' + s.bad + '" is on the page');
@@ -193,9 +193,9 @@
         else { if (rp.bad) flags.push('FAIL: "' + rp.bad + '" is in the report'); if (rp.wide) flags.push('FAIL: the report scrolls sideways'); if (!rp.chart) flags.push('FAIL: the report has no flow chart');
           if (rp.heads.length < 3) flags.push('SUSPECT: the report has only ' + rp.heads.length + ' sections'); if (BAD.test(rp.title)) flags.push('FAIL: report title: ' + rp.title); }
       }
-      if (c.drill && s.tiles) {                    // tap into the biggest block: the total should not grow, and the page should still work
-        const tile = app.querySelector('#v-chart .tile:not(.other):not([disabled])');
-        if (tile) { const before = dollars(s.total); tile.click(); const ok2 = await settle(25000), a2 = appOf(), s2 = a2 ? read(a2) : null;
+      if (c.drill && s.market) {                    // tap into the biggest block: the total should not grow, and the page should still work
+        const tile = app.querySelector('#v-chart .tile:not(.other):not([disabled]), #v-chart .nd[role="button"]');      // a treemap block, or the first agency in the money flow
+        if (tile) { const before = dollars(s.total); tile.dispatchEvent(new w.MouseEvent('click', { bubbles: true })); const ok2 = await settle(25000), a2 = appOf(), s2 = a2 ? read(a2) : null;
           r.drill = s2 ? { awards: s2.n, total: s2.total, filters: s2.filters.slice(0, 90) } : null;
           if (!ok2 || !s2) flags.push('FAIL: tapping a block never finished loading');
           else { if (s2.error) flags.push('FAIL: after tapping a block: ' + s2.error); if (s2.bad) flags.push('FAIL: "' + s2.bad + '" after tapping a block');
@@ -215,6 +215,6 @@
   const count = s => results.filter(r => r.status === s).length;
   const summary = { ran: results.length, minutes: Math.round((Date.now() - t00) / 6000) / 10, OK: count('OK'), EMPTY: count('EMPTY'), SLOW: count('SLOW'), SUSPECT: count('SUSPECT'), FAIL: count('FAIL'), at: new Date().toISOString(), page: BASE, browser: navigator.userAgent.replace(/^.*(Chrome\/[\d.]+).*$/, '$1') };
   console.table(results.map(r => ({ '#': r.i, search: r.name, status: r.status, awards: r.awards, total: r.total, seconds: r.ms ? Math.round(r.ms / 100) / 10 : '', relevant: r.relevant || r.sameCompany || '', flags: (r.flags || []).join(' | ').slice(0, 140) })));
-  window.QB_SWEEP = JSON.stringify({ summary, problems: results.filter(r => r.status !== 'OK' && r.status !== 'EMPTY'), all: results.map(r => ({ i: r.i, name: r.name, status: r.status, awards: r.awards, total: r.total, year: r.year, ms: r.ms, width: r.width, notes: r.notes, relevant: r.relevant, sameCompany: r.sameCompany, hid: r.hid, holds: r.holds, filters: r.filters, report: r.report && (r.report.heads ? r.report.heads.length + ' sections' : JSON.stringify(r.report)), empty: r.empty })) }, null, 1);
+  window.QB_SWEEP = JSON.stringify({ summary, problems: results.filter(r => r.status !== 'OK' && r.status !== 'EMPTY'), all: results.map(r => ({ i: r.i, name: r.name, status: r.status, awards: r.awards, total: r.total, year: r.year, ms: r.ms, width: r.width, notes: r.notes, chart: r.chart, drill: r.drill, relevant: r.relevant, sameCompany: r.sameCompany, hid: r.hid, holds: r.holds, filters: r.filters, report: r.report && (r.report.heads ? r.report.heads.length + ' sections' : JSON.stringify(r.report)), empty: r.empty })) }, null, 1);
   console.log('SWEEP DONE: ' + JSON.stringify(summary) + '\nNow type copy(window.QB_SWEEP) and press Enter (it prints "undefined", that is normal), then paste the clipboard to Claude.');
 })();

@@ -763,3 +763,9 @@ Live run on quotabird.com: 74 searches, 0 failures flagged, no errors, no "NaN",
 
 Not bugs: first lookups of a big company took 6 to 15 seconds (USAspending's side; the repeat took 2). The "default view" cases showed the user's own last search, as designed.
 The sweep now checks these: notes for agencies and ignored terms, chart total against the list for AND, and no 12-month figure while matches are hidden.
+
+## Dec 2: money flow is the default chart in Market Check
+
+- `vz` defaults to `chart:"flow"` and is saved under `fs.viz2` (was `fs.viz`), so a choice stored under the old default doesn't keep anyone on the treemap. Choosing Treemap is remembered from then on.
+- "Money flow" is the first button in the chart switch. The how-to page's step 3 describes the flow first.
+- The sweep's tap-in cases now tap the first agency in the flow (or a treemap block if that's showing) and record which chart was on screen.

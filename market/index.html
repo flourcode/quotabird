@@ -586,7 +586,7 @@ input.blank::placeholder{color:var(--mut);opacity:1}
         <div class="vctl">
           <div class="seg" role="group" aria-label="Size tiles by" id="v-dim"></div>
           <div class="seg" role="group" aria-label="Chart type" id="v-kind">
-            <button data-chart="tree">Treemap</button><button data-chart="flow">Money flow</button>
+            <button data-chart="flow">Money flow</button><button data-chart="tree">Treemap</button>
           </div>
         </div>
       </div>
@@ -831,7 +831,7 @@ let tRows = [], tScanned = 0, tState = "idle", tOpen = "", tCtl = null, tFor = "
 let tAll = false;
 const dealAns = {};
 const QB = "";
-let vizRows = [], vz = {chart:"tree", dim:0, ...store.get("fs.viz", {})};
+let vizRows = [], vz = {chart:"flow", dim:0, ...store.get("fs.viz2", {})};       // money flow first. A new key, so a choice saved under the old default doesn't pin anyone to the treemap; picking Treemap is remembered from here on
 let view = "search";
 const BASE_TITLE = document.title;
 try { if (new URLSearchParams(location.search).get("view") === "territory" || (!location.search && accts.length)) view = "territory"; } catch {}      // someone with accounts opens on them
@@ -1415,7 +1415,7 @@ function drawViz() {
   if (cDim) topN(agg(data, cDim), 8).filter(o => !o.other).forEach((o, n) => { tintOf[o.name] = n + 1; });
   if (!split(vz.dim)) { const alt = [2, 1, 0].find(split); if (alt !== undefined) vz.dim = alt; }
   $("v-dim").hidden = vz.chart !== "tree";
-  $("v-dim").replaceChildren(...labels.map((l, i) => el("button", {"aria-pressed": String(vz.dim === i), onclick: () => { vz.dim = i; store.set("fs.viz", vz); drawViz(); }}, "By " + l.toLowerCase().replace(/ies$/, "y").replace(/s$/, ""))));
+  $("v-dim").replaceChildren(...labels.map((l, i) => el("button", {"aria-pressed": String(vz.dim === i), onclick: () => { vz.dim = i; store.set("fs.viz2", vz); drawViz(); }}, "By " + l.toLowerCase().replace(/ies$/, "y").replace(/s$/, ""))));
   for (const b of $("v-kind").children) b.setAttribute("aria-pressed", String(b.dataset.chart === vz.chart));
   (vz.chart === "flow" ? drawFlow : drawTree)($("v-chart"), data, total, labels, sub);
   vz.dim = wantDim;
@@ -2304,7 +2304,7 @@ filt.open = store.get("fs.filt", window.matchMedia("(min-width:821px)").matches)
 filt.addEventListener("toggle", () => { store.set("fs.filt", filt.open); if (filt.open) syncControls(); });
 $("col-date").addEventListener("click", () => { f.sort = "date"; commit(); });
 $("col-amt").addEventListener("click", () => { f.sort = "amount"; commit(); });
-for (const b of $("v-kind").children) b.addEventListener("click", () => { vz.chart = b.dataset.chart; store.set("fs.viz", vz); drawViz(); });
+for (const b of $("v-kind").children) b.addEventListener("click", () => { vz.chart = b.dataset.chart; store.set("fs.viz2", vz); drawViz(); });
 let vw = 0, vt;
 new ResizeObserver(() => { const w = $("v-chart").clientWidth; if (w && w !== vw) { vw = w; clearTimeout(vt); vt = setTimeout(drawViz, 120); } }).observe($("v-chart"));
 $("btn-copy").addEventListener("click", async () => {
