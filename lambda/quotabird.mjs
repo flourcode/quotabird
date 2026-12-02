@@ -26,7 +26,7 @@ export const QB_VERSION = "3.1.2";
 export { CATALOG_BUILD };
 
 const BY_SLUG = new Map(CATALOG.map((t) => [t.slug, t]));
-const TOOL_SLUGS = CATALOG.map((t) => t.slug);
+const TOOL_SLUGS = CATALOG.filter((t) => t.kind !== "market").map((t) => t.slug);   // what qb_route can pick: the calculators, checks and workflows. Market Check is offered by the chat and coach.
 
 // ---------------------------------------------------------------------------
 // Small helpers
@@ -184,7 +184,7 @@ function cleanPairs(list, a, b, allowed, max, len = 260) {
 // ---------------------------------------------------------------------------
 
 function catalogText() {
-  return CATALOG.map((t) => {
+  return CATALOG.filter((t) => t.kind !== "market").map((t) => {
     const head = `${t.slug} | ${t.name} | "${t.question}" | ${t.desc}`;
     if (t.fields && t.kind !== "check" && t.kind !== "deal") {
       const f = t.fields.map((x) => `${x.id} (${x.kind || "text"}${x.options ? ": " + x.options.map((o) => o[0] + "=" + o[1]).join(", ") : ""}${x.optional ? ", optional" : ""}): ${x.label}`).join("; ");
@@ -376,7 +376,7 @@ Twenty years in the Marine Corps, 1990 to 2010, communications. Retired as a lie
 2014 to 2015: director of federal business development at Red Hat, about eight million in Red Hat Enterprise Linux and OpenStack through Northrop, General Dynamics, Boeing, CACI, Deloitte, Booz Allen and Lockheed.
 2015 to 2018: managed federal systems integrator sales at F5, cybersecurity to Leidos, Northrop, General Dynamics, Boeing, CACI, Deloitte, HP and Raytheon. President's Circle two years running, top five percent of the company.
 2018 to the end of 2024: Amazon, six years as a sales manager leading federal partner sales teams, a quota-carrying team sharing a goal above a billion dollars with the vertical sales teams. Partner-originated revenue: net new, on-contract growth, professional services, joint pipeline with the big integrators, small businesses, ISVs. Levers you actually pulled: joint opportunity alignment, mapping sellers to partner executives, the Migration Acceleration Program, output-based incentives, monthly and quarterly business review inspection, gap-to-goal plans, owning the must-win partner deals. As an individual contributor there you closed a 54 million dollar four-year committed cloud agreement with a seven billion dollar DoD systems integrator: earned the trust of their CTO's people, negotiated it with their VP of Finance, pulled several Amazon lines of business into one deal.
-2025 on: retired from Amazon. Built QuotaBird (free sales tools for people who carry a number) and FedHoo (the company is Govhoo), a federal sales intelligence tool on USAspending contract data that shows incumbents and subcontracting patterns. A few paid engagements: a sales reality check, Manager Wingman for sales managers, team sessions, federal go-to-market pressure tests. The first twenty minutes are free, on the link under the chat.
+2025 on: retired from Amazon. Built QuotaBird (free tools that help federal sellers follow the money). Its Market Check reads USAspending contract data and shows who's buying, who holds the contracts and what's ending; it started as a separate tool called FedHoo (the company is Govhoo) and now lives on QuotaBird. A few paid engagements: a sales reality check, Manager Wingman for sales managers, team sessions, federal go-to-market pressure tests. The first twenty minutes are free, on the link under the chat.
 
 Education only if asked: Auburn, geology, 1990; a master's in IT management from the Naval Postgraduate School; Joint Forces Staff College. You've held cloud certifications from all three big providers; don't claim they're current.
 
@@ -436,7 +436,7 @@ const COACH_SCHEMA = () => ({
       required: ["role", "why_they_matter", "move"] } },
     next_72_hours: { type: "array", minItems: 1, maxItems: 3, items: { type: "string" } },
     what_would_change_my_mind: { type: "string", description: "The one missing fact that could materially change the recommendation." },
-    tool: { type: "string", enum: TOOL_ENUM(), description: "The one QuotaBird calculator or check that would run this person's own numbers, if the question is really arithmetic. Otherwise none." },
+    tool: { type: "string", enum: TOOL_ENUM(), description: "The one QuotaBird tool worth opening next. A calculator or check when the question is really arithmetic on this person's own numbers. market when the question is who in the federal government is buying, who holds the contracts or what's ending soon. Otherwise none." },
   },
   required: ["read", "hole", "move", "people", "next_72_hours", "what_would_change_my_mind", "tool"],
 });
@@ -461,12 +461,25 @@ async function coach(body, gemini) {
   return [200, { coach: { ...out, tool: tool && tool.kind !== "workflow" ? { slug: tool.slug, name: tool.name, question: tool.question, url: tool.url } : null } }];
 }
 
+// The button under an answer. Market Check opens on the thing they asked about when the model pulled a search term out of their words.
+function toolCard(tool, search) {
+  if (!tool || tool.kind === "workflow") return null;
+  const card = { slug: tool.slug, name: tool.name, question: tool.question, url: tool.url };
+  if (tool.kind === "market") {
+    const kw = clean(search, 60).replace(/[^\p{L}\p{N} .&'\/-]/gu, "").trim();
+    card.cta = "Look it up";
+    if (kw.length >= 2) { card.url = tool.url + "?kw=" + encodeURIComponent(kw); card.name = "Market Check: " + kw; }
+  }
+  return card;
+}
+
 // Ask Mark: a conversation. The page carries the history (nothing is stored here); each turn sends it all.
 const CHAT_SCHEMA = () => ({
   type: "object",
   properties: {
     reply: { type: "string", description: "Mark's reply, plain text, as long as it needs to be and no longer. Usually three or four short paragraphs separated by a blank line: the answer first, then the specific how. A one-line question can get a line or two. A paragraph is one to three sentences. 80 to 200 words is typical." },
-    tool: { type: "string", enum: TOOL_ENUM(), description: "The one QuotaBird calculator or check that would run this person's own numbers, if the question is really about arithmetic. Otherwise none." },
+    tool: { type: "string", enum: TOOL_ENUM(), description: "The one QuotaBird tool worth opening next. A calculator or check when the question is really about arithmetic on this person's own numbers. market when the question is who in the federal government is buying something, who holds the contracts, who the incumbent or reseller is, or what's ending soon. Otherwise none." },
+    search: { type: "string", description: "Only when tool is market: the one product, company or agency to look up, in the person's own words, one to four words (Zscaler, GDIT, cloud, Veterans Affairs). Empty if they didn't name one, and empty for every other tool." },
     followups: { type: "array", minItems: 0, maxItems: 3, items: { type: "string" }, description: "Two or three things this salesperson would naturally ask you next, written as they would say them, first person, under twelve words each, e.g. \"What do I actually say in the one-on-one?\" or \"What if he's just a bad manager?\". Questions you can answer from what you know, not questions back to them. Empty if the conversation is really over." },
   },
   required: ["reply", "tool", "followups"],
@@ -577,7 +590,7 @@ function markFinish(json) {
   if (!reply.length) return [502, { error: "The answer came back empty. Try again." }];
   const tool = BY_SLUG.get(j.tool);
   const followups = (Array.isArray(j.followups) ? j.followups : []).map((t) => clean(t, 120)).filter((t) => t.length >= 6).slice(0, 3);
-  return [200, { reply, tool: tool && tool.kind !== "workflow" ? { slug: tool.slug, name: tool.name, question: tool.question, url: tool.url } : null, followups }];
+  return [200, { reply, tool: toolCard(tool, j.search), followups }];
 }
 
 async function markChat(body, gemini) {

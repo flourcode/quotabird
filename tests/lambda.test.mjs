@@ -236,3 +236,16 @@ await t("the chat brief is short, in Mark's words, and the same for every questi
   await call({ kind: 'qb_mark', messages: [{ role: 'user', text: 'My partner at a federal SI never brings deals.' }] }); assert.equal(calls.at(-1).body.systemInstruction.parts[0].text, one);
 });
 console.log(`\n${n} lambda tests passed`);
+await t('ask mark: knows Market Check and opens it on what they asked about', async () => {
+  const q = (await import('../lambda/quotabird.mjs'))._qbInternal;
+  assert.ok(/Market Check/.test(q.CHAT_BRIEF) && !/built QuotaBird and Govhoo/.test(q.CHAT_BRIEF));
+  assert.ok(!/^market \|/m.test(q.ROUTE_SYSTEM()), 'the router only picks calculators, checks and workflows');
+  reply = { reply: 'Start in Market Check.', tool: 'market', search: 'Zscaler <b>', followups: [] };
+  const r = await call({ kind: 'qb_mark', messages: [{ role: 'user', text: 'How do I find out who is actually spending on Zscaler right now?' }] });
+  assert.equal(r.body.tool.slug, 'market'); assert.equal(r.body.tool.url, '/market/?kw=Zscaler%20b'); assert.equal(r.body.tool.cta, 'Look it up');
+  reply = { reply: 'Start in Market Check.', tool: 'market', search: '', followups: [] };
+  const r2 = await call({ kind: 'qb_mark', messages: [{ role: 'user', text: 'How do I find out who is actually spending right now?' }] });
+  assert.equal(r2.body.tool.url, '/market/'); assert.equal(r2.body.tool.name, 'Market Check');
+  reply = { reply: 'Run it.', tool: 'deal', search: 'Zscaler', followups: [] };
+  const r3 = await call({ kind: 'qb_mark', messages: [{ role: 'user', text: 'Is this deal real?' }] }); assert.equal(r3.body.tool.url, '/deal/'); assert.equal(r3.body.tool.cta, undefined);
+});

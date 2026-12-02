@@ -151,7 +151,7 @@
       if (!ups.length && !tool) return;
       ups.forEach(f => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ask-ex'; b.textContent = f; b.onclick = () => send(f, 'ask_followup_chip'); next.appendChild(b); });
       // the one calculator or check that runs their numbers: the advice came first, this is the optional next step
-      if (tool) { const a = document.createElement('a'); a.className = 'ask-ex ask-ex-tool'; a.href = tool.url; a.innerHTML = '<small>Run your numbers</small>' + esc(tool.name) + ' \u2192'; a.title = tool.question || ''; a.onclick = () => { save(); track('ask_tool_click'); }; next.appendChild(a); }
+      if (tool) { const a = document.createElement('a'); a.className = 'ask-ex ask-ex-tool'; a.href = tool.url; a.innerHTML = '<small>' + esc(tool.cta || 'Run your numbers') + '</small>' + esc(tool.name) + ' \u2192'; a.title = tool.question || ''; a.onclick = () => { save(); track('ask_tool_click'); }; next.appendChild(a); }
       // three answers in, they're invested: offer the real one, once, quietly
       if (history.filter(m => m.role === 'mark').length === 3) { const r = document.createElement('p'); r.className = 'ask-real'; r.innerHTML = `<a href="${CAL}" target="_blank" rel="noopener">Want the real Mark on this one? Twenty minutes, free.</a>`; r.querySelector('a').onclick = () => track('ask_real_mark'); next.appendChild(r); }
       next.hidden = false;

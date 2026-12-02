@@ -142,6 +142,47 @@ a{color:var(--stamp)}
 .vyear b{font-size:1.0625rem}
 .vacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 @media print{.vacts{display:none}}
+/* the report */
+dialog.report{margin:0 auto;width:min(1000px,100vw);max-width:none;height:100dvh;max-height:none;border:0;padding:0;background:var(--ground);color:var(--ink);overflow-y:auto}
+dialog.report::backdrop{background:var(--ground)}
+.rhead{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 18px;background:var(--ground);border-bottom:1px solid var(--line)}
+.rhead .sp{flex:1}
+.rbody{padding:26px 18px 64px;max-width:940px;margin:0 auto}
+.rbody>p,.rbody>h1,#r-body section>*{max-width:64ch}
+#r-body section>.rflow{max-width:none}
+.rover{margin:0 0 6px;font-size:.875rem;font-weight:600;color:var(--muted)}
+.rbody h1{margin:0;font-size:clamp(1.8rem,5vw,2.5rem);font-weight:800;line-height:1.08;letter-spacing:-.03em;text-wrap:balance}
+.rsub{margin:10px 0 0;color:var(--muted);font-size:.9375rem}
+.rbody section{margin-top:34px}
+.rbody h2{margin:0 0 10px;font-size:1.35rem;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.rbody h3{margin:0;font-size:1.02rem;font-weight:700;line-height:1.3}
+.rbody p{margin:0 0 12px;line-height:1.55;font-size:1.0625rem}
+.rbody .rnote,.rbody .rmeta{font-size:.9375rem;color:var(--muted)}
+.rbody .rmeta{margin:4px 0 6px}
+.rbody ol{margin:0;padding:0;list-style:none}
+.rbars li{margin:0 0 12px}
+.rbars .rl{display:flex;gap:12px;justify-content:space-between;align-items:baseline;font-weight:600;line-height:1.3}
+.rbars .ra{font-weight:500;color:var(--muted);white-space:nowrap;font-size:.9375rem}
+.rbar{height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
+.rbar i{display:block;height:100%;border-radius:3px;background:var(--ink)}
+.rlist{counter-reset:r}
+.rlist li{counter-increment:r;position:relative;padding:0 0 12px 28px;line-height:1.5;font-size:1.0625rem}
+.rlist li::before{content:counter(r) ".";position:absolute;left:0;font-weight:700;color:var(--muted)}
+.rfive li{padding:14px 16px;margin:0 0 10px;border-radius:12px;background:var(--paper)}
+.rfive li p:last-child{margin:0;font-size:1rem}
+.rflow{margin:4px 0 16px;padding:12px;border-radius:12px;background:var(--paper)}
+.rbody a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.rfoot{margin-top:34px}
+.rfoot a.plain{display:inline-flex;align-items:center;text-decoration:none}
+@media print{
+  .np{display:none!important}
+  dialog.report{position:static;display:block;width:auto;height:auto;overflow:visible;background:none}
+  dialog.report::backdrop{display:none}
+  .rhead,.rfoot{display:none}
+  .rbody{padding:0;max-width:none}
+  .rflow{background:none;padding:0}
+  .rbody section,.rfive li,.rbars li{break-inside:avoid}
+}
 .abar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
 .abar .chip{min-height:40px;text-align:left}
 .abar .add{border-style:dashed}
@@ -530,7 +571,7 @@ input.blank::placeholder{color:var(--mut);opacity:1}
       </div>
       <div id="v-chart"></div>
       <ul class="vlegend" id="v-legend" aria-label="Agency colors"></ul>
-      <div class="vacts"><button class="plain" id="v-save">Save as an account</button><button class="plain" id="v-share">Share this view</button></div>
+      <div class="vacts"><button class="plain" id="v-report">Read the report</button><button class="plain" id="v-save">Save as an account</button><button class="plain" id="v-share">Share this view</button></div>
       <p class="vnote" id="v-note"></p>
     </section>
 
@@ -582,6 +623,22 @@ input.blank::placeholder{color:var(--mut);opacity:1}
     <button class="plain" id="d-close">Close</button>
   </div>
   <div class="dbody" id="d-body"></div>
+</dialog>
+<dialog class="report" id="report" aria-labelledby="r-title">
+  <div class="rhead">
+    <button class="plain" id="r-close">Back to the market</button>
+    <span class="sp"></span>
+    <button class="plain" id="r-copy">Copy the report</button>
+    <button class="plain" id="r-link">Copy link</button>
+    <button class="plain" id="r-print">Print</button>
+  </div>
+  <article class="rbody">
+    <p class="rover">Market Check report</p>
+    <h1 id="r-title"></h1>
+    <p class="rsub" id="r-sub"></p>
+    <div id="r-body"></div>
+    <p class="rfoot"><a class="plain" id="r-ask" href="#" hidden>Ask Mark about this market</a></p>
+  </article>
 </dialog>
 <div class="toast" id="toast" role="status" hidden></div>
 <div class="tip" id="tip" hidden></div>
@@ -1297,7 +1354,7 @@ function drawFlow(box, data, total, labels, sub) {
       sv("rect", {x: end ? o.x - 150 : o.x, y:o.y - 3, width:nw + 150, height:o.h + 6, fill:"transparent"}));
     if (o.h >= 11) {
       const two = o.h >= 30, cy = o.y + o.h / 2;
-      g.append(sv("text", {x:tx, y: two ? cy - 3 : cy + 4.5, "text-anchor": end ? "end" : "start", "font-weight": 600, "font-style": o.other ? "italic" : null}, fit(nice(o.name), room)));
+      g.append(sv("text", {x:tx, y: two ? cy - 3 : cy + 4.5, "text-anchor": end ? "end" : "start", "font-weight": 600, "font-style": o.other ? "italic" : null}, fit(nice(o.name), narrow || last < 2 ? room : (c === 0 ? .9 : end ? .45 : .53) * (xs[1] - nw - 16))));
       if (two) g.append(sv("text", {class:"v", x:tx, y:cy + 13, "text-anchor": end ? "end" : "start"}, money(o.value)));
     }
     tipOn(g, nice(o.name), [money(o.value) + " (" + share + "%) across " + o.count + (o.count === 1 ? " award" : " awards"), go ? "Click to show only this" : null].filter(Boolean));
@@ -1318,6 +1375,8 @@ function drawViz() {
   for (const a of ags) if (!(a.name in hueOf)) hueOf[a.name] = hueN < 8 ? ++hueN : 0;
   drawTake(data, total, sub); drawChannel(data, total, sub); drawAlso(data);
   $("v-total").textContent = money(total); vizTotal = total; showYear();
+  $("v-report").hidden = sub || data.length < 3;
+  if (wantReport && !sub && data.length >= 3) { wantReport = false; setTimeout(openReport, 60); }
   $("v-sub").textContent = (f.mode === "market" && !sub ? "Obligated to date (money the government has committed so far) on the largest " + K.label.toLowerCase() + " still running. " : "") + ags.length + (ags.length === 1 ? " agency, " : " agencies, ") + recs.length + " " + (recs.length === 1 ? labels[2].slice(0, -1) : labels[2]).toLowerCase() + ", " + data.length + " " + (data.length === 1 ? K.noun : K.label.toLowerCase()) + (() => { const q = parseKw(), who = q.notes.filter(n => n.startsWith("Company: ")).map(n => n.slice(9)); return q.keywords.length ? " mentioning \u201c" + (q.canon || f.kw.trim()) + "\u201d" : who.length ? " held by " + who.join(" or ") : ""; })() + ".";
   $("v-note").textContent = (f.mode === "ending" ? "Covers the " + K.label.toLowerCase() + " listed below, ending " + optText("f-horizon", f.horizon).replace("the next", "within") + "."
     : f.mode === "market" ? "Covers the " + K.label.toLowerCase() + " listed below: " + (sub ? "the largest from the past 12 months." : "still running, from the " + scanned + " largest funded in the past 12 months.")
@@ -1855,7 +1914,7 @@ function toast(msg, undo) {
   t.replaceChildren(msg);
   if (undo) t.append(el("button", {onclick: () => { t.hidden = true; undo(); }}, "Undo"));
   // inside the open drawer the toast must sit in the dialog to be visible above it
-  ($("drawer").open ? $("drawer") : root).append(t);
+  ($("report").open ? $("report") : $("drawer").open ? $("drawer") : root).append(t);
   t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, undo ? 5000 : 2200);
 }
 
@@ -1991,6 +2050,157 @@ function downloadCsv() {
   toast("Downloaded " + list.length + (list.length === 1 ? " row" : " rows"));
 }
 
+/* ---------- the report: any market view as a page to read, send or print ----------
+   Carried over from fedhoo's "Follow the Money". Every line is computed from the awards on screen by fixed rules; nothing here is written by AI.
+   Left out on purpose: fedhoo's opportunity score (weights dressed up as a rating), and the facts these fields can't support (set-asides, "new entrants").
+   Subcontracts are asked for when the report opens and the section only appears if USAspending has some. */
+const RESELLER = /CARAHSOFT|\bCDW\b|\bSHI\b|INSIGHT PUBLIC|DLT SOLUTIONS|IMMIX|THUNDERCAT|WORLD WIDE TECH|IRON BOW|RED RIVER|PRESIDIO|MYTHICS|EPLUS|FOUR POINTS|TD SYNNEX|INGRAM|\bFCN\b|V3GATE|AFFIGENT|GOVPLACE|SWISH DATA|MERLIN INTERNATIONAL|GOVSMART|WESTWIND/i;
+let wantReport = false, reportRun = 0;
+try { wantReport = new URLSearchParams(location.search).get("report") === "1"; } catch {}
+const monYear = s => { const m = /^(\d{4})-(\d{2})/.exec(s || ""); return m ? new Date(+m[1], +m[2] - 1, 1).toLocaleDateString("en-US", {month:"short", year:"numeric"}) : ""; };
+const reportUrl = () => { const u = shareUrl(); return u + (u.includes("?") ? "&" : "?") + "report=1"; };
+function reportData() {
+  const K = KINDS[f.kind], data = vizRows.filter(r => r.amount > 0 && r.kind === f.kind && (!f.bo || r.office === f.bo));
+  if (K.sub || data.length < 3) return null;
+  const q = parseKw(), total = data.reduce((t, r) => t + r.amount, 0), today = iso(new Date());
+  const c18 = new Date(); c18.setMonth(c18.getMonth() + 18); const cut = iso(c18), d90 = new Date(); d90.setDate(d90.getDate() - 90); const since = iso(d90);
+  const ags = agg(data, 0), offs = agg(data, 1), recs = agg(data, 2);
+  const ending = data.filter(r => r.endDate && r.endDate >= today && r.endDate <= cut).sort((a, b) => a.endDate < b.endDate ? -1 : a.endDate > b.endDate ? 1 : b.amount - a.amount);
+  const biggest = data.reduce((a, b) => b.amount > a.amount ? b : a);
+  const soonest = ending.find(r => r.amount >= 250000) || ending[0] || null;
+  const newest = data.filter(r => r.date && r.date >= since && r.date <= today).sort((a, b) => a.date < b.date ? 1 : -1)[0] || null;
+  const pm = new Map(); for (const r of data) { const k = svc(r) + "\u0001" + (r.vendor || r.recipient); pm.set(k, (pm.get(k) || 0) + r.amount); }
+  const pairs = [...pm.entries()].map(([k, v]) => { const [a, b] = k.split("\u0001"); return {a, b, v}; }).sort((x, y) => y.v - x.v);
+  const cm = new Map(); for (const r of data) if (r.naics) cm.set(r.naics, (cm.get(r.naics) || 0) + r.amount);
+  const cats = [...cm.entries()].sort((a, b) => b[1] - a[1]);
+  const what = q.canon || f.kw.trim(), who = f.recipient ? nice(f.recipientName || f.recipient) : "";
+  const where = nice(f.bo || f.office || (q.agencies[0] && q.agencies[0].name) || (f.agency ? optText("f-agency", f.agency) : ""));
+  const the = n => /^(Department|Office|National|Centers|Federal|Bureau|Defense|General|Social|Internal|Forest|Food|Veterans|Small|Environmental)\b/.test(n) ? "the " + n : n;
+  const title = who ? "Where " + who + " holds federal work" + (where ? " at " + the(where) : "")
+    : what ? "Who’s buying " + what + (where ? " at " + the(where) : "") + "?"
+    : where ? "What’s " + the(where) + " buying?" : "Federal " + K.label.toLowerCase() + ": who’s buying";
+  return {K, q, data, total, today, cut, ags, offs, recs, ending, expTotal: ending.reduce((t, r) => t + r.amount, 0), biggest, soonest, newest, pairs, cats, what, who, where, title,
+    labels: ["Agencies", "Offices", "Recipients"], buyer: r => nice(r.office || r.subAgency || r.agency)};
+}
+function reportMoves(d) {            // ranked by fixed rules from the awards in the report
+  const moves = [], m = new Map();
+  for (const r of d.ending) if (RESELLER.test(r.vendor || r.recipient)) m.set(r.vendor || r.recipient, (m.get(r.vendor || r.recipient) || 0) + r.amount);
+  const ch = [...m.entries()].sort((a, b) => b[1] - a[1])[0];
+  if (ch) moves.push(["Call " + nice(ch[0]) + ".", " They hold " + money(ch[1]) + " here that reaches its current end date within 18 months, so those renewal conversations are coming."]);
+  const top = d.offs.length > 1 ? d.offs[0] : d.ags[0];
+  if (top) moves.push(["Get in front of " + nice(top.name) + ".", " " + money(top.value) + " obligated so far, the biggest buyer in this view."]);
+  if (d.soonest) moves.push(["Watch " + nice(d.soonest.vendor || d.soonest.recipient).replace(/(s?)$/, (m, x) => x ? "s’" : "’s") + " " + money(d.soonest.amount) + " at " + d.buyer(d.soonest) + ".", " Its current period ends " + monYear(d.soonest.endDate) + " (" + fq(d.soonest.endDate).key + ")."]);
+  if (d.newest) moves.push(["Study the newest award: " + nice(d.newest.vendor || d.newest.recipient) + " at " + d.buyer(d.newest) + ".", " " + money(d.newest.amount) + " so far. New awards show what’s getting funded."]);
+  if (!ch && d.recs.length > 1) moves.push(["Talk to " + nice(d.recs[0].name) + ".", " The largest holder here, with " + money(d.recs[0].value) + ". A prime is a slow way in, but it’s a way in."]);
+  return moves.length < 2 ? [] : moves.slice(0, 5);
+}
+function reportFive(d) {
+  const picks = [], add = (r, why) => { if (r && !picks.some(p => p.r === r)) picks.push({r, why}); };
+  add(d.biggest, "The anchor. More has been obligated on this award than on any other here.");
+  add(d.soonest, "The clock. The next current period to end: an extension, an option year or your opening.");
+  add(d.newest, "The pulse. It started within the last 90 days, so it shows what’s getting funded now.");
+  add(d.data.filter(r => /licen[sc]|subscription|saas|renewal/i.test(r.description || "")).sort((a, b) => b.amount - a.amount)[0], "The recurring buy. License and subscription contracts get bought again on a cycle.");
+  const second = d.ags[1] && d.ags[1].name;
+  if (second) add(d.data.filter(r => svc(r) === second).sort((a, b) => b.amount - a.amount)[0], "The second front. The largest award at " + nice(second) + ", the number two buyer here.");
+  for (const r of [...d.data].sort((a, b) => b.amount - a.amount)) { if (picks.length >= 5) break; add(r, "One of the largest here. This is the incumbency you’d be selling against."); }
+  return picks.slice(0, 5);
+}
+function buildReport(d) {
+  const pct = v => (Math.round(v / d.total * 100) || "<1") + "%", K = d.K, many = (n, one, more) => n + " " + (n === 1 ? one : more);
+  const b = t => el("strong", {}, t), sec = (h, ...kids) => el("section", {}, el("h2", {}, h), ...kids.filter(Boolean));
+  const bars = (items, max) => el("ol", {class:"rbars"}, ...items.map(([label, amt, note, extra]) => el("li", {}, el("div", {class:"rl"}, el("span", {}, label), el("span", {class:"ra"}, money(amt) + (note ? ", " + note : ""))), el("div", {class:"rbar"}, el("i", {style:"width:" + Math.max(2, Math.round(amt / max * 100)) + "%"})), extra || null)));
+  const out = [];
+  // the short version
+  const lead = [];
+  lead.push(el("p", {}, b(money(d.total)), " has been obligated so far on the " + (f.mode === "market" ? many(d.data.length, "largest " + K.noun, "largest " + K.label.toLowerCase()) + " still running" : many(d.data.length, K.noun, K.label.toLowerCase()) + " in this view") +
+    ", across " + many(d.ags.length, "agency", "agencies") + " and " + many(d.recs.length, "recipient", "recipients") + ". That’s money committed to date: not one year’s spending, and not the ceiling."));
+  if (yearNow > 0 && f.mode !== "new") lead.push(el("p", {}, b(money(yearNow)), " was obligated in the last 12 months across every matching " + K.noun + ", not only the largest. Use that figure to size a year."));
+  if (d.recs.length > 3) { const top3 = d.recs.slice(0, 3).reduce((t, o) => t + o.value, 0), conc = Math.round(top3 / d.total * 100);
+    lead.push(el("p", {}, b(nice(d.recs[0].name)), " holds the most: " + money(d.recs[0].value) + ", " + pct(d.recs[0].value) + " of the money here. The top three recipients hold " + conc + "%. " +
+      (conc >= 60 ? "That’s concentrated, and the way in usually runs through one of them." : "That’s spread out, with room to win directly."))); }
+  if (d.expTotal > 0) lead.push(el("p", {}, b(money(d.expTotal)), ", " + pct(d.expTotal) + " of it, reaches its current end date within 18 months. Some of those will be extended and some will be recompeted."));
+  if (d.newest) lead.push(el("p", {}, "The newest award here started " + day(d.newest.date) + ": " + money(d.newest.amount) + " so far to ", b(nice(d.newest.vendor || d.newest.recipient)), " at " + d.buyer(d.newest) + "."));
+  { const now = new Date(), fyEnd = new Date(now.getFullYear() + (now.getMonth() >= 9 ? 1 : 0), 8, 30), days = Math.ceil((fyEnd - now) / 864e5);
+    if (days <= 150) lead.push(el("p", {}, "FY" + String(fyEnd.getFullYear()).slice(2) + " closes in " + days + " days.")); }
+  out.push(sec("The short version", ...lead));
+  // where the money flows
+  const flow = el("div", {class:"rflow", "aria-hidden":"true"});
+  out.push(sec("Where the money flows", el("p", {class:"rnote"}, "Agency on the left, " + (innerWidth <= 820 ? "" : "the buying office in the middle, ") + "the recipient on the right. Band width is dollars obligated to date."), flow,
+    d.pairs.length > 1 ? el("p", {class:"rnote"}, "The biggest single lines:") : null,
+    d.pairs.length > 1 ? bars(d.pairs.slice(0, 5).map(p => [nice(p.a) + " to " + nice(p.b), p.v, pct(p.v)]), d.pairs[0].v) : null));
+  // who holds the work
+  if (d.recs.length > 1) { const makers = (d.q.maker || makerOf(d.q.keywords)).split("|").filter(Boolean);
+    out.push(sec("Who holds the work", d.what ? el("p", {class:"rnote"}, "Most resale and marketplace buying never names the product, so read this as who to call, not as market share.") : null,
+      bars(d.recs.slice(0, 6).map(o => { const at = Object.keys(o.by).sort((x, y) => o.by[y] - o.by[x]).slice(0, 2).map(a => nice(a).replace(/^Department of (the )?/, ""));
+        const tag = makers.some(m => (nice(o.name).toLowerCase() + " ").startsWith(m)) ? "direct" : RESELLER.test(o.name) ? "reseller" : "";
+        return [nice(o.name) + (tag ? " (" + tag + ")" : ""), o.value, pct(o.value), el("p", {class:"rmeta"}, many(o.count, K.noun, K.label.toLowerCase()) + ", mostly at " + at.join(" and ") + ".")]; }), d.recs[0].value))); }
+  // what the money buys
+  if (d.cats.length > 1) out.push(sec("What the money buys", el("p", {class:"rnote"}, "By the industry code (NAICS) on each award. The biggest line is " + sentence(d.cats[0][0].replace(/^\d+\s*/, "")) + ", " + pct(d.cats[0][1]) + " of the dollars."),
+    bars(d.cats.slice(0, 6).map(([n, v]) => [sentence(n.replace(/^(\d+)\s*(.*)$/, "$2")) + " (" + (/^\d+/.exec(n) || [""])[0] + ")", v, pct(v)]), d.cats[0][1])));
+  // the next 18 months
+  { const items = (d.ending.filter(r => r.amount >= 250000).length >= 2 ? d.ending.filter(r => r.amount >= 250000) : d.ending).slice(0, 6);
+    if (items.length >= 2) out.push(sec("The next 18 months", el("p", {class:"rnote"}, "The next current periods to end, soonest first. An end date isn’t a recompete date: check each one."),
+      el("ol", {class:"rlist"}, ...items.map(r => el("li", {}, b(fq(r.endDate).key + ", " + monYear(r.endDate) + ": "), nice(r.vendor || r.recipient) + " at " + d.buyer(r) + ", " + money(r.amount) + " obligated to date. ",
+        el("a", {href:"https://www.usaspending.gov/award/" + encodeURIComponent(r.id), target:"_blank", rel:"noopener"}, "Record")))))); }
+  // five contracts
+  out.push(sec("This market in five contracts", el("ol", {class:"rfive"}, ...reportFive(d).map(p => el("li", {},
+    el("h3", {}, nice(p.r.vendor || p.r.recipient) + ", " + money(p.r.amount) + " obligated to date"),
+    el("p", {class:"rmeta"}, d.buyer(p.r) + (p.r.endDate ? ". Current period ends " + monYear(p.r.endDate) + " (" + fq(p.r.endDate).key + ")" : "") + ". " + (p.r.description ? sentence(String(p.r.description).slice(0, 110)) + (p.r.description.length > 110 ? "… " : ". ") : ""),
+      el("a", {href:"https://www.usaspending.gov/award/" + encodeURIComponent(p.r.id), target:"_blank", rel:"noopener"}, "Record")),
+    el("p", {}, p.why))))));
+  // subcontracts: filled in if USAspending has any for this search
+  const subs = el("section", {hidden:""}); out.push(subs);
+  // first moves
+  const moves = reportMoves(d);
+  if (moves.length) out.push(sec("First moves", el("p", {class:"rnote"}, "Picked from the awards above by fixed rules, not written by AI. Check each one before you build pipeline on it."),
+    el("ol", {class:"rlist"}, ...moves.map(([h, t]) => el("li", {}, b(h), t)))));
+  out.push(sec("How to read this", el("p", {class:"rnote"}, $("v-note").textContent.replace("listed below", "in this view").replace(/ Color shows the [^.]*\./, "") + " Data from USAspending.gov, read " + day(d.today) + ". It shows awards, not open solicitations; those are on SAM.gov.")));
+  return {nodes: out, flow, subs};
+}
+async function reportSubs(d, box, run) {
+  if (f.kind !== "contracts") return;
+  try {
+    const flt = filters(false); flt.award_type_codes = KINDS.subs.codes; flt.time_period = [period(true)];
+    const res = await awardSearch({filters: flt, fields: SUB_FIELDS, sort: "Sub-Award Amount", order: "desc", limit: 100, page: 1, subawards: true});
+    if (run !== reportRun) return;
+    const m = new Map(), names = new Set(); let total = 0, n = 0;
+    for (const r of res.results || []) { const amt = +r["Sub-Award Amount"] || 0, p = vendorOf(r["Prime Recipient Name"] || ""), s = vendorOf(r["Sub-Awardee Name"] || ""); if (!(amt > 0) || !p || !s || p === s) continue;
+      total += amt; n++; names.add(s); const k = p + "\u0001" + s; m.set(k, (m.get(k) || 0) + amt); }
+    if (n < 3) return;
+    const pairs = [...m.entries()].map(([k, v]) => { const [p, s] = k.split("\u0001"); return [nice(p) + " to " + nice(s), v, ""]; }).sort((a, b) => b[1] - a[1]).slice(0, 6);
+    box.replaceChildren(el("h2", {}, "How the work flows down"),
+      el("p", {class:"rnote"}, money(total) + " in " + n + " reported subcontracts matching this search in the past 12 months" + ((res.results || []).length >= 100 ? " (the 100 largest)" : "") + ", to " + names.size + (names.size === 1 ? " company" : " companies") + ". Primes don’t report every subcontract, so treat this as a floor."),
+      el("ol", {class:"rbars"}, ...pairs.map(([label, amt]) => el("li", {}, el("div", {class:"rl"}, el("span", {}, label), el("span", {class:"ra"}, money(amt))), el("div", {class:"rbar"}, el("i", {style:"width:" + Math.max(2, Math.round(amt / pairs[0][1] * 100)) + "%"}))))));
+    box.hidden = false;
+  } catch {}
+}
+function reportText() {            // the same report as plain text, for an email or a QBR doc
+  const L = [$("r-title").textContent, $("r-sub").textContent];
+  for (const s of $("r-body").children) { if (s.hidden) continue;
+    for (const n of s.children) {
+      if (n.tagName === "H2") L.push("", n.textContent.toUpperCase());
+      else if (n.tagName === "P") L.push(n.textContent);
+      else if (n.tagName === "OL") [...n.children].forEach((li, i) => { const kids = [...li.children].filter(c => !c.classList.contains("rbar")), blocks = kids.length && kids.every(c => /^(DIV|P|H3)$/.test(c.tagName));
+        const stop = t => { t = t.trim(); return /[.?!:…]$/.test(t) ? t : t + "."; };
+        L.push((i + 1) + ". " + (blocks ? kids.map(c => stop(c.classList.contains("rl") ? [...c.children].map(x => x.textContent).join(": ") : c.textContent)).join(" ") : li.textContent)); });
+    } }
+  L.push("", reportUrl());
+  return L.join("\n").replace(/ Record(?=[ .]|$)/gm, "").replace(/ +\./g, ".").replace(/\.{2,}/g, ".").replace(/[ \t]+\n/g, "\n");
+}
+function openReport() {
+  const d = reportData(), dlg = $("report"); if (!d) { toast("Not enough here for a report yet."); return; }
+  const run = ++reportRun, r = buildReport(d);
+  $("r-title").textContent = d.title; $("r-sub").textContent = describe(f) + ". USAspending.gov, " + day(d.today) + ".";
+  $("r-body").replaceChildren(...r.nodes);
+  const ask = $("r-ask"); ask.hidden = typeof askMark !== "function";
+  for (const n of dlg.parentNode.children) if (n !== dlg && n !== $("toast")) n.classList.add("np");
+  if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0;
+  drawFlow(r.flow, d.data, d.total, d.labels, false); r.flow.inert = true;      // a picture here: tapping it would change the search behind the report
+  if (!ask.hidden) ask.href = askMark("Here’s a federal market I’m looking at. What would you do first, and what should I verify before I chase it?\n\n" + reportText());
+  reportSubs(d, r.subs, run).then(() => { if (!ask.hidden && run === reportRun) ask.href = askMark("Here’s a federal market I’m looking at. What would you do first, and what should I verify before I chase it?\n\n" + reportText()); });
+  if (typeof track === "function") track("market_report_open");
+}
+
 /* ---------- wiring ---------- */
 function urlFor(x) {
   const q = new URLSearchParams();
@@ -2087,6 +2297,12 @@ $("nav-search").addEventListener("click", () => { view = "search"; render(); dra
 $("nav-terr").addEventListener("click", () => { view = "territory"; render(); window.scrollTo(0, 0); });
 $("btn-terr").addEventListener("click", setTerritory);
 $("v-save").addEventListener("click", setTerritory);
+$("v-report").addEventListener("click", openReport);
+$("r-close").addEventListener("click", () => $("report").close());
+$("report").addEventListener("close", () => { reportRun++; for (const n of $("report").parentNode.querySelectorAll(".np")) n.classList.remove("np"); });
+$("r-copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(reportText()); toast("Report copied"); } catch { toast("Couldn't copy the report."); } });
+$("r-link").addEventListener("click", async () => { try { await navigator.clipboard.writeText(reportUrl()); toast("Link copied. It opens this report, live."); } catch { toast("Couldn't copy. Copy the address bar instead."); } });
+$("r-print").addEventListener("click", () => window.print());
 $("v-share").addEventListener("click", async () => {
   const url = shareUrl(), title = document.title;
   try { if (navigator.share && matchMedia("(pointer:coarse)").matches) { await navigator.share({title, url}); return; } } catch (e) { if (e && e.name === "AbortError") return; }

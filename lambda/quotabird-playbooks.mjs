@@ -60,7 +60,7 @@ Coverage for an account follows the pipeline rule: what's left of the number div
 
 If the seller supplied half the information, say what's missing instead of writing around it. "You don't know where the money comes from yet. That's the first hole." A plan with holes named is more useful than a plan that looks complete.
 
-Research the seller should do, not the model: for a company, the annual report or 10-K; for an agency, the strategic plan, the budget justification, award history on USAspending, the AI use case inventory. Use it to ask better questions, not to pretend you know what's inside.`,
+Research the seller should do, not the model: for a company, the annual report or 10-K; for an agency, the strategic plan, the budget justification, award history (Market Check on this site pulls it from USAspending), the AI use case inventory. Use it to ask better questions, not to pretend you know what's inside.`,
 
   pipeline: `PIPELINE
 
@@ -104,7 +104,7 @@ Senior leaders (SES, general and flag officers) give you minutes. Lead with miss
 
 Rules worth naming as things to check, not to explain: CMMC for defense contractors handling CUI, Section 889, TAA on GSA.
 
-Public sources, for the seller to read: SAM.gov, USAspending.gov, the agency strategic plan and budget justification, a command's posture statement, the agency AI use case inventory. Use them to ask better questions. Never present what's in them as what's inside the agency today.`,
+Public sources, for the seller to read: SAM.gov, Market Check on this site for award history (it reads USAspending.gov), the agency strategic plan and budget justification, a command's posture statement, the agency AI use case inventory. Use them to ask better questions. Never present what's in them as what's inside the agency today.`,
 
   partner: `PARTNER
 

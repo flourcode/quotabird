@@ -655,5 +655,13 @@ export const CATALOG = [
    }
   ],
   "url": "/federal-readiness/"
+ },
+ {
+  "slug": "market",
+  "name": "Market Check",
+  "kind": "market",
+  "question": "Who's buying, and what's ending?",
+  "url": "/market/",
+  "desc": "Searches federal contract awards from USAspending.gov by product, company or agency. Shows which agencies and offices are buying, which companies hold the contracts, what was obligated in the last 12 months, and which contracts reach their end date soon. A seller can save an account, star target awards and copy a brief for a QBR."
  }
 ];
