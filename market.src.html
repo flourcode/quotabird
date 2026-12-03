@@ -2019,7 +2019,7 @@ function openDrawer(r) {
       srcId ? el("a", {href: SITE + "/award/" + encodeURIComponent(srcId), target:"_blank", rel:"noopener"}, r.prime ? "Prime award on USAspending.gov" : "Source record on USAspending.gov") : null,
       r.uei ? el("a", {href: "https://sam.gov/search/?keywords=" + encodeURIComponent(r.uei), target:"_blank", rel:"noopener"}, "Look up on SAM.gov") : null,
       r.recipient ? el("a", {href: "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&type=10-K&company=" + encodeURIComponent(r.recipient.replace(/[,.]/g, "")), target:"_blank", rel:"noopener"}, "SEC filings") : null,
-      ...(r.recipient ? liLinks(nice(r.recipient)).map((a, i) => (a.textContent = (i ? "Jobs" : "People") + " on LinkedIn", a)) : []),
+      ...(r.recipient ? liLinks(nice(r.vendor || r.recipient)).map((a, i) => (a.textContent = (i ? "Jobs" : "People") + " on LinkedIn", a)) : []),
       r.recipientId ? el("a", {href: SITE + "/recipient/" + encodeURIComponent(r.recipientId) + "/latest", target:"_blank", rel:"noopener"}, "Recipient page") : null));
   const d = $("drawer"); if (!d.open) d.showModal(); d.scrollTop = 0;
 

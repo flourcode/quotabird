@@ -839,3 +839,8 @@ Decision: none of the outside "convert visitors" recommendations for now (deal s
 - Revenue line carries a green up or red down triangle (`.trend`, tokens `--good`/`--bad`, defined in index.html and in port.py's host block for light and dark). The words "up/down N%" stay, so colour is never the only signal.
 - `liLinks(name)` (from govhoo/fedhoo, improved): People and Jobs on LinkedIn using the short company name plus what was searched (product, else agency for People only). Shown on every row of "Who holds contracts", on each SEC company, and in the award drawer. SEC link labels shortened so they fit two or three to a line on a phone.
 - Fixed a stray "null" under "Who holds contracts" when there were four or fewer companies.
+
+## Dec 3: company-check.console.js
+
+- Live check for the SEC section, trend arrows and LinkedIn links: 23 searches through the real page in a pop-up (same method as market-sweep). Output in `window.QB_COMPANY`. It lists every holder and top recipient per case so missed or wrong company matches can be spotted by eye.
+- Its dry run on mock data caught one bug, fixed: the award detail panel searched LinkedIn for the legal name; it now uses the short name.
