@@ -844,3 +844,9 @@ Decision: none of the outside "convert visitors" recommendations for now (deal s
 
 - Live check for the SEC section, trend arrows and LinkedIn links: 23 searches through the real page in a pop-up (same method as market-sweep). Output in `window.QB_COMPANY`. It lists every holder and top recipient per case so missed or wrong company matches can be spotted by eye.
 - Its dry run on mock data caught one bug, fixed: the award detail panel searched LinkedIn for the legal name; it now uses the short name.
+
+## Dec 3: first live run of company-check (22 OK, 1 SUSPECT, 0 FAIL) and what it led to
+
+- The SUSPECT is "zscaler at Veterans Affairs": zero awards on live data, so nothing to check. Not a feature bug.
+- Fixed from reading the results: a search word that is itself a public company now lists it ("pure storage" shows Everpure, formerly Pure Storage; skips box, elastic, intel-as-plain-word is left to the entity table); Jobs links quote a multi-word product ("Amazon Web Services"); LinkedIn names drop endings nobody uses (USG, Enterprises, Government Services, Marketing, Holdings); Dynetics, QTC and Gibbs and Cox map to Leidos, "ICF" to ICF International; a one-company view of a subsidiary says "X reports inside it".
+- Still to do by hand: click the six sample links the script prints.

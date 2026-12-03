@@ -27,7 +27,7 @@
     { n: 'aws', q: { kw: 'aws' }, has: ['Amazon'] },
     { n: 'azure', q: { kw: 'azure' }, has: ['Microsoft'] },
     { n: 'palantir', q: { kw: 'palantir' }, has: ['Palantir'], term: 'palantir' },
-    { n: 'pure storage (renamed Everpure)', q: { kw: 'pure storage' }, any: true },
+    { n: 'pure storage (renamed Everpure)', q: { kw: 'pure storage' }, has: ['Everpure'], why: { Everpure: /formerly Pure Storage/ }, term: 'pure storage' },
     { n: 'crowdstrike', q: { kw: 'crowdstrike' }, has: ['CrowdStrike'] },
     { n: 'cloud (a plain word)', q: { kw: 'cloud' }, any: true, term: 'cloud', rep: true },
     { n: 'cybersecurity', q: { kw: 'cybersecurity' }, any: true },
@@ -112,11 +112,12 @@
       const row = { who, people: p ? kwOf(p.href) : '', jobs: j ? kwOf(j.href) : '' }; out.push(row);
       if (!p || !j) { flags.push('FAIL: "' + who + '" has no People or Jobs link'); continue; }
       if (!/^https:\/\/www\.linkedin\.com\/search\/results\/people\/\?keywords=/.test(p.href) || !/^https:\/\/www\.linkedin\.com\/jobs\/search\/\?keywords=/.test(j.href)) flags.push('FAIL: "' + who + '" LinkedIn address looks wrong: ' + p.href.slice(0, 90));
-      if (!row.people.startsWith('"' + who + '"') || !row.jobs.startsWith('"' + who + '"')) flags.push('FAIL: "' + who + '" links search for something else: ' + row.people + ' / ' + row.jobs);
+      const short = who.replace(/ (USG|Enterprises|Government Services|Marketing|Holdings)$/i, '');
+      if (!row.people.startsWith('"' + short + '"') || !row.jobs.startsWith('"' + short + '"')) flags.push('FAIL: "' + who + '" links search for something else: ' + row.people + ' / ' + row.jobs);
       if (LEGAL.test(who)) flags.push('SUSPECT: "' + who + '" still carries its legal ending, so LinkedIn will find fewer people');
       const inName = t => who.toLowerCase().includes(t.toLowerCase());
       if (c.term && !inName(c.term)) { if (!row.people.toLowerCase().includes('"' + c.term + '"')) flags.push('FAIL: People for "' + who + '" should add ' + c.term + ': ' + row.people);
-        if (!row.jobs.toLowerCase().endsWith(' ' + c.term)) flags.push('FAIL: Jobs for "' + who + '" should add ' + c.term + ': ' + row.jobs); }
+        if (!row.jobs.toLowerCase().endsWith(' ' + (/\s/.test(c.term) ? '"' + c.term + '"' : c.term))) flags.push('FAIL: Jobs for "' + who + '" should add ' + c.term + ': ' + row.jobs); }
       if (c.peopleTerm) { if (!row.people.includes('"' + c.peopleTerm + '"')) flags.push('FAIL: People for "' + who + '" should add ' + c.peopleTerm + ': ' + row.people);
         if (row.jobs !== '"' + who + '"') flags.push('FAIL: Jobs for "' + who + '" should be the company alone: ' + row.jobs); }
     }
