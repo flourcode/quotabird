@@ -833,3 +833,9 @@ Decision: none of the outside "convert visitors" recommendations for now (deal s
 - Mark ran `sec-numbers.console.js`: all 85 companies came back with usable revenue. `sec-rev.py <output.json>` turns that output into `const SEC_REV = {...}` (paste it over the one in `/home/claude/index.html`). Shown as "Revenue $2.78B in the quarter to September 30, 2026, down 4% on a year earlier." on the page and in the report. Full year is shown instead when the annual report is the newest filing.
 - Refresh each quarter: run the console script, run sec-rev.py, replace the constant, rebuild. The line carries its own date, and sec-rev.py drops any company whose newest figure is over 8 months old.
 - Backlog (RevenueRemainingPerformanceObligation) is NOT shown: 70 of 85 report it but it means different things per company (Maximus $280M against $5.2B revenue, Boeing 8x revenue, Akamai and Oracle jump several-fold between quarters, Mercury has a units error). It stays as a "what to read for" item.
+
+## Dec 3 (late): trend arrows, LinkedIn people and jobs
+
+- Revenue line carries a green up or red down triangle (`.trend`, tokens `--good`/`--bad`, defined in index.html and in port.py's host block for light and dark). The words "up/down N%" stay, so colour is never the only signal.
+- `liLinks(name)` (from govhoo/fedhoo, improved): People and Jobs on LinkedIn using the short company name plus what was searched (product, else agency for People only). Shown on every row of "Who holds contracts", on each SEC company, and in the award drawer. SEC link labels shortened so they fit two or three to a line on a phone.
+- Fixed a stray "null" under "Who holds contracts" when there were four or fewer companies.
