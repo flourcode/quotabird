@@ -800,3 +800,36 @@ Polish in 3.2.2, from reading the answers:
 - The Deal Check nudge was too loose (it appeared on "Is September really when federal deals close?"). Narrowed to one specific deal. Deal Check and Rep Check buttons now read "Five questions" instead of "Run your numbers".
 - The button search no longer takes generic words ("SaaS").
 Check script: "leverage" removed from the banned phrases (it's a normal noun); new rules for spelled-out money, controls that don't exist, and follow-up chips that ask the person a question.
+
+## Dec 3: Federal GTM is easier to find
+
+Decision: none of the outside "convert visitors" recommendations for now (deal stories, a Readiness Check brief, a paid review). Only expose the existing `/federal/` page. Before this it was linked from two places: one sentence on Work with Mark and the Readiness Check.
+- Header: "Federal GTM" between Market and Tools (desktop and tablet; underlined when you're on it).
+- Phone: in the Tools menu's footer row.
+- Footer nav on every page.
+
+## Dec 3: SEC filings in Market Check ("What they tell their investors")
+
+- Carried over from fedmo without a server. `SEC_CO` in `/home/claude/index.html` is fedmo's hand-kept table (88 companies: SEC number, filing name, ticker, award-data names; product names dropped). `secOf(name)` matches strictly: exact name, or a known name followed only by generic corporate words ("Dell Federal Systems" yes, "Box Elder County" and "Leidos Biomedical Research" no).
+- `secIn(data)` picks up to five: the company searched, the product's maker, then public companies among the top eight holders. Subsidiaries say "X reports inside it".
+- Links are EDGAR's own filtered lists per company (10-K, 10-Q, 8-K), so nothing goes stale. Earnings calls aren't SEC filings; the earnings release is in the 8-K list and the call link is a web search, labelled as one.
+- Section `#sec` on the search view (contracts and IDVs only) and a matching section in the report. "What to read for" is collapsed by default.
+- `SEC_FYE` is empty until `edgar-check.console.js` is run on a data.sec.gov page; it verifies every SEC number and returns fiscal year ends and foreign filers (20-F). Fill `SEC_FYE` as `{cik: {month: 1-12, annual: "20-F"}}` and the "Fiscal year ends in" line and 20-F/6-K links turn on.
+- Not verified yet: the 88 SEC numbers themselves (copied from fedmo), and the section on live data.
+
+## Dec 3 (later): SEC numbers verified
+
+- Mark ran `edgar-check.console.js`: 88 checked, 0 wrong numbers. `SEC_FYE` is now filled (52/53-week years that end Jan 1-3, Oct 2, Nov 1 are mapped back a month; CACI set to June by hand because the SEC's field says December but the 10-K is filed every August).
+- Table is now 85: Splunk folded into Cisco and Confluent into IBM (neither files on its own any more; shown as "owns Splunk"), BAE Systems removed (the parent files no annual report with the SEC). Tickers: AECOM is ACM, V2X is VVX, Pure Storage is now Everpure (P), shown "formerly Pure Storage".
+- Rerun the check a couple of times a year; mergers and renames are what go stale.
+
+## Dec 3 (evening): stock and news links; SEC revenue data test
+
+- Decision: no on-page share price or headlines (needs a daily fetch and a source that allows republishing). Instead the ticker pill links to the Yahoo Finance quote page ("GD stock") and each company gets a "Recent news" link (Google News search: "<name>" federal OR government).
+- `sec-numbers.console.js` (run on a data.sec.gov page) tests whether SEC XBRL data is clean enough to show revenue, growth and remaining performance obligation per company. Nothing is built on it yet; wait for Mark's output, then decide.
+
+## Dec 3 (night): revenue and growth per company, from the SEC
+
+- Mark ran `sec-numbers.console.js`: all 85 companies came back with usable revenue. `sec-rev.py <output.json>` turns that output into `const SEC_REV = {...}` (paste it over the one in `/home/claude/index.html`). Shown as "Revenue $2.78B in the quarter to September 30, 2026, down 4% on a year earlier." on the page and in the report. Full year is shown instead when the annual report is the newest filing.
+- Refresh each quarter: run the console script, run sec-rev.py, replace the constant, rebuild. The line carries its own date, and sec-rev.py drops any company whose newest figure is over 8 months old.
+- Backlog (RevenueRemainingPerformanceObligation) is NOT shown: 70 of 85 report it but it means different things per company (Maximus $280M against $5.2B revenue, Boeing 8x revenue, Akamai and Oracle jump several-fold between quarters, Mercury has a units error). It stays as a "what to read for" item.

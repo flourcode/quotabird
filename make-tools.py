@@ -59,7 +59,7 @@ def menu(current):
     col = lambda gs: '<div class="menu-col">' + ''.join(f'<div class="menu-g"><div class="menu-group">{g}</div>{"".join(groups[g])}</div>' for g in gs) + '</div>'
     wide_html = ''
     # phones only (the desktop bar has Field Notes and About): Field Kits is already the top row, and Sales Math is on /tools/ and in the footer
-    foot = '<div class="menu-foot"><a href="/tools/">All tools</a><a href="/notes/">Field Notes</a><a href="/about/">About</a><a href="/work-with-mark/">Work with Mark</a></div>'
+    foot = '<div class="menu-foot"><a href="/federal/">Federal GTM</a><a href="/tools/">All tools</a><a href="/notes/">Field Notes</a><a href="/about/">About</a><a href="/work-with-mark/">Work with Mark</a></div>'
     kit = '<a class="menu-kit" href="/kits/"><span class="pill">Free</span>The Field Kits (PDF)</a>'
     return f'<details class="menu"><summary><span class="chip">Tools ▾</span></summary><div class="menu-list">{kit}{col(left)}{col(right)}{foot}</div></details>'
 
@@ -2896,7 +2896,7 @@ _how = note_head('How to use Market Check', 'A worked example in ten steps: from
   <p>Under the chart, <strong>Who holds contracts that name</strong> your product ranks the companies carrying it, with the agencies each one sells into. The maker is tagged <strong>Direct</strong>. Most resale and marketplace buying never names the product, so read this as who to call, not as market share.</p>
 
   <h2>3. Follow the money</h2>
-  <p>The chart opens on <strong>Money flow</strong>: agencies on the left, the buying offices in the middle, the companies on the right, so you can see which office funds which company. Tap an agency or an office to go inside it. Switch to <strong>Treemap</strong> to see the same money as blocks; inside one agency the colors show its buying offices, and one level further the companies. <strong>By office</strong> and <strong>By recipient</strong> regroup the same contracts. <strong>Read the report</strong> turns whatever view you're on into a page you can read, copy, link to or print: the short version, who holds the work, what ends in the next 18 months, five contracts that tell the story and a few first moves.</p>
+  <p>The chart opens on <strong>Money flow</strong>: agencies on the left, the buying offices in the middle, the companies on the right, so you can see which office funds which company. Tap an agency or an office to go inside it. Switch to <strong>Treemap</strong> to see the same money as blocks; inside one agency the colors show its buying offices, and one level further the companies. <strong>By office</strong> and <strong>By recipient</strong> regroup the same contracts. <strong>Read the report</strong> turns whatever view you're on into a page you can read, copy, link to or print: the short version, who holds the work, what ends in the next 18 months, five contracts that tell the story and a few first moves. When the companies in a view are publicly traded, <strong>What they tell their investors</strong> links to each one's annual report, quarterly report and earnings releases on SEC.gov, with a short list of what to read for.</p>
 
   <h2>4. Save it as an account</h2>
   <p>Tap <strong>Save as an account</strong>. An account is any mix of what you sell, a partner and a place: "AWS through GDIT at HHS" is one account, and so is "Zscaler at DoD". Keep as many as you carry. <strong>All accounts</strong> puts them on one screen, which is the view for a manager with several teams or partners.</p>
@@ -3195,6 +3195,7 @@ def header(path):
     <nav class="topnav" aria-label="Site">
       <a class="chip chip-ask{' current' if path.startswith('ask-mark/') else ''}" href="{ask}"{' aria-current="page"' if path.startswith('ask-mark/') else ''}>Ask Mark</a>
       <a class="toplink" href="/market/"{' aria-current="page"' if path.startswith('market/') else ''}>Market</a>
+      <a class="toplink" href="/federal/"{' aria-current="page"' if path.startswith('federal/') else ''}>Federal GTM</a>
       {menu(current_of(path) if not path.startswith(('notes/', 'math/', 'kit/', 'leader/', 'seller/', 'kits/', 'stuff/', 'how-quotas-get-built/', 'shorts/', 'quota-by-the-numbers/', 'methodology/', 'privacy/', 'work-with-mark/', 'federal/', 'ask-mark/', 'tools/')) else '/' + path.split('/')[0] + '/')}
       <a class="toplink" href="/about/"{' aria-current="page"' if path.startswith('about/') else ''}>About</a>
     </nav>
@@ -3205,7 +3206,7 @@ def chrome(path):
     if 'rel="preload" href="/inter.woff2"' not in s:
         s = s.replace('<meta name="viewport"', '<link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin>\n<meta name="viewport"', 1)
     s = re.sub(r'<header class="appbar">.*?</header>', lambda m: header(path), s, count=1, flags=re.S)
-    nav = f'<p class="foot-nav"><a href="/ask-mark/">Ask Mark</a><a href="/market/">Market</a><a href="/market/how/">How to use Market Check</a><a href="/tools/">Tools</a><a href="/notes/">Field Notes</a><a href="/about/">About</a><a href="/work-with-mark/">Work with Mark</a><a href="/privacy/">Privacy</a></p>'
+    nav = f'<p class="foot-nav"><a href="/ask-mark/">Ask Mark</a><a href="/market/">Market</a><a href="/market/how/">How to use Market Check</a><a href="/tools/">Tools</a><a href="/notes/">Field Notes</a><a href="/about/">About</a><a href="/federal/">Federal GTM</a><a href="/work-with-mark/">Work with Mark</a><a href="/privacy/">Privacy</a></p>'
     s = re.sub(r'\s*<p class="foot-nav">.*?</p>', '', s, count=1, flags=re.S)          # the footer nav is regenerated every build, so every page matches
     s = s.replace('<footer class="sitefoot">', '<footer class="sitefoot">\n  ' + nav, 1)
     # one contact line in every footer, for questions and security issues
