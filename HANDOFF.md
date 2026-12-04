@@ -914,3 +914,7 @@ Backups: `/home/claude/index.v32.html`. Live check: `changes-check.console.js` (
 
 - Mark ran the check on `/market/?company=Amazon Web Services`, not `?kw=AWS`, so most "problems" are the company view compared with the product search. What it does confirm live: the payer change is deployed (note text, Navy $236M by payer vs $197M by signer); no contract lacks a payer (0 of 138), so the signer fallback is never used for AWS; the funding filter returns only Navy-paid rows (24, 10 of them signed elsewhere); the acronym fix adds the two expected contracts ($58.5M, total $2.91B); primes data is 49 subcontracts, $138M, 17 primes, no duplicates.
 - The primes card was hidden on company views by design. Extended: a company view now shows which primes pay THAT company as a subcontractor (needle = the company's short name; the recipient filter is removed from the subaward request). Product searches unchanged.
+
+## Dec 4: report section order
+
+- In "Read the report", "How the work flows down" and "First moves" now come directly after "Who holds the work" (before "What they tell their investors"), for every search. First moves' note says "the awards in this report" since some are now below it. Backup `/home/claude/index.v34.html`.

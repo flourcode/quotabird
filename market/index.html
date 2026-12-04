@@ -2330,6 +2330,12 @@ function buildReport(d) {
       bars(d.recs.slice(0, 6).map(o => { const at = Object.keys(o.by).sort((x, y) => o.by[y] - o.by[x]).slice(0, 2).map(a => nice(a).replace(/^Department of (the )?/, ""));
         const tag = makers.some(m => (nice(o.name).toLowerCase() + " ").startsWith(m)) ? "direct" : RESELLER.test(o.name) ? "reseller" : "";
         return [nice(o.name) + (tag ? " (" + tag + ")" : ""), o.value, pct(o.value), el("p", {class:"rmeta"}, many(o.count, K.noun, K.label.toLowerCase()) + ", mostly at " + at.join(" and ") + ".")]; }), d.recs[0].value))); }
+  // straight after who holds the work: how it flows down to subcontractors (filled in if USAspending has any for this search), then what to do about it
+  const subs = el("section", {hidden:""}); out.push(subs);
+  // first moves
+  const moves = reportMoves(d);
+  if (moves.length) out.push(sec("First moves", el("p", {class:"rnote"}, "Picked from the awards in this report by fixed rules, not written by AI. Check each one before you build pipeline on it."),
+    el("ol", {class:"rlist"}, ...moves.map(([h, t]) => el("li", {}, b(h), t)))));
   // their own numbers: the public companies in the view
   { const cos = secIn(d.data); if (cos.length && ["contracts", "idvs"].includes(f.kind)) out.push(sec("What they tell their investors",
       el("p", {class:"rnote"}, "Publicly traded, so they report to the SEC. Read the annual report for how much of their revenue is government, their funded backlog and the contracts they name."),
@@ -2348,12 +2354,6 @@ function buildReport(d) {
     el("p", {class:"rmeta"}, d.buyer(p.r) + (p.r.endDate ? ". Current period ends " + monYear(p.r.endDate) + " (" + fq(p.r.endDate).key + ")" : "") + ". " + (p.r.description ? sentence(String(p.r.description).slice(0, 110)) + (p.r.description.length > 110 ? "… " : ". ") : ""),
       el("a", {href:"https://www.usaspending.gov/award/" + encodeURIComponent(p.r.id), target:"_blank", rel:"noopener"}, "Record")),
     el("p", {}, p.why))))));
-  // subcontracts: filled in if USAspending has any for this search
-  const subs = el("section", {hidden:""}); out.push(subs);
-  // first moves
-  const moves = reportMoves(d);
-  if (moves.length) out.push(sec("First moves", el("p", {class:"rnote"}, "Picked from the awards above by fixed rules, not written by AI. Check each one before you build pipeline on it."),
-    el("ol", {class:"rlist"}, ...moves.map(([h, t]) => el("li", {}, b(h), t)))));
   out.push(sec("How to read this", el("p", {class:"rnote"}, $("v-note").textContent.replace("listed below", "in this view").replace(/ Color shows the [^.]*\./, "") + " Data from USAspending.gov, read " + day(d.today) + ". It shows awards, not open solicitations; those are on SAM.gov.")));
   return {nodes: out, flow, subs};
 }
