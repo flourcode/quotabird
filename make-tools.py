@@ -1011,9 +1011,20 @@ def shorts_strip():
 # The home page source lives in home.src.html; this fills in the note list and build stamp.
 # The home page's example market: market-snapshot.json, made by running market-snapshot.console.js in a browser console.
 # Without the file the home page shows the search box alone; nothing made up is ever shown.
-try: _market = json.dumps(json.load(open('market-snapshot.json', encoding='utf-8')), separators=(',', ':')).replace('</', '<\\/')
+# Only WHAT to ask for goes into the page (label, keywords, industry codes). The figures are always fetched live in the visitor's browser:
+# the rows in market-snapshot.json are a record of what the search returned when it was tuned, never shown.
+try: _market = json.dumps({'markets': [{k: m[k] for k in ('label', 'kw', 'what', 'naics', 'naicsLabel') if k in m} for m in json.load(open('market-snapshot.json', encoding='utf-8')).get('markets', [])]}, separators=(',', ':')).replace('</', '<\\/')
 except FileNotFoundError: _market = 'null'
-home = open('home.src.html').read().replace('__MARKET__', _market).replace('__NOTES__', home_notes()).replace('__NOTECOUNT__', str(len(NOTES))).replace('__BUILD__', BUILD).replace('<!--shorts-->', shorts_strip())
+# The public-company table for the home page's five answers: one source, Market Check's own constants in market.src.html.
+def _sec_table():
+    src = open('market.src.html', encoding='utf-8').read()
+    def const(name):
+        m = re.search(r'const ' + name + r' = (.*?);(?:\s*//[^\n]*)?\n', src)
+        return json.loads(re.sub(r'\bmonth:', '"month":', m.group(1))) if m else None
+    co, rev, fye = const('SEC_CO'), const('SEC_REV') or {}, const('SEC_FYE') or {}
+    if not co: return '[]'
+    return json.dumps([[c, d, t, n, rev.get(c), (fye.get(c) or {}).get('month')] for c, d, t, n in co], separators=(',', ':')).replace('</', '<\\/')
+home = open('home.src.html').read().replace('__SEC__', _sec_table()).replace('__MARKET__', _market).replace('__NOTES__', home_notes()).replace('__NOTECOUNT__', str(len(NOTES))).replace('__BUILD__', BUILD).replace('<!--shorts-->', shorts_strip())
 open('index.html', 'w').write(home)
 # /tools/: every calculator and check, the shelves that used to be the home page (Ask Mark is the front door now)
 os.makedirs('tools', exist_ok=True)

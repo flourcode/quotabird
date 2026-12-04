@@ -850,3 +850,19 @@ Decision: none of the outside "convert visitors" recommendations for now (deal s
 - The SUSPECT is "zscaler at Veterans Affairs": zero awards on live data, so nothing to check. Not a feature bug.
 - Fixed from reading the results: a search word that is itself a public company now lists it ("pure storage" shows Everpure, formerly Pure Storage; skips box, elastic, intel-as-plain-word is left to the entity table); Jobs links quote a multi-word product ("Amazon Web Services"); LinkedIn names drop endings nobody uses (USG, Enterprises, Government Services, Marketing, Holdings); Dynetics, QTC and Gibbs and Cox map to Leidos, "ICF" to ICF International; a one-company view of a subsidiary says "X reports inside it".
 - Still to do by hand: click the six sample links the script prints.
+
+## Dec 4: new home page (shared fold + "One product, five answers")
+
+- Mocked first as a Design canvas, then built in `home.src.html` (backup `/home/claude/home.v27.src.html`).
+- **Fold:** `.hero2` grid. Left `.hero-ask` (tagline, h1, intro, chat, all unchanged); right `#market` card with the money flow. Two columns from 1040px (`.wrap.wide.home` widens to 1320px there); stacked below that, where the flow's top edge shows under the chat on a phone. The flow now picks 2 or 3 columns from its own width (`tree.clientWidth < 600`), not the window's.
+- **`#five`:** a second script draws five rows for AWS: who has the money, who holds it, what ends in 18 months, the public companies' revenue/trend/filings, People and Jobs on LinkedIn; then "Read the report" (`/market/?kw=AWS&report=1`) and "Ask Mark what he'd do" (prefills the chat). Data: `SNAP.product` from market-snapshot.json when present (the console script now saves it), else one live request (100 largest matches for AWS / Amazon Web Services, whole-word filter, active only), cached for the visit. If USAspending doesn't answer: one line and a link, no empty boxes.
+- **Deliberate change from the mock:** typing a product goes to Market Check; it does not redraw the home page. One search engine, one set of numbers.
+- `__SEC__` is filled by make-tools.py from the SEC_CO / SEC_REV / SEC_FYE constants in market.src.html, so the home page and Market Check share one company table.
+- Calculators are now one row of pills (`__TOOLS__` no longer used on the home page). FAQ and Made by Mark unchanged.
+- Tested with mock data at 1440, 1024 and 390 wide, and with USAspending unreachable. Not yet seen on live data.
+
+## Dec 4 (later): home page is live-only
+
+- Mark's rule: always live, no static or placeholder figures. make-tools.py now puts only each market's settings (label, keywords, industry codes) into the page; the rows in market-snapshot.json are never shipped. The money flow shows a loading block until USAspending answers, then draws; on failure it says "No answer" with a Try again button. The five answers were already able to run live and now only do. Today's result is kept for the visit (sessionStorage) so switching tabs doesn't ask twice.
+- Still not live, by nature: SEC revenue and fiscal year ends (quarterly table, each line dated), and the "Yours" tab for someone with a saved account (their own last Market Check visit, labelled as such).
+- market-snapshot.console.js is back to its earlier form; it is now only a tuning and checking tool.
