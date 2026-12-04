@@ -612,6 +612,7 @@ input.blank::placeholder{color:var(--mut);opacity:1}
 
     <section class="take" id="take" aria-label="Quick take" hidden></section>
     <section class="chan" id="chan" aria-label="Who carries it" hidden></section>
+    <section class="chan" id="primes" aria-label="Primes that pay this company" hidden></section>
     <section class="chan sec" id="sec" aria-label="SEC filings" hidden></section>
     <section class="terr" id="terr" aria-label="Your accounts" hidden></section>
 
@@ -755,7 +756,12 @@ function vendorOf(raw) {            // one name per company, so the same vendor'
   for (const [pre, canon] of FAMILY) if (n === pre || n.startsWith(pre + " ") || n.startsWith(pre + ",")) { n = canon; break; }
   return vmemo[raw] = n || raw;
 }
-const BASE_FIELDS = ["Award ID","Recipient Name","Recipient UEI","Recipient Location","Awarding Agency","Awarding Sub Agency","Awarding Office","Description","recipient_id","generated_internal_id"];
+const BASE_FIELDS = ["Award ID","Recipient Name","Recipient UEI","Recipient Location","Awarding Agency","Awarding Sub Agency","Funding Agency","Funding Sub Agency","Awarding Office","Description","recipient_id","generated_internal_id"];
+/* Follow the money: a contract belongs to the agency that PAYS for it, which isn't always the one that signed it (DISA signs JWCC cloud orders the
+   Navy and Air Force pay for). Charts, groupings and the agency filter all use the payer; the signer is kept and shown where it differs.
+   A contract with no payer on record falls back to its signer. PAYER turns off for the visit if USAspending ever refuses the two funding columns. */
+let PAYER = true;
+const ACR_NAICS = ["5415", "5182", "5112", "5132", "5191", "3341"];      // computer services, hosting, software publishers (old and new code), other information services, computer hardware
 const STATES = {AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",CT:"Connecticut",DE:"Delaware",DC:"District of Columbia",FL:"Florida",GA:"Georgia",HI:"Hawaii",ID:"Idaho",IL:"Illinois",IN:"Indiana",IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",MA:"Massachusetts",MI:"Michigan",MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",NE:"Nebraska",NV:"Nevada",NH:"New Hampshire",NJ:"New Jersey",NM:"New Mexico",NY:"New York",NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",PR:"Puerto Rico",RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",VT:"Vermont",VA:"Virginia",WA:"Washington",WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming"};
 const NAICS = [["5415","IT and software services"],["5415,5182,5112","IT, hosting and software"],["5415,5417,5416,5182,5112","technology, R&D and consulting"],["5415,5416,5112","IT, consulting and software"],["5182","hosting and data processing"],["5112","software publishers"],["5416","consulting"],["5413","engineering and architecture"],["5417","R&D"],["54","all professional services"],["23","construction"],["31","manufacturing (food, textiles)"],["32","manufacturing (chemicals, materials)"],["33","manufacturing (metal, machinery, electronics)"],["42","wholesale"],["48","transportation"],["51","information and telecom"],["52","finance and insurance"],["56","facilities and admin support"],["5616","security services"],["5617","janitorial and landscaping"],["61","education and training"],["62","health care"],["72","lodging and food service"],["81","repair and maintenance"]];
 const STARTS = [
@@ -959,10 +965,17 @@ async function api(path, body, signal) {
   }
 }
 let noOffice = false;
-async function awardSearch(body, signal) {      // "Awarding Office" is the one field outside the published contract; drop it if the API ever refuses it
-  const send = () => api("/search/spending_by_award/", noOffice ? {...body, fields: body.fields.filter(x => x !== "Awarding Office")} : body, signal);
+async function awardSearch(body, signal) {      // "Awarding Office" is outside the published contract and the funding columns are newer here: drop either if the API ever refuses it
+  const isF = x => x === "Funding Agency" || x === "Funding Sub Agency";
+  const send = () => api("/search/spending_by_award/", {...body, fields: body.fields.filter(x => !(noOffice && x === "Awarding Office") && !(!PAYER && isF(x)))}, signal);
   try { return await send(); }
-  catch (e) { if (!noOffice && (e.status === 400 || e.status === 422) && body.fields.includes("Awarding Office")) { noOffice = true; return send(); } throw e; }
+  catch (e) {
+    if (e.status !== 400 && e.status !== 422) throw e;
+    const hasF = PAYER && body.fields.some(isF), hasO = !noOffice && body.fields.includes("Awarding Office");
+    if (!hasF && !hasO) throw e;
+    if (hasF) { PAYER = false; try { return await send(); } catch (e2) { if (!hasO || (e2.status !== 400 && e2.status !== 422)) throw e2; PAYER = true; } }
+    noOffice = true; try { return await send(); } catch (e3) { if (!hasF || (e3.status !== 400 && e3.status !== 422)) throw e3; PAYER = false; return send(); }
+  }
 }
 /* What sellers type, and what contracts say. The rules come from fedmo and fedhoo:
    search the long form of a name; never trust a short acronym on its own, because USAspending matches it inside other words;
@@ -1070,6 +1083,11 @@ function period(sub) {
   if (!sub) p.date_type = "new_awards_only";     // subaward search has no "new awards only" date type
   return p;
 }
+function payerOf(r) {             // {agency, subAgency} = who pays; signedBy = the signing office, only when it's someone else
+  const sa = r["Awarding Agency"] || "", ss = r["Awarding Sub Agency"] || "", fa = PAYER ? r["Funding Agency"] || "" : "", fs = PAYER ? r["Funding Sub Agency"] || "" : "";
+  if (!fa) return {agency: sa, subAgency: ss, signedBy: ""};
+  return {agency: fa, subAgency: fs, signedBy: (ss || sa) && (ss || sa) !== (fs || fa) ? ss || sa : ""};
+}
 function filters(withKind) {
   const q = parseKw(), sub = withKind && !!KINDS[f.kind].sub;
   const x = {time_period: [period(sub)]};
@@ -1081,7 +1099,7 @@ function filters(withKind) {
   else if (TERR[f.agency.slice(2)] && f.agency.startsWith("t:")) for (const n of TERR[f.agency.slice(2)].names) ag.push({type:"awarding", tier:"toptier", name:n});
   else if (f.agency) ag.push({type:"awarding", tier:"toptier", name:f.agency});
   if (q.agencies.length) { ag.length = 0; ag.push(...q.agencies); }       // an agency typed in the search box wins over one picked earlier
-  if (ag.length) x.agencies = ag;
+  if (ag.length) x.agencies = ag.map(a => ({...a, type: PAYER && !sub ? "funding" : "awarding"}));      // subcontract records only carry the signer
   if (f.min) x.award_amounts = [{lower_bound:+f.min}];
   const naics = [...f.naics.split(","), ...q.naics].filter(Boolean);        // the home page's examples link here with a few codes at once
   if (naics.length) x.naics_codes = {require: naics};
@@ -1110,8 +1128,7 @@ const normalize = (r, kind) => {
     recipientId: r.recipient_id || "",
     uei: r["Recipient UEI"] || "",
     location: place(r["Recipient Location"]),
-    agency: r["Awarding Agency"] || "",
-    subAgency: r["Awarding Sub Agency"] || "",
+    ...payerOf(r),
     description: r["Description"] || "",
     date: d10(r[K.date]),
     endDate: d10(r["End Date"] || r["Last Date to Order"]),
@@ -1165,9 +1182,15 @@ async function search(append) {
         if (!(data.page_metadata && data.page_metadata.hasNext)) break;
       }
       if (q.acr.length && !K.sub) {             // acronyms get their own request, so junk can't crowd out the long-form matches, and only whole-word hits are kept
-        const b = body(1); b.filters = {...b.filters, keywords: q.acr};
-        const data = await awardSearch(b, signal), have = new Set(got.map(r => r.id)), res = q.acr.map(wordRe);
-        for (const r of (data.results || []).map(r => normalize(r, kind))) if (!have.has(r.id) && res.some(re => re.test(hayOf(r)))) got.push(r);
+        // On its own the acronym request returned nothing usable: USAspending matches "AWS" to "award", and the 100 largest were all junk.
+        // Limiting it to IT, hosting and software industry codes (unless the search names its own) lets the real ones through. Two pages.
+        const have = new Set(got.map(r => r.id)), res = q.acr.map(wordRe);
+        for (let p = 1; p <= 2; p++) {
+          const b = body(p); b.filters = {...b.filters, keywords: q.acr}; if (!b.filters.naics_codes) b.filters.naics_codes = {require: ACR_NAICS};
+          const data = await awardSearch(b, signal);
+          for (const r of (data.results || []).map(r => normalize(r, kind))) if (!have.has(r.id) && res.some(re => re.test(hayOf(r)))) { have.add(r.id); got.push(r); }
+          if (!(data.page_metadata && data.page_metadata.hasNext)) break;
+        }
       }
       scanned = n;
       got = got.filter(r => ending ? r.endDate && r.endDate >= today && r.endDate <= until : !r.endDate || r.endDate >= today);
@@ -1413,12 +1436,12 @@ function drawFlow(box, data, total, labels, sub) {
 function drawViz() {
   const sec = $("market"), data = vizData();
   $("tip").hidden = true;
-  if (view !== "search" || !data.length) { sec.hidden = $("take").hidden = $("chan").hidden = $("also").hidden = true; return; }
+  if (view !== "search" || !data.length) { sec.hidden = $("take").hidden = $("chan").hidden = $("primes").hidden = $("also").hidden = true; return; }
   sec.hidden = false;
   const K = KINDS[f.kind], sub = !!K.sub, labels = sub ? ["Agencies","Primes","Subcontractors"] : ["Agencies","Offices","Recipients"];
   const total = data.reduce((t, r) => t + r.amount, 0), ags = agg(data, 0), recs = agg(data, 2);
   for (const a of ags) if (!(a.name in hueOf)) hueOf[a.name] = hueN < 8 ? ++hueN : 0;
-  drawTake(data, total, sub); drawChannel(data, total, sub); drawSec(data, sub); drawAlso(data);
+  drawTake(data, total, sub); drawChannel(data, total, sub); drawPrimes(sub); drawSec(data, sub); drawAlso(data);
   $("v-total").textContent = money(total); vizTotal = total; showYear();
   $("v-report").hidden = sub || data.length < 3;
   if (wantReport && !sub && data.length >= 3) { wantReport = false; setTimeout(openReport, 60); }
@@ -1426,6 +1449,7 @@ function drawViz() {
   $("v-note").textContent = (f.mode === "ending" ? "Covers the " + K.label.toLowerCase() + " listed below, ending " + optText("f-horizon", f.horizon).replace("the next", "within") + "."
     : f.mode === "market" ? "Covers the " + K.label.toLowerCase() + " listed below: " + (sub ? "the largest from the past 12 months." : "still running, from the " + scanned + " largest funded in the past 12 months.")
     : data.length >= 100 ? "Covers the 100 largest " + K.label.toLowerCase() + " in this search, not every match." : "Covers every " + K.noun + " in this search.") +
+    (PAYER && !sub ? " Each " + K.noun.split(" ")[0] + " is counted under the agency that pays for it, which isn't always the one that signed it." : "") +
     " Amounts are what's been obligated on each award so far: not one year's spending, and not the contract's ceiling. Color shows the " + (ags.length > 1 ? "agency" : recs.length > 1 ? labels[agg(data, 1).length > 1 ? 1 : 2].toLowerCase().replace(/ies$/, "y").replace(/s$/, "") : "agency") + ".";
   const wantDim = vz.dim, split = i => agg(data, i).length > 1;
   cDim = [0, 1, 2].find(split) || 0; for (const k in tintOf) delete tintOf[k];
@@ -2023,7 +2047,7 @@ function openDrawer(r) {
   const body = $("d-body");
   const awardBox = el("div", {}, facts([
     ["Prime contractor", nice(r.prime || "")], ["Prime award ID", r.primeAwardId], ["Contract vehicle", r.vehicle], ["Buying office", nice(r.office || "")],
-    [r.prime ? "Subaward ID" : "Award ID", r.awardId], ["Type", sentence(r.type)], ["Agency", nice(r.agency)], ["Office", nice(r.subAgency)],
+    [r.prime ? "Subaward ID" : "Award ID", r.awardId], ["Type", sentence(r.type)], [r.signedBy ? "Paid by" : "Agency", nice(r.agency)], ["Office", nice(r.subAgency)], ["Signed by", nice(r.signedBy || "")],
     [r.kind === "loans" ? "Issued" : r.prime ? "Date" : "Starts", day(r.date)], ["Ends", day(r.endDate)], ["Industry", r.naics], ["Assistance listing", r.listing],
   ]));
   const recBox = el("div", {}, el("p", {style:"color:var(--muted)"}, r.recipientId ? "Loading recipient profile…" : r.prime ? "USAspending doesn't publish profiles for subcontractors. Use the links below to look them up." : "No recipient profile is published for this award."));
@@ -2095,7 +2119,7 @@ function openDrawer(r) {
 function downloadCsv() {
   const list = listNow(); if (!list.length) return;
   const cols = [["Recipient", r => nice(r.recipient)], ["Recipient UEI", r => r.uei], ["Location", r => r.location], ["Award type", r => KINDS[r.kind].label],
-    ["Award ID", r => r.awardId], ["Date", r => r.date], ["Amount", r => r.amount ?? ""], ["End date", r => r.endDate], ["Prime contractor", r => nice(r.prime || "")], ["Agency", r => r.agency], ["Office", r => r.subAgency],
+    ["Award ID", r => r.awardId], ["Date", r => r.date], ["Amount", r => r.amount ?? ""], ["End date", r => r.endDate], ["Prime contractor", r => nice(r.prime || "")], ["Agency", r => r.agency], ["Office", r => r.subAgency], ["Signed by (if not the payer)", r => r.signedBy || ""],
     ["Description", r => r.description], ["Industry", r => r.naics], ["Source", r => (r.prime ? r.primeId : r.id) ? SITE + "/award/" + (r.prime ? r.primeId : r.id) : ""]];
   const cell = v => { v = String(v ?? ""); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
   const csv = [cols.map(c => c[0]).join(","), ...list.map(r => cols.map(c => cell(c[1](r))).join(","))].join("\r\n");
@@ -2103,6 +2127,51 @@ function downloadCsv() {
   const a = el("a", {href:url, download:"federal-awards-" + f.kind + "-" + iso(new Date()) + ".csv"});
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   toast("Downloaded " + list.length + (list.length === 1 ? " row" : " rows"));
+}
+
+/* ---------- primes that pay the maker ----------
+   For a product search: the prime contractors that report paying the product's maker as a subcontractor, and at which agencies.
+   It answers "who already resells this, and where" from the other side: GDIT pays Amazon Web Services at CMS, Parsons at GSA.
+   Primes report only some of what they pay (a reseller buying capacity often isn't reported), so the card says it's a floor.
+   One request per search, kept for the visit. Identical lines reported twice (same prime award, amount and date) count once. */
+const primesMemo = new Map(); let primesRun = 0;
+async function drawPrimes(sub) {
+  const box = $("primes"), q = parseKw(), maker = q.maker || "";
+  if (sub || view !== "search" || f.kind !== "contracts" || f.mode !== "market" || !q.keywords.length || !(q.canon || makerOf(q.keywords)) || q.recipients.length || q.must.length) { box.hidden = true; return; }
+  const needles = [...new Set([...q.keywords, ...maker.split("|")].map(x => x.toLowerCase().trim()).filter(x => x.length >= 4))];
+  if (!needles.length) { box.hidden = true; return; }
+  const flt = filters(false); flt.award_type_codes = KINDS.subs.codes; flt.time_period = [period(true)]; flt.keywords = needles.slice(0, 3);
+  delete flt.naics_codes; delete flt.psc_codes; if (flt.agencies) flt.agencies = flt.agencies.map(a => ({...a, type:"awarding"}));
+  const key = JSON.stringify(flt), run = ++primesRun;
+  if (!primesMemo.has(key)) { box.hidden = true;
+    primesMemo.set(key, (async () => { const out = [];
+      for (let p = 1; p <= 2; p++) { const d = await awardSearch({filters: flt, fields: SUB_FIELDS, sort: "Sub-Award Amount", order: "desc", limit: 100, page: p, subawards: true});
+        out.push(...(d.results || [])); if (!(d.page_metadata && d.page_metadata.hasNext)) return {rows: out, more: false}; }
+      return {rows: out, more: true}; })().catch(() => null)); }
+  const got = await primesMemo.get(key); if (run !== primesRun) return;
+  if (!got) { primesMemo.delete(key); box.hidden = true; return; }
+  // the product's own name first ("amazon web services"); only if nobody is paid under that name, the maker's ("microsoft" for Azure)
+  const own = q.keywords.map(x => x.toLowerCase()).filter(x => x.length >= 4), named = low => own.some(x => low.includes(x));
+  const use = got.rows.filter(r => named(String(r["Sub-Awardee Name"] || "").toLowerCase())).length >= 2 ? own : needles;
+  const seen = new Set(), m = new Map(); let total = 0, n = 0; const subs = {};
+  for (const r of got.rows) { const amt = +r["Sub-Award Amount"] || 0, sn = String(r["Sub-Awardee Name"] || ""), low = sn.toLowerCase(), pn = r["Prime Recipient Name"] || "";
+    if (!(amt > 0) || !pn || !use.some(x => low.includes(x)) || vendorOf(pn) === vendorOf(sn)) continue;
+    const dup = [r["Prime Award ID"], low, amt, String(r["Sub-Award Date"] || "").slice(0, 10)].join("|"); if (seen.has(dup)) continue; seen.add(dup);
+    total += amt; n++; subs[nice(vendorOf(sn))] = (subs[nice(vendorOf(sn))] || 0) + amt;
+    const k = vendorOf(pn), o = m.get(k) || {name: k, raw: pn, value: 0, count: 0, ag: {}}; o.value += amt; o.count++;
+    const a = /defense/i.test(r["Awarding Agency"] || "") && r["Awarding Sub Agency"] ? r["Awarding Sub Agency"] : r["Awarding Sub Agency"] || r["Awarding Agency"] || ""; if (a) o.ag[a] = (o.ag[a] || 0) + amt;
+    m.set(k, o); }
+  if (n < 2) { box.hidden = true; return; }
+  const who = Object.keys(subs).sort((a, b) => subs[b] - subs[a])[0], list = [...m.values()].sort((a, b) => b.value - a.value); let all = false;
+  const paint = () => box.replaceChildren(el("h2", {}, "Primes that pay " + who),
+    el("p", {class:"sub"}, money(total) + " in " + n + " subcontracts to " + who + " reported in the past 12 months" + (got.more ? " (the 200 largest)" : "") + ", from " + list.length + (list.length === 1 ? " prime" : " primes") + ". Primes report only some of what they pay, so read this as a floor, not a total."),
+    el("ol", {}, ...list.slice(0, all ? 20 : 5).map(o => { const ags = Object.keys(o.ag).sort((a, b) => o.ag[b] - o.ag[a]);
+      return el("li", {}, el("div", {class:"top"}, el("button", {class:"who", onclick: () => onlyRecipient(o.raw, o.raw)}, nice(o.name)), el("span", {class:"amt"}, money(o.value), el("small", {}, Math.round(o.value / total * 100) + "%"))),
+        el("div", {class:"bar"}, el("i", {style:"width:" + Math.max(2, o.value / list[0].value * 100) + "%"})),
+        el("div", {class:"via"}, el("span", {}, o.count + (o.count === 1 ? " subcontract, under work for" : " subcontracts, under work for")), ...ags.slice(0, 3).map(a => el("span", {class:"tag"}, nice(a) + " " + money(o.ag[a]))), ags.length > 3 ? el("span", {}, "+" + (ags.length - 3) + " more") : null),
+        el("div", {class:"li"}, el("span", {}, "On LinkedIn"), ...liLinks(nice(o.name)))); })),
+    ...(list.length > 5 ? [el("button", {class:"plain more", onclick: () => { all = !all; paint(); }}, all ? "Show fewer" : "Show " + Math.min(list.length, 20) + " primes")] : []));
+  paint(); box.hidden = false;
 }
 
 /* ---------- SEC filings: what the public companies in a view tell their investors ----------

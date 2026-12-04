@@ -26,13 +26,14 @@
 
   // The page's search, which is Market Check's: the long name (two pages of the largest), then the acronym on its own, kept only as a whole word.
   const wordRe = (w) => new RegExp('(^|[^A-Za-z0-9])' + w + '($|[^A-Za-z0-9])', 'i'), ACR = wordRe('AWS');
-  const ask = async (keywords, p) => { const res = await fetch('https://api.usaspending.gov/api/v2/search/spending_by_award/', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ filters: { time_period: [{ start_date: iso(start), end_date: iso(end) }], award_type_codes: ['A', 'B', 'C', 'D'], keywords },
+  const ask = async (keywords, p, naics) => { const res = await fetch('https://api.usaspending.gov/api/v2/search/spending_by_award/', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ filters: Object.assign({ time_period: [{ start_date: iso(start), end_date: iso(end) }], award_type_codes: ['A', 'B', 'C', 'D'], keywords }, naics ? { naics_codes: { require: naics } } : {}),
         fields: ['Award ID', 'Recipient Name', 'Awarding Agency', 'Awarding Sub Agency', 'Description', 'Start Date', 'Award Amount', 'End Date', 'NAICS', 'generated_internal_id'], sort: 'Award Amount', order: 'desc', limit: 100, page: p, subawards: false }) });
     if (!res.ok) throw new Error('HTTP ' + res.status); return (await res.json()).results || []; };
   let raw, t0 = Date.now();
   try {
-    const [p1, p2, ac] = await Promise.all([ask(['amazon web services'], 1), ask(['amazon web services'], 2).catch(() => []), ask(['AWS'], 1).catch(() => [])]);
+    const IT = ['5415', '5182', '5112', '5132', '5191', '3341'];      // the acronym is asked for inside IT, hosting and software codes, as the page does
+    const [p1, p2, a1, a2] = await Promise.all([ask(['amazon web services'], 1), ask(['amazon web services'], 2).catch(() => []), ask(['AWS'], 1, IT).catch(() => []), ask(['AWS'], 2, IT).catch(() => [])]), ac = [...a1, ...a2];
     const id = r => r.generated_internal_id || String(r.internal_id), have = new Set();
     raw = []; for (const r of [...p1, ...p2]) if (!have.has(id(r))) { have.add(id(r)); r._from = 'long name'; raw.push(r); }
     for (const r of ac) if (!have.has(id(r))) { have.add(id(r)); r._from = 'acronym'; raw.push(r); }
