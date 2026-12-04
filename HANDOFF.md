@@ -866,3 +866,13 @@ Decision: none of the outside "convert visitors" recommendations for now (deal s
 - Mark's rule: always live, no static or placeholder figures. make-tools.py now puts only each market's settings (label, keywords, industry codes) into the page; the rows in market-snapshot.json are never shipped. The money flow shows a loading block until USAspending answers, then draws; on failure it says "No answer" with a Try again button. The five answers were already able to run live and now only do. Today's result is kept for the visit (sessionStorage) so switching tabs doesn't ask twice.
 - Still not live, by nature: SEC revenue and fiscal year ends (quarterly table, each line dated), and the "Yours" tab for someone with a saved account (their own last Market Check visit, labelled as such).
 - market-snapshot.console.js is back to its earlier form; it is now only a tuning and checking tool.
+
+## Dec 4: aws-check.console.js
+
+- Run on the live home page. Repeats the page's AWS request, judges every kept contract OK / UNCLEAR / WRONG from its description (hunting the other meanings of AWS: weather systems, welding society, wireless), lists what the page dropped, and compares the page's headline, holders and call list with its own arithmetic. Output in `window.QB_AWS`. Use the result to tighten the page's keep rule if anything WRONG shows up.
+
+## Dec 4 (evening): the whole home page is AWS
+
+- Mark expected the money flow at the top to be AWS, not Cloud/AI/Cyber. It now is: `WALK` in the hero script (keywords AWS, Amazon Web Services; whole-word filter; 100 largest; active only). Tabs are gone (a "Yours" tab still appears for someone with a saved account). The bullets under the chart are dropped for the product because the five answers say the same things.
+- One live request feeds both the chart and the five answers: the hero script announces its rows with a `qb-walk` event (and `window.QB_WALK`); the five-answers script listens. Try again in the chart retries both.
+- market-snapshot.json and the Cloud/AI/Cyber settings are no longer used by the home page.

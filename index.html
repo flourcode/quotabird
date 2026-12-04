@@ -245,7 +245,7 @@
     </div>
     </div>
     <section class="mh hero-flow" id="market" aria-labelledby="market-h">
-      <h2 class="home-h" id="market-h">Where the money goes</h2>
+      <h2 class="home-h" id="market-h">Where the AWS money goes</h2>
       <div id="mh-body"></div>
       <p class="mh-note" id="mh-note"></p>
     </section>
@@ -471,7 +471,10 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
     link: '/market/?view=territory&acct=' + encodeURIComponent(sum.id),
     ask: "Here's one of my federal accounts: " + sum.name + '. ' + money(sum.sum) + ' in contracts reaches its current end date in the next 12 months across ' + sum.n + (sum.n === 1 ? ' contract and ' : ' contracts and ') + sum.offices + (sum.offices === 1 ? ' buying organization.' : ' buying organizations.') + (sum.quota ? ' My quota is ' + money(sum.quota) + '.' : '') +
       (Array.isArray(sum.top) && sum.top.length ? '\n\nThe awards I am looking at:\n' + sum.top.map((x, i) => (i + 1) + '. ' + x.v + ', ' + money(x.a) + ', ' + x.o + (x.e ? ', current end date ' + day(x.e) : '') + (x.step ? '. My next step: ' + x.step : '') + '. https://www.usaspending.gov/award/' + encodeURIComponent(x.id)).join('\n') + '\n\nName the first move you would make on one of them, and what I should verify before I pursue it.' : ' What would you do first?') } : null;
-  const MARKETS = (SNAP && Array.isArray(SNAP.markets) ? SNAP.markets : SNAP && Array.isArray(SNAP.rows) ? [SNAP] : []).filter(m => m && m.label && m.kw && m.naics);      /* what to ask for; the figures themselves always come live from USAspending.gov */
+  /* The whole page follows one product. The chart at the top and the five answers below draw from the same single request. */
+  const WALK = { product: true, label: 'AWS', kw: 'AWS', what: 'AWS or Amazon Web Services', keywords: ['AWS', 'Amazon Web Services'], word: '\\b(AWS|AMAZON WEB SERVICES)\\b' };
+  const tell = (detail) => { window.QB_WALK = detail; document.dispatchEvent(new CustomEvent('qb-walk', { detail })); };      /* the five answers listen for this */
+  const MARKETS = [WALK];
   if (mine && MARKETS.length) MARKETS.push(mine);  /* an account someone has worked gets a tab of its own, last, never the opening view */
   if (!MARKETS.length) return;                    /* no example built in: the box alone */
   const SMALL = new Set(['AND', 'OF', 'FOR', 'THE']), PLAIN = new Set(['WEB', 'ONE', 'NEW', 'RED', 'SKY', 'LAB', 'AIR', 'SEA', 'BAY', 'BIG', 'TOP', 'KEY', 'BY']);   // short words that aren't acronyms
@@ -538,10 +541,10 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
     tree.replaceChildren(svg);
   };
   /* nothing drawn until USAspending.gov answers: no saved figures stand in for it */
-  const wait = (m) => { shown = m; cur = null; const link = '/market/?kw=' + encodeURIComponent(m.kw) + '&naics=' + encodeURIComponent(m.naics);
+  const wait = (m) => { shown = m; cur = null; const link = '/market/?kw=' + encodeURIComponent(m.kw) + (m.naics ? '&naics=' + encodeURIComponent(m.naics) : '');
     big.textContent = m.failed ? 'No answer' : '\u2026'; cap2.textContent = ''; facts.replaceChildren(); open.href = link; open.textContent = 'Open this market'; askBtn.hidden = true;
-    sub.textContent = m.failed ? 'USAspending.gov didn\u2019t answer just now.' : 'Asking USAspending.gov for ' + (m.naicsLabel ? m.naicsLabel + ' ' : '') + 'contracts that mention ' + (m.what || m.kw) + '\u2026';
-    const again = el('button', { class: 'mh-btn', type: 'button' }, 'Try again'); again.addEventListener('click', () => { m.failed = false; wait(m); refresh(m); track('home_market_retry'); });
+    sub.textContent = m.failed ? 'USAspending.gov didn\u2019t answer just now.' : 'Asking USAspending.gov for contracts that mention ' + (m.what || m.kw) + '\u2026';
+    const again = el('button', { class: 'mh-btn', type: 'button' }, 'Try again'); again.addEventListener('click', () => { m.failed = false; wait(m); if (m.product) tell({ waiting: true }); refresh(m); track('home_market_retry'); });
     tree.replaceChildren(m.failed ? again : el('div', { class: 'mh-wait', 'aria-hidden': 'true' }));
     document.getElementById('mh-note').textContent = 'Live from USAspending.gov. This page and your searches ask it directly.'; };
   const show = (m) => {                           /* rows are [buyer, department, vendor, amount, end date] */
@@ -558,13 +561,13 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
     big.textContent = money(total); sub.textContent = m.account ? m.name + ': reaching its current end date in the next 12 months.' : 'Active federal ' + what + '.';
     open.textContent = m.account ? 'Open this account' : 'Open this market'; askBtn.textContent = m.account ? 'Ask Mark about this account' : 'Ask Mark about this market';
     cap2.textContent = 'Obligated to date on the ' + rows.length + ' largest. USAspending.gov, ' + (m.live ? 'today' : day(m.asOf || SNAP.asOf).replace(/, \d{4}$/, '')) + '.';
-        facts.replaceChildren(...[
+        facts.replaceChildren(...(m.product ? [] : [
       m.year > 0 ? el('li', {}, money(m.year) + ' was obligated in the last 12 months across every matching contract, not only the largest.') : null,
       el('li', {}, m.account ? ags.length + (ags.length === 1 ? ' buyer, ' : ' buyers, ') + vendors.length + (vendors.length === 1 ? ' incumbent.' : ' incumbents.') : ags.length + ' agencies buy it, from ' + vendors.length + ' vendors.'),
       exp.length && !m.account ? el('li', {}, money(expSum) + ' of it reaches its current end date in the next 12 months. Some will be extended, some recompeted.') : null,
-      vendors.length > 3 ? el('li', {}, 'The top 3 vendors hold ' + top3pct + '%. ' + cap(vendors[0].name) + ' leads with ' + money(vendors[0].v) + '.') : null].filter(Boolean));
+      vendors.length > 3 ? el('li', {}, 'The top 3 vendors hold ' + top3pct + '%. ' + cap(vendors[0].name) + ' leads with ' + money(vendors[0].v) + '.') : null].filter(Boolean)));
     open.href = link;
-    document.getElementById('mh-note').textContent = m.account ? 'Your account as of your last visit to Market Check on ' + day(m.asOf) + '. Saved in this browser only. Amounts are obligated to date on each contract.' : 'Live from USAspending.gov today: ' + what + '. This page and your searches ask it directly.';
+    document.getElementById('mh-note').textContent = m.account ? 'Your account as of your last visit to Market Check on ' + day(m.asOf) + '. Saved in this browser only. Amounts are obligated to date on each contract.' : 'Live from USAspending.gov today: the largest active ' + what + '. This page and your searches ask it directly.';
     draw();
   };
   askBtn.addEventListener('click', () => { if (cur) askMark(cur.ask, 'home_market_ask'); });
@@ -580,26 +583,28 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
      If the request fails or is slow, the snapshot stays. A refreshed market is kept for the visit so going back and forth doesn't ask again. */
   const SUFFIX = /,?\s*(L\.?L\.?C\.?|INC\.?|CORP\.?|CORPORATION|INCORPORATED|COMPANY|CO\.?|LTD\.?|L\.?L\.?P\.?|L\.?P\.?|P\.?L\.?L\.?C\.?|LIMITED LIABILITY COMPANY)\.?(?=\s*,|\s*$)/gi;
   async function refresh(m) {
-    if (m.account || m.live || m.trying || !m.naics) return; m.trying = true;
+    if (m.account || m.live || m.trying) return; m.trying = true;
     const key = 'qb-live2-' + m.label;
-    try { const c = JSON.parse(sessionStorage.getItem(key) || 'null'); if (c && c.asOf === today && Array.isArray(c.rows)) { Object.assign(m, c, { live: true }); if (shown === m) show(m); return; } } catch (e) {}
+    try { const c = JSON.parse(sessionStorage.getItem(key) || 'null'); if (c && c.asOf === today && Array.isArray(c.rows)) { Object.assign(m, c, { live: true }); m.trying = false; if (shown === m) show(m); if (m.product) tell({ rows: c.rows }); return; } } catch (e) {}
     const iso = (d) => d.toISOString().slice(0, 10), end = new Date(), start = new Date(); start.setFullYear(end.getFullYear() - 1);
-    const filters = { time_period: [{ start_date: iso(start), end_date: iso(end) }], award_type_codes: ['A', 'B', 'C', 'D'], keywords: String(m.kw).split(',').map(x => x.trim()).filter(Boolean), naics_codes: { require: String(m.naics).split(',') } };
+    const filters = { time_period: [{ start_date: iso(start), end_date: iso(end) }], award_type_codes: ['A', 'B', 'C', 'D'], keywords: m.keywords || String(m.kw).split(',').map(x => x.trim()).filter(Boolean) };
+    if (m.naics) filters.naics_codes = { require: String(m.naics).split(',') };
+    const word = m.word ? new RegExp(m.word, 'i') : null;      /* a product's name has to stand as a whole word: "AWS" is also inside "laws" */
     const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 12000), t0 = Date.now();
     const post = (path, body) => fetch('https://api.usaspending.gov/api/v2' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl.signal }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
-    const page = (p) => post('/search/spending_by_award/', { filters, fields: ['Award ID', 'Recipient Name', 'Awarding Agency', 'Awarding Sub Agency', 'Award Amount', 'End Date'], sort: 'Award Amount', order: 'desc', limit: 100, page: p, subawards: false });
+    const page = (p) => post('/search/spending_by_award/', { filters, fields: ['Award ID', 'Recipient Name', 'Awarding Agency', 'Awarding Sub Agency', 'Description', 'Award Amount', 'End Date'], sort: 'Award Amount', order: 'desc', limit: 100, page: p, subawards: false });
     try {
-      const [p1, p2, yr] = await Promise.all([page(1), page(2).catch(() => ({ results: [] })), post('/search/spending_over_time/', { group: 'fiscal_year', filters }).catch(() => null)]);
+      const [p1, p2, yr] = await Promise.all([page(1), m.product ? { results: [] } : page(2).catch(() => ({ results: [] })), m.product ? null : post('/search/spending_over_time/', { group: 'fiscal_year', filters }).catch(() => null)]);
       const all = [...(p1.results || []), ...(p2.results || [])];
-      const rows = all.filter(r => r['Award Amount'] > 0 && (!r['End Date'] || String(r['End Date']).slice(0, 10) >= today)).map(r => { const top = r['Awarding Agency'] || '', sub = r['Awarding Sub Agency'] || '';
+      const rows = all.filter(r => r['Award Amount'] > 0 && (!r['End Date'] || String(r['End Date']).slice(0, 10) >= today) && (!word || word.test(String(r['Description'] || '') + ' ' + String(r['Recipient Name'] || '')))).map(r => { const top = r['Awarding Agency'] || '', sub = r['Awarding Sub Agency'] || '';
         return [/defense/i.test(top) && sub ? sub : top, top, String(r['Recipient Name'] || '').toUpperCase().replace(/\s+&\s+/g, ' AND ').replace(SUFFIX, '').trim(), Math.round(r['Award Amount']), r['End Date'] ? String(r['End Date']).slice(0, 10) : '', sub || top]; });
       if (rows.length < 5) throw new Error('too few');   /* too little to trust */
       const fresh = { rows, scanned: all.length, asOf: today, year: yr ? Math.round((yr.results || []).reduce((t, r) => t + (r.aggregated_amount || 0), 0)) : m.year };
       Object.assign(m, fresh, { live: true });
       try { sessionStorage.setItem(key, JSON.stringify(fresh)); } catch (e) {}
       track('home_market_live_' + (Date.now() - t0 < 1500 ? 'fast' : 'slow'));
-      if (shown === m) show(m);
-    } catch (e) { m.failed = true; if (shown === m) wait(m); track('home_market_live_failed'); } finally { clearTimeout(timer); m.trying = false; }
+      if (shown === m) show(m); if (m.product) tell({ rows });
+    } catch (e) { m.failed = true; if (shown === m) wait(m); if (m.product) tell({ failed: true }); track('home_market_live_failed'); } finally { clearTimeout(timer); m.trying = false; }
   }
   refresh(MARKETS[0]);
   let rw = tree.clientWidth, rt; addEventListener('resize', () => { if (tree.clientWidth !== rw) { rw = tree.clientWidth; clearTimeout(rt); rt = setTimeout(draw, 120); } });
@@ -680,7 +685,10 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
   }
   function fail() { box.replaceChildren(el('p', { class: 'p5-wait' }, 'USAspending.gov didn’t answer just now. ', el('a', { href: mk }, 'See ' + WALK.name + ' in Market Check'), '.')); track('home_five_failed'); }
 
-  box.replaceChildren(el('p', { class: 'p5-wait' }, 'Asking USAspending.gov about ' + WALK.name + '…'));
+  const waiting = () => box.replaceChildren(el('p', { class: 'p5-wait' }, 'Asking USAspending.gov about ' + WALK.name + '\u2026'));
+  const on = (d) => { if (!d) return; if (d.rows) render({ rows: d.rows }, true); else if (d.failed) fail(); else waiting(); };
+  waiting();
+  if (document.getElementById('mh-body')) { document.addEventListener('qb-walk', (e) => on(e.detail)); on(window.QB_WALK); return; }      /* the chart above made the request: use its answer */
   (async () => {
     const key = 'qb-five-' + WALK.kw;
     try { const c = JSON.parse(sessionStorage.getItem(key) || 'null'); if (c && c.asOf === today && Array.isArray(c.rows)) return render(c, true); } catch (e) {}
