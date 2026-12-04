@@ -158,6 +158,21 @@ a{color:var(--stamp)}
 /* the report */
 dialog.report{margin:0 auto;width:min(1000px,100vw);max-width:none;height:100dvh;max-height:none;border:0;padding:0;background:var(--ground);color:var(--ink);overflow-y:auto}
 dialog.report::backdrop{background:var(--ground)}
+/* The share card: this view as one picture to screenshot. The page's own number, sentence and chart, nothing written for effect. 4 to 5, the shape that shows largest in a LinkedIn feed. */
+dialog.share{margin:0 auto;width:100vw;max-width:none;height:100dvh;max-height:none;border:0;padding:12px 14px 24px;background:var(--ground);color:var(--ink);overflow-y:auto}
+dialog.share::backdrop{background:var(--ground)}
+.sbar{display:flex;gap:10px;align-items:center;max-width:720px;margin:0 auto 12px}.sbar .sp{flex:1}
+/* always laid out at 600 by 750 and scaled to fit the screen, so the card is the same picture on a phone and a desktop */
+.swrap{margin:0 auto;overflow:hidden;border-radius:20px}
+.scard{box-sizing:border-box;width:600px;height:750px;padding:26px 26px 22px;border-radius:20px;background:var(--paper);display:flex;flex-direction:column;transform-origin:0 0}
+.stop{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:.8125rem;color:var(--muted)}.stop b{font-size:1.05rem;font-weight:800;color:var(--ink)}
+.scard h2{margin:14px 0 2px;font-size:1.15rem;line-height:1.25;font-stretch:108%}
+.stotal{font-size:4rem;line-height:1;font-weight:800;letter-spacing:-.03em;font-stretch:112%}
+.ssub{margin:8px 0 0;font-size:.875rem;line-height:1.4;color:var(--muted)}
+.sline{margin:6px 0 0;font-size:.95rem;line-height:1.4}
+.sflow{margin:12px 0 10px;flex:1 1 auto;min-height:0}
+.sfoot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 14px;padding-top:12px;border-top:1px solid var(--line);font-size:.875rem;color:var(--muted)}.sfoot b{color:var(--ink);font-size:.95rem}
+.snote{max-width:720px;margin:12px auto 0;font-size:.875rem;color:var(--muted);text-align:center}
 .rhead{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 18px;background:var(--ground);border-bottom:1px solid var(--line)}
 .rhead .sp{flex:1}
 .rbody{padding:26px 18px 64px;max-width:940px;margin:0 auto}
@@ -638,6 +653,23 @@ input.blank::placeholder{color:var(--mut);opacity:1}
     <button class="plain" id="d-close">Close</button>
   </div>
   <div class="dbody" id="d-body"></div>
+</dialog>
+<dialog class="share" id="share" aria-labelledby="s-title">
+  <div class="sbar">
+    <button class="plain" id="s-close">Back to the market</button>
+    <span class="sp"></span>
+    <button class="plain" id="s-copy">Copy link</button>
+  </div>
+  <div class="swrap" id="s-wrap"><div class="scard" id="s-card">
+    <div class="stop"><b>QuotaBird</b><span id="s-src"></span></div>
+    <h2 id="s-title"></h2>
+    <div class="stotal" id="s-total"></div>
+    <p class="ssub" id="s-sub"></p>
+    <p class="sline" id="s-line"></p>
+    <div class="sflow" id="s-flow"></div>
+    <div class="sfoot"><span>See where the money goes for what you sell.</span><b>quotabird.com/market</b></div>
+  </div></div>
+  <p class="snote">Screenshot the card to post it. A picture can’t carry a link, so use Copy link and paste it in your post.</p>
 </dialog>
 <dialog class="report" id="report" aria-labelledby="r-title">
   <div class="rhead">
@@ -1358,11 +1390,11 @@ function drawTree(box, data, total, labels, sub) {
   }
   box.replaceChildren(wrap);
 }
-function drawFlow(box, data, total, labels, sub) {
+function drawFlow(box, data, total, labels, sub, opt) {
   const NS = "http://www.w3.org/2000/svg";
   const sv = (tag, attrs, ...kids) => { const n = document.createElementNS(NS, tag); for (const k in attrs) if (attrs[k] != null) n.setAttribute(k, attrs[k]); n.append(...kids); return n; };
-  const narrow = innerWidth <= 820, caps = narrow ? [5, 6, 7] : [8, 10, 12];
-  const W = box.clientWidth, top = 20, H = narrow ? 520 : 500, nw = 12, gap = 9;
+  const narrow = opt && opt.narrow != null ? opt.narrow : innerWidth <= 820, caps = narrow ? [5, 6, 7] : [8, 10, 12];
+  const W = box.clientWidth, top = 20, H = opt && opt.H ? opt.H : narrow ? 520 : 500, nw = 12, gap = 9;
   const lv = narrow ? [0, 2] : [0, 1, 2], last = lv.length - 1;      // phones get two columns so labels have room
   const cols = lv.map(i => topN(agg(data, i), caps[i]));
   const nameIn = cols.map(list => { const o = list.find(x => x.other); return n => o && o.names.has(n) ? o.name : n; });
@@ -1970,7 +2002,7 @@ function toast(msg, undo) {
   t.replaceChildren(msg);
   if (undo) t.append(el("button", {onclick: () => { t.hidden = true; undo(); }}, "Undo"));
   // inside the open drawer the toast must sit in the dialog to be visible above it
-  ($("report").open ? $("report") : $("drawer").open ? $("drawer") : root).append(t);
+  ($("share").open ? $("share") : $("report").open ? $("report") : $("drawer").open ? $("drawer") : root).append(t);
   t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, undo ? 5000 : 2200);
 }
 
@@ -2481,11 +2513,33 @@ $("report").addEventListener("close", () => { reportRun++; for (const n of $("re
 $("r-copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(reportText()); toast("Report copied"); } catch { toast("Couldn't copy the report."); } });
 $("r-link").addEventListener("click", async () => { try { await navigator.clipboard.writeText(reportUrl()); toast("Link copied. It opens this report, live."); } catch { toast("Couldn't copy. Copy the address bar instead."); } });
 $("r-print").addEventListener("click", () => window.print());
-$("v-share").addEventListener("click", async () => {
+/* Share this view: a card to screenshot, built from what the page already shows (the same total, the same chart code, the same rule-made sentence).
+   Views too thin for a report (subcontracts, fewer than three awards) fall back to copying the link. */
+async function copyLink() {
   const url = shareUrl(), title = document.title;
   try { if (navigator.share && matchMedia("(pointer:coarse)").matches) { await navigator.share({title, url}); return; } } catch (e) { if (e && e.name === "AbortError") return; }
   try { await navigator.clipboard.writeText(url); toast("Link copied. Anyone who opens it sees this view, live."); } catch { toast("Couldn't copy. Copy the address bar instead."); }
-});
+}
+function fitShare() { const w = $("s-wrap"), c = $("s-card"), k = Math.max(.4, Math.min(1.2, (innerWidth - 28) / 600, (innerHeight - 132) / 750));
+  c.style.transform = "scale(" + k + ")"; w.style.width = Math.round(600 * k) + "px"; w.style.height = Math.round(750 * k) + "px"; }
+addEventListener("resize", () => { if ($("share").open) fitShare(); });
+function openShare() {
+  const d = view === "search" ? reportData() : null, dlg = $("share"); if (!d) return copyLink();
+  const K = d.K, share = v => (Math.round(v / d.total * 100) || "<1") + "%", many = (n, one, more) => n + " " + (n === 1 ? one : more);
+  $("s-src").textContent = "USAspending.gov, " + day(d.today);
+  $("s-title").textContent = d.title;
+  $("s-total").textContent = money(d.total);
+  $("s-sub").textContent = "Obligated to date on " + (f.mode === "market" ? "the " + many(d.data.length, "largest " + K.noun, "largest " + K.label.toLowerCase()) + " still running" : many(d.data.length, K.noun, K.label.toLowerCase())) + ". " + many(d.ags.length, "agency", "agencies") + ", " + many(d.recs.length, "recipient", "recipients") + ".";
+  $("s-line").textContent = (d.recs.length > 1 ? nice(d.recs[0].name) + " holds the most: " + money(d.recs[0].value) + ", " + share(d.recs[0].value) + ". " : "") + (d.expTotal > 0 ? money(d.expTotal) + " reaches its current end date within 18 months." : "");
+  if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; fitShare();
+  const box = $("s-flow"); box.replaceChildren();
+  const h = Math.max(300, Math.round(box.clientHeight) || 0);                   // whatever the 4:5 card leaves after its text
+  drawFlow(box, d.data, d.total, d.labels, false, {narrow: box.clientWidth < 700, H: h}); box.inert = true;
+  if (typeof track === "function") track("market_share_card");
+}
+$("v-share").addEventListener("click", openShare);
+$("s-close").addEventListener("click", () => $("share").close());
+$("s-copy").addEventListener("click", copyLink);
 $("d-close").addEventListener("click", () => $("drawer").close());
 $("d-save").addEventListener("click", () => current && toggleSave(current));
 $("drawer").addEventListener("click", e => { if (e.target === $("drawer")) $("drawer").close(); });

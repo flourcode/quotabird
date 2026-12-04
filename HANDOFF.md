@@ -918,3 +918,10 @@ Backups: `/home/claude/index.v32.html`. Live check: `changes-check.console.js` (
 ## Dec 4: report section order
 
 - In "Read the report", "How the work flows down" and "First moves" now come directly after "Who holds the work" (before "What they tell their investors"), for every search. First moves' note says "the awards in this report" since some are now below it. Backup `/home/claude/index.v34.html`.
+
+## Dec 4 (night): share card
+
+- After two over-designed mock-ups on the Design canvas (dark poster, hand-drawn chart), Mark asked for it built for real and plain: "useful to jaded sellers, no hyperbole". Purpose agreed: the viewer on LinkedIn should think "what does mine look like?" and come search their own product.
+- "Share this view" in Market Check now opens `#share`: a 4:5 card (laid out at 600x750, CSS-scaled to fit any screen by `fitShare()`) with QuotaBird + source/date, the view's title (`reportData().title`), the total, "Obligated to date on N ... A agencies, R recipients", one rule-made sentence (top holder and its share; what reaches its end date in 18 months), the page's own chart (`drawFlow` with new `opt` {narrow, H}: two columns in the card), and "See where the money goes for what you sell. quotabird.com/market". "Copy link" sits outside the card (the old share behaviour); a note says a picture can't carry a link. Views too thin for a report fall back to copying the link.
+- No headline written for effect, no first move, no download button yet (screenshot only). Backups: index.v35.html, port.v35.py.
+- The page reorder mocked on the same canvas (results page reading like the report) is NOT built; still awaiting Mark's decision.
