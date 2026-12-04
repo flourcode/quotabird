@@ -4,12 +4,12 @@
    2. Press F12, open the Console, paste this whole file and press Enter. It takes a few seconds.
    3. When it prints "AWS CHECK DONE", type copy(window.QB_AWS) and press Enter, then paste the clipboard to Claude.
    WHAT IT DOES
-   It asks USAspending.gov the same question the page asks (the 100 largest contracts that mention AWS or Amazon Web Services), then:
+   It asks USAspending.gov the same question the page asks, which is the one Market Check asks when you type AWS, then:
    - reads every contract the page kept and sorts it into OK, UNCLEAR or WRONG by what its description actually says.
      "AWS" also means Automated Weather System, American Welding Society and Advanced Wireless Services, so those are what it hunts for;
    - lists what the page threw away, in case a real one was dropped;
    - compares the totals, agencies, companies and end dates on the page with its own arithmetic, and flags any that differ.
-   It only reads. One request to USAspending.gov. */
+   It only reads. Three requests to USAspending.gov. The total should also match Market Check's for a search on AWS. */
 (async () => {
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const WORD = /\b(AWS|AMAZON WEB SERVICES)\b/i;
@@ -24,21 +24,28 @@
   const iso = d => d.toISOString().slice(0, 10), end = new Date(), start = new Date(); start.setFullYear(end.getFullYear() - 1); const today = iso(new Date());
   const around = (text) => { const m = WORD.exec(text); if (!m) return text.slice(0, 110); const a = Math.max(0, m.index - 45); return (a ? '…' : '') + text.slice(a, m.index + 75).replace(/\s+/g, ' '); };
 
-  let raw;
+  // The page's search, which is Market Check's: the long name (two pages of the largest), then the acronym on its own, kept only as a whole word.
+  const wordRe = (w) => new RegExp('(^|[^A-Za-z0-9])' + w + '($|[^A-Za-z0-9])', 'i'), ACR = wordRe('AWS');
+  const ask = async (keywords, p) => { const res = await fetch('https://api.usaspending.gov/api/v2/search/spending_by_award/', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ filters: { time_period: [{ start_date: iso(start), end_date: iso(end) }], award_type_codes: ['A', 'B', 'C', 'D'], keywords },
+        fields: ['Award ID', 'Recipient Name', 'Awarding Agency', 'Awarding Sub Agency', 'Description', 'Start Date', 'Award Amount', 'End Date', 'NAICS', 'generated_internal_id'], sort: 'Award Amount', order: 'desc', limit: 100, page: p, subawards: false }) });
+    if (!res.ok) throw new Error('HTTP ' + res.status); return (await res.json()).results || []; };
+  let raw, t0 = Date.now();
   try {
-    const res = await fetch('https://api.usaspending.gov/api/v2/search/spending_by_award/', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ filters: { time_period: [{ start_date: iso(start), end_date: iso(end) }], award_type_codes: ['A', 'B', 'C', 'D'], keywords: ['AWS', 'Amazon Web Services'] },
-        fields: ['Award ID', 'Recipient Name', 'Awarding Agency', 'Awarding Sub Agency', 'Description', 'Award Amount', 'End Date', 'NAICS', 'generated_internal_id'], sort: 'Award Amount', order: 'desc', limit: 100, page: 1, subawards: false }) });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    raw = (await res.json()).results || [];
+    const [p1, p2, ac] = await Promise.all([ask(['amazon web services'], 1), ask(['amazon web services'], 2).catch(() => []), ask(['AWS'], 1).catch(() => [])]);
+    const id = r => r.generated_internal_id || String(r.internal_id), have = new Set();
+    raw = []; for (const r of [...p1, ...p2]) if (!have.has(id(r))) { have.add(id(r)); r._from = 'long name'; raw.push(r); }
+    for (const r of ac) if (!have.has(id(r))) { have.add(id(r)); r._from = 'acronym'; raw.push(r); }
+    console.log('USAspending.gov answered in ' + Math.round((Date.now() - t0) / 100) / 10 + ' seconds: ' + (p1.length + p2.length) + ' for the long name, ' + ac.length + ' for the acronym.');
   } catch (e) { console.log('USAspending.gov did not answer (' + e.message + '). Try again in a minute.'); return; }
 
   const judged = raw.map(r => {
     const desc = String(r['Description'] || ''), who = String(r['Recipient Name'] || ''), text = desc + ' ' + who;
     const o = { id: r['Award ID'], who: clean(who), agency: r['Awarding Sub Agency'] || r['Awarding Agency'] || '', amount: Math.round(r['Award Amount'] || 0), ends: r['End Date'] ? String(r['End Date']).slice(0, 10) : '',
       naics: r['NAICS'] && r['NAICS'].code || '', says: around(desc), url: r.generated_internal_id ? 'https://www.usaspending.gov/award/' + r.generated_internal_id : '' };
-    o.kept = WORD.test(text) && o.amount > 0 && (!o.ends || o.ends >= today);                // exactly the page's rule
-    o.why = !WORD.test(text) ? 'the name is not there as a whole word' : o.amount <= 0 ? 'no money on it' : o.ends && o.ends < today ? 'already ended' : '';
+    const naics = r['NAICS'] ? (r['NAICS'].code || '') + ' ' + (r['NAICS'].description || '') : '', whole = r._from === 'long name' || ACR.test(text + ' ' + naics);
+    o.from = r._from; o.kept = whole && o.amount > 0 && (!o.ends || o.ends >= today);                // exactly the page's rule
+    o.why = !whole ? 'found by the acronym, but AWS is not there as a whole word' : o.amount <= 0 ? 'no money on it' : o.ends && o.ends < today ? 'already ended' : '';
     const amazon = AMAZON.test(text), cloud = CLOUD.test(desc), other = OTHER.test(desc);
     o.verdict = other && !amazon ? 'WRONG' : amazon || cloud ? 'OK' : 'UNCLEAR';
     o.reason = o.verdict === 'WRONG' ? 'reads like a different AWS: "' + (OTHER.exec(desc) || [''])[0] + '"' : o.verdict === 'UNCLEAR' ? 'says AWS but nothing about cloud, hosting or Amazon' : '';
@@ -65,7 +72,8 @@
     page.holders = s2 ? txt(s2, '.p5-row .n').map((n, i) => n + ' ' + txt(s2, '.p5-row .v')[i]) : [];
     page.ending = s3 ? [...s3.querySelectorAll('.p5-row')].map(r => r.innerText.replace(/\s+/g, ' ').trim()) : [];
     page.companies = s4 ? txt(s4, '.p5-co .h b') : []; page.call = s5 ? txt(s5, '.p5-row .n') : [];
-    const want = 'The agencies paying for AWS: ' + money(total) + ' across ' + kept.length + ' active contracts that name it.';
+    const want = 'The agencies paying for AWS: ' + money(total) + ' across ' + kept.length + ' contracts still running that mention Amazon Web Services.';
+    const big = (document.querySelector('.mh-big') || {}).textContent; page.chartTotal = big; if (big !== money(total)) problems.push('The chart at the top says ' + big + '; the check adds up to ' + money(total));
     if (page.headline !== want) problems.push('Headline differs. Page: "' + page.headline + '" Check: "' + want + '"');
     const lower = s => s.toLowerCase().replace(/[^a-z0-9$.]/g, '');
     holders.slice(0, 5).forEach((h, i) => { const p = page.holders[i] || ''; if (!lower(p).startsWith(lower(h.name)) || !p.endsWith(money(h.v))) problems.push('Holder ' + (i + 1) + ' differs. Page: "' + p + '" Check: "' + h.name + ' ' + money(h.v) + '"'); });
@@ -74,10 +82,10 @@
     for (const n of page.call) { const h = holders.find(x => lower(x.name) === lower(n)); if (h && h.bad === h.v) problems.push('"Who do I call?" lists ' + n + ', whose contracts are not clearly Amazon Web Services'); }
   }
   for (const o of wrong) problems.push('WRONG AWS on the page: ' + o.who + ', ' + o.agency + ', ' + money(o.amount) + ' — ' + o.says);
-  const really = dropped.filter(o => o.why === 'the name is not there as a whole word' && AMAZON.test(o.says + ' ' + o.who));
+  const really = dropped.filter(o => o.why.startsWith('found by the acronym') && AMAZON.test(o.says + ' ' + o.who));
   for (const o of really) problems.push('Dropped, but looks real: ' + o.who + ', ' + money(o.amount) + ' — ' + o.says);
 
-  const row = o => ({ verdict: o.verdict, company: o.who.slice(0, 34), agency: o.agency.slice(0, 30), amount: money(o.amount), ends: o.ends, says: o.says.slice(0, 95) });
+  const row = o => ({ verdict: o.verdict, found: o.from, company: o.who.slice(0, 34), agency: o.agency.slice(0, 30), amount: money(o.amount), ends: o.ends, says: o.says.slice(0, 95) });
   console.log('KEPT BY THE PAGE (' + kept.length + ' contracts, ' + money(total) + '): ' + (kept.length - wrong.length - unclear.length) + ' OK, ' + unclear.length + ' UNCLEAR, ' + wrong.length + ' WRONG');
   console.table(kept.map(row));
   if (dropped.length) { console.log('THROWN AWAY BY THE PAGE (' + dropped.length + '):'); console.table(dropped.map(o => ({ why: o.why, company: o.who.slice(0, 34), amount: money(o.amount), says: o.says.slice(0, 95) }))); }

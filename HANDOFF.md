@@ -876,3 +876,12 @@ Decision: none of the outside "convert visitors" recommendations for now (deal s
 - Mark expected the money flow at the top to be AWS, not Cloud/AI/Cyber. It now is: `WALK` in the hero script (keywords AWS, Amazon Web Services; whole-word filter; 100 largest; active only). Tabs are gone (a "Yours" tab still appears for someone with a saved account). The bullets under the chart are dropped for the product because the five answers say the same things.
 - One live request feeds both the chart and the five answers: the hero script announces its rows with a `qb-walk` event (and `window.QB_WALK`); the five-answers script listens. Try again in the chart retries both.
 - market-snapshot.json and the Cloud/AI/Cyber settings are no longer used by the home page.
+
+## Dec 4 (night): home page AWS search was wrong; now it is Market Check's
+
+- Live result: "No answer" on the home page while Market Check showed $2.85B for AWS. Cause: I had written a second search for the home page (keywords AWS + Amazon Web Services in one request, top 100, whole-word filter). Junk matches on the bare acronym took the top 100 and almost nothing survived, which the page treated as failure. Market Check's code comment warns about exactly this.
+- Fix: the hero's `refresh()` now runs Market Check's AWS search exactly: `keywords:['amazon web services']` pages 1 and 2, plus `keywords:['AWS']` page 1 kept only where AWS is a whole word (`wordRe`, same expression) and not already present; 12-month window, contracts A-D, sorted by Award Amount, active only. The five answers have no search of their own.
+- `test/home7.py` proves it: same mock API, home page total == Market Check total, same count and holders, with junk acronym matches bigger than the real ones.
+- Failures now say which: took more than 25 seconds / answered with an error (status) / no active contracts / couldn't reach.
+- aws-check.console.js runs the same three requests and also compares the chart's big number.
+- Lesson recorded: never write a second query for something Market Check already answers; reuse its rules.
