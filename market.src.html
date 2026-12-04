@@ -1819,6 +1819,15 @@ function renderTerritory() {
 
   box.append(el("p", {class:"tsum"}, el("b", {}, money(t.sum)), " reaches its current end date in the next 12 months, across " + t.yr.length + (t.yr.length === 1 ? " contract and " : " contracts and ") + t.holders.length + (t.holders.length === 1 ? " incumbent." : " incumbents.")),
     el("p", {class:"tquiet"}, "Obligated to date on each contract (money committed so far), not annual spend and not the ceiling. From the " + tScanned + " largest matching contracts on USAspending.gov, " + day(iso(new Date())) + ". Your accounts are saved in this browser only."));
+  /* The same money flow as the search view, for this account: who is paying, through which office, to which incumbent, on the contracts coming up.
+     A picture here (tapping a block would leave the account for a search). Skipped when there is only one of everything, where it would be a single bar. */
+  if (Math.max(agg(tRows, 0).length, agg(tRows, 1).length, agg(tRows, 2).length) > 1) {
+    const flowBox = el("div", {class:"tflowbox"}), all = tRows.reduce((x, r) => x + (r.amount || 0), 0);
+    box.append(el("div", {class:"tcard tflow"}, el("h3", {}, "Where the ending money goes"),
+      el("p", {class:"tnote", style:"margin-top:0"}, money(all) + " across the " + tRows.length + (tRows.length === 1 ? " contract" : " contracts") + " ending in the next 24 months: agency, to office, to incumbent."), flowBox));
+    if (flowBox.clientWidth) { for (const a of agg(tRows, 0)) if (!(a.name in hueOf)) hueOf[a.name] = hueN < 8 ? ++hueN : 0;
+      drawFlow(flowBox, tRows.filter(r => r.amount > 0), all, ["Agencies", "Offices", "Incumbents"], false); flowBox.inert = true; }
+  }
   const setTarget = (id, key, val) => { const x = saved.find(v => v.id === id); if (x) { x[key] = val; store.set("fs.saved", saved); } };
   const tline = r => el("span", {class:"l"}, el("button", {onclick: () => openDrawer(r)}, nice(r.vendor)), r.description ? el("small", {class:"twhat"}, sentence(r.description).slice(0, 90)) : null,
     el("small", {}, money(r.amount) + " obligated, " + nice(r.office || r.subAgency || r.agency) + ", current period ends " + (r.endDate ? day(r.endDate) : "not reported")),

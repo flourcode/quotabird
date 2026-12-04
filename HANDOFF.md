@@ -889,3 +889,7 @@ Decision: none of the outside "convert visitors" recommendations for now (deal s
 ## Dec 4: Army and Navy links from the home page
 
 - "Who has the money?" linked every buyer as a top-level agency, so Army, Navy, Air Force and DISA (which sit under Defense) opened Market Check with no contracts. They now link as an office inside their department (`office` + `officeTop`), the same filter Market Check applies when its own chart is tapped. The chart's links were already right. Verified by following every agency and office link from the home page and reading the filter Market Check sent.
+
+## Dec 4: money flow in the Accounts view
+
+- The Accounts view never had the chart: it was built around what's ending (headline, targets, quarters), and only the Search view drew the flow. Added a "Where the ending money goes" card under the headline in `renderTerritory()`: `drawFlow` over `tRows` (the account's contracts ending in the next 24 months), columns Agencies, Offices, Incumbents, inert like the report's chart. Not drawn when the account has one agency, one office and one incumbent.
