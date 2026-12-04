@@ -2137,11 +2137,14 @@ function downloadCsv() {
 const primesMemo = new Map(); let primesRun = 0;
 async function drawPrimes(sub) {
   const box = $("primes"), q = parseKw(), maker = q.maker || "";
-  if (sub || view !== "search" || f.kind !== "contracts" || f.mode !== "market" || !q.keywords.length || !(q.canon || makerOf(q.keywords)) || q.recipients.length || q.must.length) { box.hidden = true; return; }
-  const needles = [...new Set([...q.keywords, ...maker.split("|")].map(x => x.toLowerCase().trim()).filter(x => x.length >= 4))];
+  // a company view asks the same question about that company: which primes pay it as a subcontractor
+  const coRaw = !q.keywords.length ? (f.recipient ? f.recipientName || "" : q.recipients.length === 1 ? q.recipients[0] : "") : "", co = coRaw ? nice(vendorOf(coRaw)).toLowerCase() : "";
+  const product = q.keywords.length && (q.canon || makerOf(q.keywords)) && !q.recipients.length && !f.recipient;
+  if (sub || view !== "search" || f.kind !== "contracts" || f.mode !== "market" || q.must.length || !(product || co.length >= 4)) { box.hidden = true; return; }
+  const needles = product ? [...new Set([...q.keywords, ...maker.split("|")].map(x => x.toLowerCase().trim()).filter(x => x.length >= 4))] : [co];
   if (!needles.length) { box.hidden = true; return; }
   const flt = filters(false); flt.award_type_codes = KINDS.subs.codes; flt.time_period = [period(true)]; flt.keywords = needles.slice(0, 3);
-  delete flt.naics_codes; delete flt.psc_codes; if (flt.agencies) flt.agencies = flt.agencies.map(a => ({...a, type:"awarding"}));
+  delete flt.naics_codes; delete flt.psc_codes; delete flt.recipient_search_text; if (flt.agencies) flt.agencies = flt.agencies.map(a => ({...a, type:"awarding"}));
   const key = JSON.stringify(flt), run = ++primesRun;
   if (!primesMemo.has(key)) { box.hidden = true;
     primesMemo.set(key, (async () => { const out = [];
@@ -2151,7 +2154,7 @@ async function drawPrimes(sub) {
   const got = await primesMemo.get(key); if (run !== primesRun) return;
   if (!got) { primesMemo.delete(key); box.hidden = true; return; }
   // the product's own name first ("amazon web services"); only if nobody is paid under that name, the maker's ("microsoft" for Azure)
-  const own = q.keywords.map(x => x.toLowerCase()).filter(x => x.length >= 4), named = low => own.some(x => low.includes(x));
+  const own = product ? q.keywords.map(x => x.toLowerCase()).filter(x => x.length >= 4) : needles, named = low => own.some(x => low.includes(x));
   const use = got.rows.filter(r => named(String(r["Sub-Awardee Name"] || "").toLowerCase())).length >= 2 ? own : needles;
   const seen = new Set(), m = new Map(); let total = 0, n = 0; const subs = {};
   for (const r of got.rows) { const amt = +r["Sub-Award Amount"] || 0, sn = String(r["Sub-Awardee Name"] || ""), low = sn.toLowerCase(), pn = r["Prime Recipient Name"] || "";
