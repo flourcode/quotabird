@@ -646,7 +646,9 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
   const mk = '/market/?kw=' + encodeURIComponent(WALK.kw);
   const out = (href, text, ev, cls) => { const a = el('a', { href, target: '_blank', rel: 'noopener', class: cls }, text); a.addEventListener('click', () => track(ev)); return a; };
   const step = (q, why, ...kids) => el('div', { class: 'p5-step' }, el('div', { class: 'p5-q' }, el('h3', {}, q), el('p', {}, why)), el('div', { class: 'p5-a' }, ...kids));
-  const group = (rows, i) => { const g = new Map(); for (const r of rows) { const k = r[i] || 'Not reported', o = g.get(k) || { name: k, v: 0, n: 0 }; o.v += r[3]; o.n++; g.set(k, o); } return [...g.values()].sort((a, b) => b.v - a.v); };
+  const group = (rows, i) => { const g = new Map(); for (const r of rows) { const k = r[i] || 'Not reported', o = g.get(k) || { name: k, v: 0, n: 0, top: r[1] }; o.v += r[3]; o.n++; g.set(k, o); } return [...g.values()].sort((a, b) => b.v - a.v); };
+  /* Army, Navy and the like sit under the Department of Defense: Market Check narrows to them as an office inside it, not as a department of their own */
+  const buyer = (o) => mk + (o.top && o.top !== o.name ? '&office=' + encodeURIComponent(o.name) + '&officeTop=' + encodeURIComponent(o.top) : '&agency=' + encodeURIComponent(o.name));
   const li = (name) => { const co = '"' + name.replace(/ (USG|Enterprises|Government Services|Marketing|Holdings)$/i, '') + '"', add = name.toLowerCase().includes(WALK.term.toLowerCase()) ? '' : ' "' + WALK.term + '"';
     return [out('https://www.linkedin.com/search/results/people/?keywords=' + encodeURIComponent(co + add), 'People', 'home_five_people', 'p5-pill'), out('https://www.linkedin.com/jobs/search/?keywords=' + encodeURIComponent(co + add), 'Jobs', 'home_five_jobs', 'p5-pill')]; };
 
@@ -673,7 +675,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
     const more = (href, text) => el('p', { class: 'p5-more' }, el('a', { href }, text));
     box.replaceChildren(
       step('Who has the money?', 'The agencies paying for ' + WALK.name + ': ' + money(total) + ' across ' + rows.length + ' contracts still running that mention ' + WALK.term + '.',
-        ags.slice(0, 6).map(o => el('div', { class: 'p5-row bars' }, el('a', { class: 'n', href: mk + '&agency=' + encodeURIComponent(o.name) }, short(o.name)), bar(o, ags[0].v), el('span', { class: 'v' }, money(o.v)))),
+        ags.slice(0, 6).map(o => el('div', { class: 'p5-row bars' }, el('a', { class: 'n', href: buyer(o) }, short(o.name)), bar(o, ags[0].v), el('span', { class: 'v' }, money(o.v)))),
         ags.length > 6 ? more(mk, 'All ' + ags.length + ' agencies in Market Check') : null),
       step('Who holds the contract now?', 'Most of it reaches the government through someone else’s contract. These companies hold the most.',
         vendors.slice(0, 5).map(o => el('div', { class: 'p5-row bars' }, el('a', { class: 'n', href: '/market/?company=' + encodeURIComponent(cap(o.name)) }, cap(o.name)), bar(o, vendors[0].v), el('span', { class: 'v' }, money(o.v))))),

@@ -885,3 +885,7 @@ Decision: none of the outside "convert visitors" recommendations for now (deal s
 - Failures now say which: took more than 25 seconds / answered with an error (status) / no active contracts / couldn't reach.
 - aws-check.console.js runs the same three requests and also compares the chart's big number.
 - Lesson recorded: never write a second query for something Market Check already answers; reuse its rules.
+
+## Dec 4: Army and Navy links from the home page
+
+- "Who has the money?" linked every buyer as a top-level agency, so Army, Navy, Air Force and DISA (which sit under Defense) opened Market Check with no contracts. They now link as an office inside their department (`office` + `officeTop`), the same filter Market Check applies when its own chart is tapped. The chart's links were already right. Verified by following every agency and office link from the home page and reading the filter Market Check sent.
