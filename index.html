@@ -470,7 +470,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
   }
   const mine = sum && sum.earned && sum.id && Array.isArray(sum.rows) && sum.rows.some(r => r[3] > 0) && accts.some(a => a.id === sum.id) ? { account: true, label: 'Yours', name: sum.name, rows: sum.rows, asOf: sum.at, scanned: sum.scanned,
     link: '/market/?view=territory&acct=' + encodeURIComponent(sum.id),
-    ask: "Here's one of my federal accounts: " + sum.name + '. ' + money(sum.sum) + ' in contracts reaches its current end date in the next 12 months across ' + sum.n + (sum.n === 1 ? ' contract and ' : ' contracts and ') + sum.offices + (sum.offices === 1 ? ' buying organization.' : ' buying organizations.') + (sum.quota ? ' My quota is ' + money(sum.quota) + '.' : '') +
+    ask: "Here's one of my federal accounts: " + sum.name + '. ' + money(sum.sum) + ' in contracts ends in the next 12 months across ' + sum.n + (sum.n === 1 ? ' contract and ' : ' contracts and ') + sum.offices + (sum.offices === 1 ? ' buying organization.' : ' buying organizations.') + (sum.quota ? ' My quota is ' + money(sum.quota) + '.' : '') +
       (Array.isArray(sum.top) && sum.top.length ? '\n\nThe awards I am looking at:\n' + sum.top.map((x, i) => (i + 1) + '. ' + x.v + ', ' + money(x.a) + ', ' + x.o + (x.e ? ', current end date ' + day(x.e) : '') + (x.step ? '. My next step: ' + x.step : '') + '. https://www.usaspending.gov/award/' + encodeURIComponent(x.id)).join('\n') + '\n\nName the first move you would make on one of them, and what I should verify before I pursue it.' : ' What would you do first?') } : null;
   /* The whole page follows one product. The chart at the top and the five answers below draw from the same single request. */
   /* Exactly the search Market Check runs when someone types AWS (its rules, from fedmo and fedhoo): look for the long name, two pages of the
@@ -562,15 +562,15 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
     /* Market Check's rule: the office column shows only when it splits the buyers. One office per agency would repeat the column to its left. */
     const splits = (() => { const g = new Map(); for (const r of rows) { const k = r[0] || 'Not reported', c = r[5] || k; const o = g.get(k) || { t: 0, by: {} }; o.t += r[3]; o.by[c] = (o.by[c] || 0) + r[3]; g.set(k, o); }
       let v = 0; for (const o of g.values()) if (Math.max(...Object.values(o.by)) < o.t * .9) v += o.t; return v / (total || 1) >= .15; })();
-    cur = { m, rows, total, left: ags, mid: splits ? group(5) : null, right: vendors, heads: { 0: m.account ? 'Buyers' : 'Agencies', 5: 'Offices', 2: m.account ? 'Incumbents' : 'Awardees' }, link, plain: !!m.account, ask: m.account ? m.ask : "Here are the federal " + what + ': ' + money(total) + ' in active contracts across ' + ags.length + ' agencies and ' + vendors.length + ' vendors. ' +
-      (exp.length ? money(expSum) + ' of it reaches its current end date in the next 12 months. ' : '') + 'The top 3 vendors hold ' + top3pct + '%.\n\nThe three largest awards:\n' + top3 + '\n\nName the first move you would make on one of them, and what I should verify before I pursue it.' };
-    big.textContent = money(total); sub.textContent = m.account ? m.name + ': reaching its current end date in the next 12 months.' : 'Active federal ' + what + '.';
+    cur = { m, rows, total, left: ags, mid: splits ? group(5) : null, right: vendors, heads: { 0: m.account ? 'Buyers' : 'Agencies', 5: 'Offices', 2: m.account ? 'Incumbents' : 'Contractors' }, link, plain: !!m.account, ask: m.account ? m.ask : "Here are the federal " + what + ': ' + money(total) + ' in active contracts across ' + ags.length + ' agencies and ' + vendors.length + ' vendors. ' +
+      (exp.length ? money(expSum) + ' of it ends in the next 12 months. ' : '') + 'The top 3 vendors hold ' + top3pct + '%.\n\nThe three largest awards:\n' + top3 + '\n\nName the first move you would make on one of them, and what I should verify before I pursue it.' };
+    big.textContent = money(total); sub.textContent = m.account ? m.name + ': ending in the next 12 months.' : 'Active federal ' + what + '.';
     open.textContent = m.account ? 'Open this account' : 'Open this market'; askBtn.textContent = m.account ? 'Ask Mark about this account' : 'Ask Mark about this market';
-    cap2.textContent = 'Obligated to date on the ' + rows.length + ' largest still running. USAspending.gov, ' + (m.live ? 'today' : day(m.asOf || SNAP.asOf).replace(/, \d{4}$/, '')) + '.';
+    cap2.textContent = 'Obligated to date on the ' + rows.length + ' largest active contracts. USAspending.gov, ' + (m.live ? 'today' : day(m.asOf || SNAP.asOf).replace(/, \d{4}$/, '')) + '.';
         facts.replaceChildren(...(m.product ? [] : [
       m.year > 0 ? el('li', {}, money(m.year) + ' was obligated in the last 12 months across every matching contract, not only the largest.') : null,
       el('li', {}, m.account ? ags.length + (ags.length === 1 ? ' buyer, ' : ' buyers, ') + vendors.length + (vendors.length === 1 ? ' incumbent.' : ' incumbents.') : ags.length + ' agencies buy it, from ' + vendors.length + ' vendors.'),
-      exp.length && !m.account ? el('li', {}, money(expSum) + ' of it reaches its current end date in the next 12 months. Some will be extended, some recompeted.') : null,
+      exp.length && !m.account ? el('li', {}, money(expSum) + ' of it ends in the next 12 months. Some will be extended, some recompeted.') : null,
       vendors.length > 3 ? el('li', {}, 'The top 3 vendors hold ' + top3pct + '%. ' + cap(vendors[0].name) + ' leads with ' + money(vendors[0].v) + '.') : null].filter(Boolean)));
     open.href = link;
     document.getElementById('mh-note').textContent = m.account ? 'Your account as of your last visit to Market Check on ' + day(m.asOf) + '. Saved in this browser only. Amounts are obligated to date on each contract.' : 'Live from USAspending.gov today: the largest active ' + what + '. This page and your searches ask it directly.';
@@ -665,28 +665,28 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
     const ending = rows.filter(r => r[4] && r[4] <= cut).sort((a, b) => a[4] < b[4] ? -1 : 1), endSum = ending.reduce((t, r) => t + r[3], 0);
     /* 4: the maker, then any public company among the biggest holders */
     const cos = [], seen = new Set(), add = (c, why) => { if (c && !seen.has(c[0])) { seen.add(c[0]); cos.push({ c, why }); } };
-    add(BY.get(WALK.maker), 'makes it');
-    for (const o of vendors.slice(0, 8)) { const c = secOf(o.name); if (c) add(c, cap(o.name).toLowerCase().replace(/[^a-z0-9]/g, '') === c[1].toLowerCase().replace(/[^a-z0-9]/g, '') ? '' : cap(o.name) + ' reports inside it'); }
+    add(BY.get(WALK.maker), 'the maker');
+    for (const o of vendors.slice(0, 8)) { const c = secOf(o.name); if (c) add(c, cap(o.name).toLowerCase().replace(/[^a-z0-9]/g, '') === c[1].toLowerCase().replace(/[^a-z0-9]/g, '') ? '' : 'parent of ' + cap(o.name)); }
     const coEl = ({ c, why }) => { const [cik, name, ticker, , rev, fye] = c, list = (t) => 'https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=' + cik + '&type=' + t + '&dateb=&owner=include&count=40';
       const d = rev ? new Date(rev[3] + 'T12:00:00') : null;
       return el('div', { class: 'p5-co' }, el('div', { class: 'h' }, el('b', {}, name), ticker ? out('https://finance.yahoo.com/quote/' + encodeURIComponent(ticker), ticker + ' stock', 'home_five_stock') : null, why ? el('span', {}, why) : null),
-        rev ? el('p', {}, 'Revenue ' + money(rev[0]) + ' in the ' + (rev[2] === 'y' ? 'year' : 'quarter') + ' to ' + MONTHS[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear() + ', ',
-          rev[1] ? el('span', { class: rev[1] > 0 ? 'p5-up' : 'p5-down', 'aria-hidden': 'true' }, rev[1] > 0 ? '▲' : '▼') : null, (rev[1] === 0 ? 'flat' : (rev[1] > 0 ? 'up ' : 'down ') + Math.abs(rev[1]) + '%') + ' on a year earlier.' + (fye ? ' Fiscal year ends in ' + MONTHS[fye - 1] + '.' : '')) : null,
+        rev ? el('p', {}, 'Revenue ' + money(rev[0]) + ' for the ' + (rev[2] === 'y' ? 'year' : 'quarter') + ' ended ' + MONTHS[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear() + ', ',
+          rev[1] ? el('span', { class: rev[1] > 0 ? 'p5-up' : 'p5-down', 'aria-hidden': 'true' }, rev[1] > 0 ? '▲' : '▼') : null, (rev[1] === 0 ? 'flat' : (rev[1] > 0 ? 'up ' : 'down ') + Math.abs(rev[1]) + '%') + ' year over year.' + (fye ? ' Fiscal year ends in ' + MONTHS[fye - 1] + '.' : '')) : null,
         el('div', { class: 'l' }, out(list('10-K'), '10-K annual report', 'home_five_sec'), out(list('8-K'), '8-K news and earnings', 'home_five_sec'), out('https://news.google.com/search?q=' + encodeURIComponent('"' + name + '" federal OR government'), 'News', 'home_five_news'))); };
     const ask = el('button', { type: 'button' }, "Ask Mark what he'd do");
     ask.addEventListener('click', () => { const t = document.getElementById('askText');
       const words = 'I sell ' + WALK.name + '. Federal contracts that name it: ' + money(total) + ' across ' + rows.length + ' active contracts. Biggest buyers: ' + ags.slice(0, 3).map(o => short(o.name) + ' ' + money(o.v)).join(', ') + '. Biggest holders: ' + vendors.slice(0, 3).map(o => cap(o.name) + ' ' + money(o.v)).join(', ') + '.' +
-        (ending.length ? ' ' + money(endSum) + ' reaches its current end date in the next 18 months, starting with ' + short(ending[0][0]) + ' (' + cap(ending[0][2]) + ', ' + money(ending[0][3]) + ') on ' + day(ending[0][4]) + '.' : '') + '\n\nWhat is the first move you would make, and what should I verify before I chase it?';
+        (ending.length ? ' ' + money(endSum) + ' ends in the next 18 months, starting with ' + short(ending[0][0]) + ' (' + cap(ending[0][2]) + ', ' + money(ending[0][3]) + ') on ' + day(ending[0][4]) + '.' : '') + '\n\nWhat is the first move you would make, and what should I verify before I chase it?';
       if (!t) { location.href = '/ask-mark/#draft=' + encodeURIComponent(words); return; }
       t.value = words; t.dispatchEvent(new Event('input', { bubbles: true })); t.scrollIntoView({ behavior: 'smooth', block: 'center' }); t.focus({ preventScroll: true }); track('home_five_ask'); });
     const more = (href, text) => el('p', { class: 'p5-more' }, el('a', { href }, text));
     box.replaceChildren(
-      step('Who has the money?', 'The agencies paying for ' + WALK.name + ': ' + money(total) + ' across ' + rows.length + ' contracts still running that mention ' + WALK.term + '.',
+      step('Who has the money?', 'The agencies spending on ' + WALK.name + ': ' + money(total) + ' across ' + rows.length + ' contracts still running that mention ' + WALK.term + '.',
         ags.slice(0, 6).map(o => el('div', { class: 'p5-row bars' }, el('a', { class: 'n', href: buyer(o) }, short(o.name)), bar(o, ags[0].v), el('span', { class: 'v' }, money(o.v)))),
         ags.length > 6 ? more(mk, 'All ' + ags.length + ' agencies in Market Check') : null),
       step('Who holds the contract now?', 'Most of it reaches the government through someone else’s contract. These companies hold the most.',
         vendors.slice(0, 5).map(o => el('div', { class: 'p5-row bars' }, el('a', { class: 'n', href: '/market/?company=' + encodeURIComponent(cap(o.name)) }, cap(o.name)), bar(o, vendors[0].v), el('span', { class: 'v' }, money(o.v))))),
-      step('When does it come up again?', ending.length ? money(endSum) + ' reaches its current end date in the next 18 months. Each one is a recompete, a renewal or an opening.' : 'Contracts reaching their current end date in the next 18 months.',
+      step('When does it come up again?', ending.length ? money(endSum) + ' ends in the next 18 months. Each one is a recompete, a renewal or an opening.' : 'Contracts reaching their current end date in the next 18 months.',
         ending.length ? ending.slice(0, 5).map(r => el('div', { class: 'p5-row end' }, el('span', { class: 'd' }, day(r[4])), el('span', { class: 'n' }, short(r[0])), el('span', { class: 'w' }, cap(r[2])), el('span', { class: 'v' }, money(r[3])))) : el('div', { class: 'p5-row' }, 'None of the largest contracts end in the next 18 months.'),
         ending.length > 5 ? more(mk + '&mode=ending&horizon=18', 'All ' + ending.length + ' in Market Check') : null),
       cos.length ? step('What pressure is the incumbent under?', 'Public companies tell their investors what they won’t tell you: revenue, direction and the filings behind them.', cos.slice(0, 3).map(coEl)) : null,
@@ -694,7 +694,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
         vendors.filter(o => !cap(o.name).toLowerCase().includes(WALK.term.toLowerCase())).slice(0, 3).map(o => el('div', { class: 'p5-row call' }, el('span', { class: 'n' }, cap(o.name)), ...li(cap(o.name))))),
       el('div', { class: 'p5-end' }, el('div', {}, el('h3', {}, 'Now what do you do with it?'), el('p', {}, 'See all of it in Market Check, down to each contract, or ask what I’d do first.')),
         el('div', { class: 'acts' }, el('a', { class: 'go', href: mk }, 'Open it in Market Check'), ask)),
-      el('p', { class: 'p5-cap' }, 'The ' + rows.length + ' largest contracts still running that mention ' + WALK.term + ', obligated to date. USAspending.gov, today. It’s the same search Market Check runs for ' + WALK.name + '.'));
+      el('p', { class: 'p5-cap' }, 'The ' + rows.length + ' largest active contracts that mention ' + WALK.term + ', obligated to date. USAspending.gov, today. It’s the same search Market Check runs for ' + WALK.name + '.'));
     track('home_five_shown_' + (live ? 'live' : 'saved'));
   }
   function fail(why) { box.replaceChildren(el('p', { class: 'p5-wait' }, (why || 'USAspending.gov didn’t answer just now.') + ' ', el('a', { href: mk }, 'See ' + WALK.name + ' in Market Check'), '.')); track('home_five_failed'); }

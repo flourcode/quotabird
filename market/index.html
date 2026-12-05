@@ -1182,7 +1182,7 @@ const yearOk = () => yearNow > 0 && f.mode !== "new" && !KINDS[f.kind].sub && !s
 function showYear() {
   const n = $("v-year"); if (!yearOk()) { n.hidden = true; return; }
   n.replaceChildren(el("b", {}, money(yearNow)), " was obligated in the last 12 months across every matching " + KINDS[f.kind].noun + "." +
-    (yearNow > vizTotal && vizTotal > 0 ? " That's more than the figure above because it counts every match, and the chart shows only the largest still running." : " The chart shows only the largest still running."));
+    (yearNow > vizTotal && vizTotal > 0 ? " That's more than the figure above because it counts every match, and the chart shows only the largest active ones." : " The chart shows only the largest active ones."));
   n.hidden = false;
 }
 async function search(append) {
@@ -1341,7 +1341,7 @@ function drawPays(data, total, sub) {
         el("span", {class:"amt"}, money(o.value), el("small", {}, (Math.round(o.value / total * 100) || "<1") + "%"))),
       el("div", {class:"cbar"}, el("i", {style:"width:" + Math.max(1, o.value / list[0].value * 100) + "%"})),
       el("div", {class:"via"}, el("span", {}, o.count + (o.count === 1 ? " " + K.noun : " " + K.label.toLowerCase()) + ", mostly held by " + hs.slice(0, 2).join(" and ") + (hs.length > 2 ? " (+" + (hs.length - 2) + " more)" : "") + "."))); };
-  const paint = () => qa(box, "Who has the money?", "The " + word + " paying, by dollars obligated so far. Pick one to see only its " + K.label.toLowerCase() + ".",
+  const paint = () => qa(box, "Who has the money?", "The " + word + " spending, biggest first. Click one to see only its " + K.label.toLowerCase() + ".",
     el("ol", {}, ...list.slice(0, all ? 40 : 6).map(row)),
     list.length > 6 ? el("button", {class:"plain more", onclick: () => { all = !all; paint(); }}, all ? "Show fewer" : "Show " + Math.min(list.length, 40) + " " + word) : null);
   paint();
@@ -1352,11 +1352,11 @@ function drawWhen(data, total, sub) {
   const today = iso(new Date()), c = new Date(); c.setMonth(c.getMonth() + 18); const cut = iso(c);
   const ending = data.filter(r => r.endDate && r.endDate >= today && r.endDate <= cut).sort((a, b) => a.endDate < b.endDate ? -1 : a.endDate > b.endDate ? 1 : b.amount - a.amount);
   const sum = ending.reduce((t, r) => t + r.amount, 0), show = () => { f.mode = "ending"; f.horizon = "18"; f.sort = "date"; commit(); };
-  if (!ending.length) { qa(box, "When does it come up again?", "Contracts reaching their current end date in the next 18 months.", el("p", {class:"sh", style:"border:0;margin-top:8px"}, "None of the " + KINDS[f.kind].label.toLowerCase() + " here end in the next 18 months.")); return; }
+  if (!ending.length) { qa(box, "When does it come up again?", "Contracts ending in the next 18 months.", el("p", {class:"sh", style:"border:0;margin-top:8px"}, "None of the " + KINDS[f.kind].label.toLowerCase() + " here end in the next 18 months.")); return; }
   const qm = new Map(); for (const r of ending) { const k = fq(r.endDate); let o = qm.get(k.key); if (!o) qm.set(k.key, o = {key:k.key, label:k.label, v:0, n:0}); o.v += r.amount; o.n++; }
   const qs = [...qm.values()], qmax = Math.max(...qs.map(o => o.v));
   const big = ending.filter(r => r.amount >= 250000), next = (big.length >= 2 ? big : ending).slice(0, 5), buyer = r => nice(r.office || r.subAgency || r.agency);
-  qa(box, "When does it come up again?", money(sum) + ", " + (Math.round(sum / total * 100) || "<1") + "% of the money here, reaches its current end date in the next 18 months. An end date isn’t a recompete date. It may be an option year, so check each one.",
+  qa(box, "When does it come up again?", money(sum) + ", " + (Math.round(sum / total * 100) || "<1") + "% of the money here, ends in the next 18 months. An end date isn’t a recompete date. It may be an option year, so check each one.",
     el("ol", {}, ...qs.map(o => el("li", {}, el("div", {class:"top"}, el("span", {class:"who", style:"text-decoration:none"}, o.key, el("small", {style:"font-weight:500;color:var(--muted);margin-left:8px"}, o.label)), el("span", {class:"amt"}, money(o.v), el("small", {}, o.n + (o.n === 1 ? " contract" : " contracts")))),
       el("div", {class:"cbar"}, el("i", {style:"width:" + Math.max(1, o.v / qmax * 100) + "%"}))))),
     el("p", {class:"sh"}, "The next to end"),
@@ -1370,14 +1370,14 @@ function drawLead(data, total, sub) {
   const pct = v => (Math.round(v / total * 100) || "<1") + "%", recs = agg(data, 2), top3 = recs.slice(0, 3).reduce((t, o) => t + o.value, 0), parts = [];
   const isCo = !!f.recipient || parseKw().notes.some(n => n.startsWith("Company: "));      // a company's own page: say who pays it most, not that it holds its own work
   if (recs.length > 1 && !isCo) parts.push(el("span", {}, el("b", {}, nice(recs[0].name)), " holds the most: " + money(recs[0].value) + ", " + pct(recs[0].value) + "." + (recs.length > 3 ? " The top three hold " + pct(top3) + "." : "")));
-  if ((recs.length === 1 || isCo) && agg(data, 0).length > 1) { const ags = agg(data, 0); parts.push(el("span", {}, el("b", {}, nice(ags[0].name)), " pays the most: " + money(ags[0].value) + ", " + pct(ags[0].value) + ".")); }
+  if ((recs.length === 1 || isCo) && agg(data, 0).length > 1) { const ags = agg(data, 0); parts.push(el("span", {}, el("b", {}, nice(ags[0].name)), " spends the most: " + money(ags[0].value) + ", " + pct(ags[0].value) + ".")); }
   box.replaceChildren(...parts.filter(Boolean)); box.hidden = !parts.length;
 }
 /* First moves, on the page itself (they used to be only in the report): the same fixed rules, reportMoves. */
 function drawMoves(sub) {
   const box = $("moves"), d = !sub && view === "search" ? reportData() : null, moves = d ? reportMoves(d) : [];
   if (!moves.length) { box.hidden = true; return; }
-  qa(box, "Who do I call first?", "Picked from the contracts on this page by fixed rules, not written by AI. Check each one before you build pipeline on it.",
+  qa(box, "Who do I call first?", "Picked from these contracts by fixed rules, not by AI. Verify each one before it goes in your pipeline.",
     el("ol", {class:"moves"}, ...moves.map(([h, t]) => el("li", {}, el("b", {}, h), t))));
 }
 function drawTake(data, total, sub) {          // (no longer called) four plain facts computed from the awards on screen
@@ -1408,7 +1408,7 @@ function drawChannel(data, total, sub) {       // a product or keyword search, t
   const makers = (q.maker || makerOf(terms)).split("|").filter(Boolean), maker = makers.length, isDirect = o => makers.some(m => (nice(o.name).toLowerCase() + " ").startsWith(m));
   const pct = v => (Math.round(v / total * 100) || "<1") + "%";
   const typed = f.kw.trim(), name = q.canon ? "\u201c" + q.canon + "\u201d" : terms.length === 1 ? "\u201c" + terms[0] + "\u201d" : typed.length <= 24 && !/,| AND /.test(typed) ? "\u201c" + typed + "\u201d" : "it";
-  const lead = terms.length ? "The companies holding contracts whose description names " + name + ". Most resale and marketplace buying never names the product, so read this as who to ask, not as market share." : "The companies holding the most of the money in this view.";
+  const lead = terms.length ? "Contracts that name " + name + ". Most resale never names the product, so this is who to call, not market share." : "The companies holding the most of the money in this view.";
   const row = o => {
     const ags = Object.keys(o.by).sort((a, b) => o.by[b] - o.by[a]), rowsOf = data.filter(r => (r.vendor || r.recipient) === o.name);
     const go = a => () => { const r = rowsOf.find(x => svc(x) === a) || o.row;
@@ -1543,26 +1543,23 @@ function drawViz() {
   $("tip").hidden = true;
   if (view !== "search" || !data.length) { sec.hidden = $("take").hidden = $("pays").hidden = $("chan").hidden = $("primes").hidden = $("when").hidden = $("moves").hidden = $("sec").hidden = $("v-lead").hidden = $("also").hidden = true; return; }
   sec.hidden = false;
-  const K = KINDS[f.kind], sub = !!K.sub, labels = sub ? ["Agencies","Primes","Subcontractors"] : ["Agencies","Offices","Recipients"];
+  const K = KINDS[f.kind], sub = !!K.sub, labels = sub ? ["Agencies","Primes","Subcontractors"] : ["Agencies","Offices", CAN_END.includes(f.kind) ? "Contractors" : "Recipients"];
   const total = data.reduce((t, r) => t + r.amount, 0), ags = agg(data, 0), recs = agg(data, 2);
   for (const a of ags) if (!(a.name in hueOf)) hueOf[a.name] = hueN < 8 ? ++hueN : 0;
   drawLead(data, total, sub); drawPays(data, total, sub); drawChannel(data, total, sub); drawPrimes(sub); drawWhen(data, total, sub); drawSec(data, sub); drawMoves(sub); drawAlso(data);
   $("v-total").textContent = money(total); vizTotal = total; showYear();
   { const q = parseKw(), what = q.canon || f.kw.trim(), who = f.recipient ? nice(f.recipientName || f.recipient) : (q.notes.filter(n => n.startsWith("Company: ")).map(n => n.slice(9))[0] || "");
     const where = nice(f.bo || f.office || (q.agencies[0] && q.agencies[0].name) || (f.agency ? optText("f-agency", f.agency) : "")), at = where ? " at " + where.replace(/^Department of (the )?/, "") : "";
-    $("v-title").textContent = sub ? (what || who || where || "Federal") + " subcontracts: which primes pay which companies"
-      : who ? who + ": where it holds federal work" + at
-      : what && q.keywords.length ? what + at + ": who pays, and who holds the contract"
-      : where ? where + ": what it buys, and from whom" : "Federal " + K.label.toLowerCase() + ": who pays, and who holds them";
+    $("v-title").textContent = (sub ? (what || who || where || "Federal") + " subcontract" : who || (what && q.keywords.length ? what : "") || where || "Federal " + K.noun) + " money flow" + ((who || (what && q.keywords.length)) && !sub ? at : "");
     const n = data.length, noun = n === 1 ? K.noun : K.label.toLowerCase();
-    $("v-unit").textContent = "obligated to date on " + (sub ? "the " + n + " largest " + noun + " from the past 12 months" : f.mode === "market" ? "the " + n + " largest " + noun + " still running" : f.mode === "ending" ? n + " " + noun + " ending " + optText("f-horizon", f.horizon).replace("the next", "within") : (n >= 100 ? "the 100 largest " : n + " ") + noun) +
+    $("v-unit").textContent = "obligated to date on " + (sub ? "the " + n + " largest " + noun + " from the past 12 months" : f.mode === "market" ? "the " + n + " largest active " + noun : f.mode === "ending" ? n + " " + noun + " ending " + optText("f-horizon", f.horizon).replace("the next", "within") : (n >= 100 ? "the 100 largest " : n + " ") + noun) +
       ", across " + ags.length + (ags.length === 1 ? " agency and " : " agencies and ") + recs.length + " " + (recs.length === 1 ? labels[2].slice(0, -1) : labels[2]).toLowerCase() + ".";
     $("v-src").textContent = "Source: USAspending.gov, " + day(iso(new Date())) + ". quotabird.com"; }
   $("v-report").hidden = sub || data.length < 3;
   { const a = $("v-ask"), ok = typeof askMark === "function" && !sub && data.length >= 3; a.hidden = !ok; if (ok) { const d = reportData(); if (d) a.href = askMark(askBrief(d, $("primes"))); } }
-  $("v-sub").textContent = (f.mode === "market" && !sub ? "Obligated to date (money the government has committed so far) on the largest " + K.label.toLowerCase() + " still running. " : "") + ags.length + (ags.length === 1 ? " agency, " : " agencies, ") + recs.length + " " + (recs.length === 1 ? labels[2].slice(0, -1) : labels[2]).toLowerCase() + ", " + data.length + " " + (data.length === 1 ? K.noun : K.label.toLowerCase()) + (() => { const q = parseKw(), who = q.notes.filter(n => n.startsWith("Company: ")).map(n => n.slice(9)); return q.keywords.length ? " mentioning \u201c" + (q.canon || f.kw.trim()) + "\u201d" : who.length ? " held by " + who.join(" or ") : ""; })() + ".";
+  $("v-sub").textContent = (f.mode === "market" && !sub ? "Obligated to date (money the government has committed so far) on the largest active " + K.label.toLowerCase() + ". " : "") + ags.length + (ags.length === 1 ? " agency, " : " agencies, ") + recs.length + " " + (recs.length === 1 ? labels[2].slice(0, -1) : labels[2]).toLowerCase() + ", " + data.length + " " + (data.length === 1 ? K.noun : K.label.toLowerCase()) + (() => { const q = parseKw(), who = q.notes.filter(n => n.startsWith("Company: ")).map(n => n.slice(9)); return q.keywords.length ? " mentioning \u201c" + (q.canon || f.kw.trim()) + "\u201d" : who.length ? " held by " + who.join(" or ") : ""; })() + ".";
   $("v-note").textContent = (f.mode === "ending" ? "Covers the " + K.label.toLowerCase() + " listed below, ending " + optText("f-horizon", f.horizon).replace("the next", "within") + "."
-    : f.mode === "market" ? "Covers the " + K.label.toLowerCase() + " listed below: " + (sub ? "the largest from the past 12 months." : "still running, from the " + scanned + " largest funded in the past 12 months.")
+    : f.mode === "market" ? (sub ? "Covers the largest " + K.label.toLowerCase() + " from the past 12 months." : "Active " + K.label.toLowerCase() + " among the " + scanned + " largest funded in the past 12 months.")
     : data.length >= 100 ? "Covers the 100 largest " + K.label.toLowerCase() + " in this search, not every match." : "Covers every " + K.noun + " in this search.") +
     (PAYER && !sub ? " Each " + K.noun.split(" ")[0] + " is counted under the agency that pays for it, which isn't always the one that signed it." : "") +
     " Amounts are what's been obligated on each award so far: not one year's spending, and not the contract's ceiling. Color shows the " + (ags.length > 1 ? "agency" : vz.chart === "flow" && flowPlan(data, sub)[0] === .5 ? "sub-agency" : recs.length > 1 ? labels[agg(data, 1).length > 1 ? 1 : 2].toLowerCase().replace(/ies$/, "y").replace(/s$/, "") : "agency") + ".";
@@ -1980,7 +1977,7 @@ function renderTerritory() {
   };
   if (!tRows.length) { box.append(el("div", {class:"tcard"}, el("h3", {}, "Nothing is ending here in the next two years"), el("p", {class:"sub"}, "None of the " + tScanned + " largest contracts in this account has an end date in that window. Widen the account, or open it as a search to see what's active."))); sinceCard(); newCard(); starCard(); checkOthers(); return; }
 
-  box.append(el("p", {class:"tsum"}, el("b", {}, money(t.sum)), " reaches its current end date in the next 12 months, across " + t.yr.length + (t.yr.length === 1 ? " contract and " : " contracts and ") + t.holders.length + (t.holders.length === 1 ? " incumbent." : " incumbents.")),
+  box.append(el("p", {class:"tsum"}, el("b", {}, money(t.sum)), " ends in the next 12 months, across " + t.yr.length + (t.yr.length === 1 ? " contract and " : " contracts and ") + t.holders.length + (t.holders.length === 1 ? " incumbent." : " incumbents.")),
     el("p", {class:"tquiet"}, "Obligated to date on each contract (money committed so far), not annual spend and not the ceiling. From the " + tScanned + " largest matching contracts on USAspending.gov, " + day(iso(new Date())) + ". Your accounts are saved in this browser only."));
   /* The same money flow as the search view, for this account: who is paying, through which office, to which incumbent, on the contracts coming up.
      A picture here (tapping a block would leave the account for a search). Skipped when there is only one of everything, where it would be a single bar. */
@@ -2279,8 +2276,8 @@ async function drawPrimes(sub) {
       tot += amt; cnt++; names.add(sn); const k = pn + "\u0001" + sn; pm.set(k, (pm.get(k) || 0) + amt); }
     if (cnt < 3) { box.hidden = true; return; }
     const pairs = [...pm.entries()].map(([k, v]) => { const [a, b] = k.split("\u0001"); return {a, b, v}; }).sort((x, y) => y.v - x.v).slice(0, 6);
-    qa(box, "Who gets paid underneath?",
-      el("p", {class:"sub"}, money(tot) + " in " + cnt + " reported subcontracts matching this search in the past 12 months" + (got.more ? " (the 200 largest)" : "") + ", to " + names.size + (names.size === 1 ? " company" : " companies") + ". Primes report only some of what they pay, so read this as a floor."),
+    qa(box, "Who are the subs?",
+      el("p", {class:"sub"}, money(tot) + " in " + cnt + " reported subcontracts matching this search in the past 12 months" + (got.more ? " (the 200 largest)" : "") + ", to " + names.size + (names.size === 1 ? " company" : " companies") + ". Primes don’t report every subcontract, so this is a floor."),
       el("ol", {}, ...pairs.map(o => el("li", {}, el("div", {class:"top"}, el("span", {class:"who"}, nice(o.a) + " to " + nice(o.b)), el("span", {class:"amt"}, money(o.v))),
         el("div", {class:"cbar"}, el("i", {style:"width:" + Math.max(2, o.v / pairs[0].v * 100) + "%"}))))));
     box.hidden = false; return; }
@@ -2297,12 +2294,12 @@ async function drawPrimes(sub) {
     m.set(k, o); }
   if (n < 2) { box.hidden = true; return; }
   const who = Object.keys(subs).sort((a, b) => subs[b] - subs[a])[0], list = [...m.values()].sort((a, b) => b.value - a.value); let all = false;
-  const paint = () => qa(box, "Who gets paid underneath?",
-    el("p", {class:"sub"}, "Primes that pay " + who + " as a subcontractor: " + money(total) + " in " + n + " subcontracts reported in the past 12 months" + (got.more ? " (the 200 largest)" : "") + ", from " + list.length + (list.length === 1 ? " prime" : " primes") + ". Primes report only some of what they pay, so read this as a floor, not a total."),
+  const paint = () => qa(box, "Which primes buy it as a sub?",
+    el("p", {class:"sub"}, "Primes that pay " + who + " as a subcontractor: " + money(total) + " in " + n + " subcontracts reported in the past 12 months" + (got.more ? " (the 200 largest)" : "") + ", from " + list.length + (list.length === 1 ? " prime" : " primes") + ". Primes don’t report every subcontract, so this is a floor."),
     el("ol", {}, ...list.slice(0, all ? 20 : 5).map(o => { const ags = Object.keys(o.ag).sort((a, b) => o.ag[b] - o.ag[a]);
       return el("li", {}, el("div", {class:"top"}, el("button", {class:"who", onclick: () => onlyRecipient(o.raw, o.raw)}, nice(o.name)), el("span", {class:"amt"}, money(o.value), el("small", {}, Math.round(o.value / total * 100) + "%"))),
         el("div", {class:"cbar"}, el("i", {style:"width:" + Math.max(2, o.value / list[0].value * 100) + "%"})),
-        el("div", {class:"via"}, el("span", {}, o.count + (o.count === 1 ? " subcontract, under work for" : " subcontracts, under work for")), ...ags.slice(0, 3).map(a => el("span", {class:"tag"}, nice(a) + " " + money(o.ag[a]))), ags.length > 3 ? el("span", {}, "+" + (ags.length - 3) + " more") : null),
+        el("div", {class:"via"}, el("span", {}, o.count + (o.count === 1 ? " subcontract, on work for" : " subcontracts, on work for")), ...ags.slice(0, 3).map(a => el("span", {class:"tag"}, nice(a) + " " + money(o.ag[a]))), ags.length > 3 ? el("span", {}, "+" + (ags.length - 3) + " more") : null),
         el("div", {class:"li"}, el("span", {}, "On LinkedIn"), ...liLinks(nice(o.name)))); })),
     ...(list.length > 5 ? [el("button", {class:"plain more", onclick: () => { all = !all; paint(); }}, all ? "Show fewer" : "Show " + Math.min(list.length, 20) + " primes")] : []));
   paint(); box.hidden = false;
@@ -2317,7 +2314,7 @@ const SEC_CO = [["0001467373","Accenture","ACN",["accenture","accenture federal 
 const SEC_FYE = {"0001467373":{month:8},"0000796343":{month:11},"0000868857":{month:9},"0001368622":{month:4},"0001086222":{month:12},"0001652044":{month:12},"0001018724":{month:12},"0000002488":{month:12},"0002011286":{month:9},"0001441683":{month:12},"0001596532":{month:12},"0000732717":{month:12},"0001650372":{month:6},"0000012927":{month:12},"0001443646":{month:3},"0001372612":{month:1},"0001730168":{month:10},"0001486957":{month:12},"0000016058":{month:6},"0001402057":{month:12},"0000858877":{month:7},"0001477333":{month:12},"0001058290":{month:12},"0001535527":{month:1},"0000026324":{month:12},"0001561550":{month:12},"0001571996":{month:1},"0001261333":{month:1},"0001467623":{month:12},"0001688568":{month:3},"0001707753":{month:4},"0001048695":{month:9},"0001262039":{month:12},"0000040545":{month:12},"0001932393":{month:12},"0001996810":{month:12},"0000040533":{month:12},"0001645590":{month:10},"0000773840":{month:12},"0000047217":{month:10},"0001501585":{month:12},"0000051143":{month:12},"0001362004":{month:12},"0000050863":{month:12},"0000052988":{month:9},"0001800667":{month:12},"0001357615":{month:12},"0001069258":{month:12},"0000202058":{month:12},"0001336920":{month:12},"0000936468":{month:12},"0001032220":{month:9},"0001049521":{month:6},"0000789019":{month:6},"0001441816":{month:1},"0000068505":{month:12},"0001002047":{month:4},"0001133421":{month:12},"0001045810":{month:1},"0001660134":{month:1},"0001341439":{month:5},"0001321655":{month:12},"0001327567":{month:7},"0000275880":{month:12},"0001050377":{month:12},"0001474432":{month:1},"0001107843":{month:12},"0001560327":{month:12},"0000101829":{month:12},"0001571123":{month:1},"0002030781":{month:1},"0001108524":{month:1},"0001583708":{month:1},"0001373715":{month:12},"0001640147":{month:1},"0001094285":{month:12},"0001660280":{month:12},"0000831641":{month:9},"0000217346":{month:12},"0000860731":{month:12},"0001601548":{month:12},"0001393052":{month:1},"0000732712":{month:12},"0001327811":{month:1},"0001713683":{month:7}};   // SEC number -> month the fiscal year ends. From edgar-check.console.js, Dec 3 2026: all 85 numbers confirmed.
 const SEC_REV = {"0001467373":[74183445000,6,"y","2026-08-31"],"0000796343":[6760000000,13,"q","2026-08-28"],"0000868857":[15096370000,-6,"y","2026-09-30"],"0001368622":[480490000,6,"q","2026-08-01"],"0001086222":[1121961000,6,"q","2026-09-30"],"0001652044":[127577000000,25,"q","2026-09-30"],"0001018724":[201944000000,12,"q","2026-09-30"],"0000002488":[13377000000,45,"q","2026-09-26"],"0002011286":[13825000000,-4,"y","2026-10-02"],"0001441683":[234632000,25,"q","2026-09-30"],"0001596532":[3657600000,58,"q","2026-09-30"],"0000732717":[32322000000,5,"q","2026-09-30"],"0001650372":[1772150000,24,"q","2026-09-30"],"0000012927":[24188000000,4,"q","2026-09-30"],"0001443646":[2778000000,-4,"q","2026-09-30"],"0001372612":[333049000,11,"q","2026-10-31"],"0001730168":[29591000000,86,"q","2026-08-02"],"0001486957":[952972000,10,"q","2026-09-30"],"0000016058":[2474597000,8,"q","2026-09-30"],"0001402057":[6754500000,18,"q","2026-09-30"],"0000858877":[18517000000,24,"q","2026-10-24"],"0001477333":[782513000,39,"q","2026-09-30"],"0001058290":[5664000000,5,"q","2026-09-30"],"0001535527":[1583419000,28,"q","2026-10-31"],"0000026324":[952590000,10,"q","2026-09-30"],"0001561550":[1197090000,35,"q","2026-09-30"],"0001571996":[46971000000,58,"q","2026-07-31"],"0001261333":[875746000,9,"q","2026-07-31"],"0001467623":[637300000,0,"q","2026-09-30"],"0001688568":[3034000000,-4,"q","2026-09-30"],"0001707753":[495947000,17,"q","2026-10-31"],"0001048695":[3416669000,11,"y","2026-09-30"],"0001262039":[2078400000,20,"q","2026-09-30"],"0000040545":[14118000000,16,"q","2026-09-30"],"0001932393":[5513000000,7,"q","2026-09-30"],"0001996810":[12642000000,27,"q","2026-09-30"],"0000040533":[14566000000,13,"q","2026-10-04"],"0001645590":[12213000000,34,"q","2026-07-31"],"0000773840":[4994000000,1,"q","2026-09-30"],"0000047217":[15677000000,13,"q","2026-07-31"],"0001501585":[3537000000,11,"q","2026-09-30"],"0000051143":[17103000000,5,"q","2026-09-30"],"0001362004":[470497000,1,"q","2026-09-30"],"0000050863":[16513000000,21,"q","2026-09-26"],"0000052988":[15776851000,31,"y","2026-10-02"],"0001800667":[179170000,31,"q","2026-09-30"],"0001357615":[2028000000,5,"q","2026-10-02"],"0001069258":[471800000,36,"q","2026-09-27"],"0000202058":[6060000000,7,"q","2026-10-02"],"0001336920":[4630000000,4,"q","2026-10-02"],"0000936468":[20711000000,11,"q","2026-09-27"],"0001032220":[5230792000,-4,"y","2026-09-30"],"0001049521":[253153000,12,"q","2026-10-02"],"0000789019":[92279000000,19,"q","2026-09-30"],"0001441816":[781702000,24,"q","2026-10-31"],"0000068505":[3376000000,12,"q","2026-10-03"],"0001002047":[2300000000,35,"q","2026-10-30"],"0001133421":[11122000000,7,"q","2026-09-30"],"0001045810":[96221000000,106,"q","2026-07-26"],"0001660134":[834000000,12,"q","2026-10-31"],"0001341439":[19345000000,30,"q","2026-08-31"],"0001321655":[2313411000,96,"q","2026-09-30"],"0001327567":[3445000000,39,"q","2026-10-31"],"0000275880":[1650548000,2,"q","2026-09-30"],"0001050377":[874313000,23,"q","2026-09-30"],"0001474432":[1185898000,38,"q","2026-08-02"],"0001107843":[188049000,11,"q","2026-09-30"],"0001560327":[212404000,-3,"q","2026-09-30"],"0000101829":[24965000000,11,"q","2026-09-30"],"0001571123":[1880000000,6,"q","2026-07-31"],"0002030781":[308813000,17,"q","2026-07-31"],"0001108524":[11630000000,13,"q","2026-10-31"],"0001583708":[291981000,21,"q","2026-07-31"],"0001373715":[4106000000,21,"q","2026-09-30"],"0001640147":[1546793000,35,"q","2026-07-31"],"0001094285":[1684900000,9,"q","2026-09-27"],"0001660280":[276387000,9,"q","2026-09-30"],"0000831641":[5076737000,-7,"y","2026-09-27"],"0000217346":[3751000000,4,"q","2026-10-03"],"0000860731":[647566000,9,"q","2026-09-30"],"0001601548":[1271463000,9,"q","2026-10-02"],"0001393052":[927963000,18,"q","2026-07-31"],"0000732712":[34313000000,1,"q","2026-09-30"],"0001327811":[2705000000,11,"q","2026-10-31"],"0001713683":[949326000,20,"q","2026-10-31"]};   // SEC number -> [revenue, % change on a year earlier, "q" quarter or "y" full year, period end]. Built by quotabird/sec-rev.py from sec-numbers.console.js, Dec 3 2026. Refresh each quarter.
 const secRev = (c, plain) => { const r = SEC_REV[c.cik]; if (!r) return plain ? "" : null; const [v, pct, kind, end] = r, d = new Date(end + "T12:00:00");
-  const a = "Revenue " + money(v) + " in the " + (kind === "y" ? "year" : "quarter") + " to " + MONTHS[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear() + ", ", b = (pct === 0 ? "flat" : (pct > 0 ? "up " : "down ") + Math.abs(pct) + "%") + " on a year earlier.";
+  const a = "Revenue " + money(v) + " for the " + (kind === "y" ? "year" : "quarter") + " ended " + MONTHS[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear() + ", ", b = (pct === 0 ? "flat" : (pct > 0 ? "up " : "down ") + Math.abs(pct) + "%") + " year over year.";
   return plain ? a + b : el("span", {}, a, pct ? el("span", {class:"trend " + (pct > 0 ? "up" : "down"), "aria-hidden":"true"}, pct > 0 ? "\u25B2" : "\u25BC") : null, b); };
 /* People and jobs on LinkedIn for any company in a view (from govhoo and fedhoo, which searched the bare legal name).
    Here the search uses the short name people actually put on a profile, and adds what you searched for: the product, or failing that the agency.
@@ -2350,10 +2347,10 @@ const secLinks = c => { const fye = SEC_FYE[c.cik] || {}, annual = fye.annual ||
 function secIn(data) {                    // the public companies worth showing for this view: the one searched for, the maker of the product, then the biggest holders
   const core = t => t.toLowerCase().replace(/\b(inc|corp|corporation|international|technologies|holdings|solutions|systems|networks|company|usg)\b/g, "").replace(/[^a-z0-9]/g, "");
   const out = [], seen = new Set(), add = (c, why) => { if (c && !seen.has(c.cik)) { seen.add(c.cik); out.push({...c, why}); } }, q = parseKw();
-  const inside = (name, c) => SEC_WAS[c.cik] || (core(nice(name)) === core(c.display) ? "" : nice(name) + " reports inside it");
+  const inside = (name, c) => SEC_WAS[c.cik] || (core(nice(name)) === core(c.display) ? "" : "parent of " + nice(name));
   if (f.recipient) { const n = f.recipientName || f.recipient, c = secOf(n); if (c) add(c, inside(n, c)); }
   for (const r of q.recipients || []) add(secOf(r), "");
-  for (const m of (q.maker || makerOf(q.keywords)).split("|").filter(Boolean)) { const c = SEC_BY.get(m) || secOf(m); add(c, c && core(m) !== core(c.display) && !SEC_WAS[c.cik] ? "owns " + m.replace(/^./, x => x.toUpperCase()) : "makes it"); }
+  for (const m of (q.maker || makerOf(q.keywords)).split("|").filter(Boolean)) { const c = SEC_BY.get(m) || secOf(m); add(c, c && core(m) !== core(c.display) && !SEC_WAS[c.cik] ? "parent of " + m.replace(/^./, x => x.toUpperCase()) : "the maker"); }
   if (q.keywords.length === 1 && !/^(box|elastic|intel)$/i.test(q.keywords[0])) { const c = SEC_BY.get(q.keywords[0].toLowerCase()); if (c) add(c, SEC_WAS[c.cik] || ""); }      // the search word is itself a public company ("pure storage"); not the ones that are also plain words
   for (const o of agg(data, 2).slice(0, 8)) { const c = secOf(o.name); if (c) add(c, inside(o.name, c)); }
   return out.slice(0, 5);
@@ -2362,7 +2359,7 @@ function drawSec(data, sub) {
   const box = $("sec"); if (sub || view !== "search" || !["contracts", "idvs"].includes(f.kind) || !data.length) { box.hidden = true; return; }
   const cos = secIn(data); if (!cos.length) { box.hidden = true; return; }
   qa(box, "What pressure is the incumbent under?",
-    el("p", {class:"sub"}, "Public companies tell their investors what they won’t tell you. Revenue is what they last reported to the SEC. The filing links open SEC.gov, and the ticker opens the share price. Fiscal year end is when their own sellers are closing out the year."),
+    el("p", {class:"sub"}, "Public companies tell investors what they won’t tell you. Revenue is their last SEC filing. Fiscal year end is when their own sellers are closing out the year."),
     el("ul", {class:"seclist"}, ...cos.map(c => { const fye = SEC_FYE[c.cik];
       return el("li", {}, el("div", {class:"secname"}, el("b", {}, c.display), c.ticker ? el("a", {class:"tag", href:"https://finance.yahoo.com/quote/" + encodeURIComponent(c.ticker), target:"_blank", rel:"noopener", title:c.display + " share price and one-year chart", onclick: () => { if (typeof track === "function") track("market_sec_link"); }}, c.ticker + " stock") : null, c.why ? el("span", {class:"secwhy"}, c.why) : null),
         el("p", {class:"secfye"}, secRev(c), fye && fye.month ? " Fiscal year ends in " + MONTHS[fye.month - 1] + "." : null),
@@ -2407,29 +2404,32 @@ function reportData() {
     : what ? "Who’s buying " + what + (where ? " at " + the(where) : "") + "?"
     : where ? "What’s " + the(where) + " buying?" : "Federal " + K.label.toLowerCase() + ": who’s buying";
   return {K, q, data, total, today, cut, ags, offs, recs, ending, expTotal: ending.reduce((t, r) => t + r.amount, 0), biggest, soonest, newest, pairs, cats, what, who, where, title,
-    labels: ["Agencies", "Offices", "Recipients"], buyer: r => nice(r.office || r.subAgency || r.agency)};
+    labels: ["Agencies", "Offices", CAN_END.includes(f.kind) ? "Contractors" : "Recipients"], buyer: r => nice(r.office || r.subAgency || r.agency)};
 }
-function reportMoves(d) {            // ranked by fixed rules from the awards in the report
-  const moves = [], m = new Map();
-  for (const r of d.ending) if (RESELLER.test(r.vendor || r.recipient)) m.set(r.vendor || r.recipient, (m.get(r.vendor || r.recipient) || 0) + r.amount);
+function reportMoves(d) {            // ranked by fixed rules from the awards in the view
+  const moves = [], m = new Map(), name = r => r.vendor || r.recipient, short = a => nice(a).replace(/^Department of (the )?/, "");
+  const makers = (d.q.maker || makerOf(d.q.keywords)).split("|").filter(Boolean), self = n => makers.some(k => (nice(n).toLowerCase() + " ").startsWith(k)) || (d.who && nice(n) === d.who);      // the maker or the company searched: no use telling them to call themselves
+  for (const r of d.ending) if (RESELLER.test(name(r))) m.set(name(r), (m.get(name(r)) || 0) + r.amount);
   const ch = [...m.entries()].sort((a, b) => b[1] - a[1])[0];
-  if (ch) moves.push(["Call " + nice(ch[0]) + ".", " They hold " + money(ch[1]) + " here that reaches its current end date within 18 months, so those renewal conversations are coming."]);
+  if (ch) moves.push(["Call " + nice(ch[0]) + ".", " Reseller. " + money(ch[1]) + " of what they hold here ends within 18 months, so renewals are coming."]);
+  if (!ch) { const o = d.recs.find(o => !self(o.name)); if (o && d.recs.length > 1) { const at = Object.keys(o.by).sort((x, y) => o.by[y] - o.by[x]).slice(0, 2).map(short);
+    moves.push(["Call " + nice(o.name) + ".", " " + money(o.value) + " on " + o.count + (o.count === 1 ? " contract" : " contracts") + ", mostly " + at.join(" and ") + "."]); } }
   const top = d.offs.length > 1 ? d.offs[0] : d.ags[0];
-  if (top) moves.push(["Get in front of " + nice(top.name) + ".", " " + money(top.value) + " obligated so far, the biggest buyer in this view."]);
-  if (d.soonest) moves.push(["Watch " + nice(d.soonest.vendor || d.soonest.recipient).replace(/(s?)$/, (m, x) => x ? "s’" : "’s") + " " + money(d.soonest.amount) + " at " + d.buyer(d.soonest) + ".", " Its current period ends " + monYear(d.soonest.endDate) + " (" + fq(d.soonest.endDate).key + ")."]);
-  if (d.newest) moves.push(["Study the newest award: " + nice(d.newest.vendor || d.newest.recipient) + " at " + d.buyer(d.newest) + ".", " " + money(d.newest.amount) + " so far. New awards show what’s getting funded."]);
-  if (!ch && d.recs.length > 1) moves.push(["Talk to " + nice(d.recs[0].name) + ".", " The largest holder here, with " + money(d.recs[0].value) + ". A prime is a slow way in, but it’s a way in."]);
+  if (top) { const big = d.data.filter(r => (d.offs.length > 1 ? levelsOf(r)[1] : svc(r)) === top.name).sort((a, b) => b.amount - a.amount)[0];
+    moves.push(["Biggest buyer: " + nice(top.name) + ", " + money(top.value) + ".", big ? " Its largest contract here is " + nice(name(big)) + ", " + money(big.amount) + (big.endDate ? ", ending " + monYear(big.endDate) : "") + ". Find the program office behind it." : ""]); }
+  if (d.soonest) moves.push(["Next to end: " + nice(name(d.soonest)) + " at " + d.buyer(d.soonest) + ", " + money(d.soonest.amount) + ", " + monYear(d.soonest.endDate) + " (" + fq(d.soonest.endDate).key + ").", " Find out now whether that’s an option year or a recompete."]);
+  if (d.newest) moves.push(["Newest award: " + nice(name(d.newest)) + " at " + d.buyer(d.newest) + ", " + money(d.newest.amount) + " so far.", " That’s what’s getting funded now."]);
   return moves.length < 2 ? [] : moves.slice(0, 5);
 }
 function reportFive(d) {
   const picks = [], add = (r, why) => { if (r && !picks.some(p => p.r === r)) picks.push({r, why}); };
-  add(d.biggest, "The anchor. More has been obligated on this award than on any other here.");
-  add(d.soonest, "The clock. The next current period to end: an extension, an option year or your opening.");
-  add(d.newest, "The pulse. It started within the last 90 days, so it shows what’s getting funded now.");
-  add(d.data.filter(r => /licen[sc]|subscription|saas|renewal/i.test(r.description || "")).sort((a, b) => b.amount - a.amount)[0], "The recurring buy. License and subscription contracts get bought again on a cycle.");
+  add(d.biggest, "The largest contract here.");
+  add(d.soonest, "Next to end. Could be an extension, an option year or a recompete.");
+  add(d.newest, "Newest. Started in the last 90 days, so it shows what’s getting funded now.");
+  add(d.data.filter(r => /licen[sc]|subscription|saas|renewal/i.test(r.description || "")).sort((a, b) => b.amount - a.amount)[0], "Recurring buy. Licenses and subscriptions get bought again on a cycle.");
   const second = d.ags[1] && d.ags[1].name;
-  if (second) add(d.data.filter(r => svc(r) === second).sort((a, b) => b.amount - a.amount)[0], "The second front. The largest award at " + nice(second) + ", the number two buyer here.");
-  for (const r of [...d.data].sort((a, b) => b.amount - a.amount)) { if (picks.length >= 5) break; add(r, "One of the largest here. This is the incumbency you’d be selling against."); }
+  if (second) add(d.data.filter(r => svc(r) === second).sort((a, b) => b.amount - a.amount)[0], "Largest at " + nice(second) + ", the number two buyer here.");
+  for (const r of [...d.data].sort((a, b) => b.amount - a.amount)) { if (picks.length >= 5) break; add(r, "One of the largest here. An incumbent you’d be up against."); }
   return picks.slice(0, 5);
 }
 function buildReport(d) {
@@ -2439,13 +2439,13 @@ function buildReport(d) {
   const out = [];
   // the short version
   const lead = [];
-  lead.push(el("p", {}, b(money(d.total)), " has been obligated so far on the " + (f.mode === "market" ? many(d.data.length, "largest " + K.noun, "largest " + K.label.toLowerCase()) + " still running" : many(d.data.length, K.noun, K.label.toLowerCase()) + " in this view") +
+  lead.push(el("p", {}, b(money(d.total)), " has been obligated so far on the " + (f.mode === "market" ? many(d.data.length, "largest active " + K.noun, "largest active " + K.label.toLowerCase()) : many(d.data.length, K.noun, K.label.toLowerCase()) + " in this view") +
     ", across " + many(d.ags.length, "agency", "agencies") + " and " + many(d.recs.length, "recipient", "recipients") + ". That’s money committed to date: not one year’s spending, and not the ceiling."));
   if (yearOk()) lead.push(el("p", {}, b(money(yearNow)), " was obligated in the last 12 months across every matching " + K.noun + ", not only the largest. Use that figure to size a year."));
   if (d.recs.length > 3) { const top3 = d.recs.slice(0, 3).reduce((t, o) => t + o.value, 0), conc = Math.round(top3 / d.total * 100);
     lead.push(el("p", {}, b(nice(d.recs[0].name)), " holds the most: " + money(d.recs[0].value) + ", " + pct(d.recs[0].value) + " of the money here. The top three recipients hold " + conc + "%. " +
       (conc >= 60 ? "That’s concentrated, and the way in usually runs through one of them." : "That’s spread out, with room to win directly."))); }
-  if (d.expTotal > 0) lead.push(el("p", {}, b(money(d.expTotal)), ", " + pct(d.expTotal) + " of it, reaches its current end date within 18 months. Some of those will be extended and some will be recompeted."));
+  if (d.expTotal > 0) lead.push(el("p", {}, b(money(d.expTotal)), ", " + pct(d.expTotal) + " of it, ends within 18 months. Some of those will be extended and some will be recompeted."));
   if (d.newest) lead.push(el("p", {}, "The newest award here started " + day(d.newest.date) + ": " + money(d.newest.amount) + " so far to ", b(nice(d.newest.vendor || d.newest.recipient)), " at " + d.buyer(d.newest) + "."));
   { const now = new Date(), fyEnd = new Date(now.getFullYear() + (now.getMonth() >= 9 ? 1 : 0), 8, 30), days = Math.ceil((fyEnd - now) / 864e5);
     if (days <= 150) lead.push(el("p", {}, "FY" + String(fyEnd.getFullYear()).slice(2) + " closes in " + days + " days.")); }
@@ -2465,7 +2465,7 @@ function buildReport(d) {
   const subs = el("section", {hidden:""}); out.push(subs);
   // first moves
   const moves = reportMoves(d);
-  if (moves.length) out.push(sec("First moves", el("p", {class:"rnote"}, "Picked from the awards in this report by fixed rules, not written by AI. Check each one before you build pipeline on it."),
+  if (moves.length) out.push(sec("First moves", el("p", {class:"rnote"}, "Picked from these contracts by fixed rules, not by AI. Verify each one before it goes in your pipeline."),
     el("ol", {class:"rlist"}, ...moves.map(([h, t]) => el("li", {}, b(h), t)))));
   // their own numbers: the public companies in the view
   { const cos = secIn(d.data); if (cos.length && ["contracts", "idvs"].includes(f.kind)) out.push(sec("What they tell their investors",
@@ -2513,7 +2513,7 @@ function askBrief(d, subs) {
   const tag = n => makers.some(m => (nice(n).toLowerCase() + " ").startsWith(m)) ? " (sells direct)" : RESELLER.test(n) ? " (reseller)" : "";
   const L = ["I ran this in Market Check, so I already have the data. Don’t send me back there. Using the names, dollars and dates below: which one would you go after first and why, who would you call, and what should I verify before I chase it?", "",
     d.title + " " + describe(f) + ". USAspending.gov, " + day(d.today) + ".",
-    money(d.total) + " obligated to date on the " + d.data.length + " largest " + d.K.label.toLowerCase() + " still running, across " + d.ags.length + " agencies and " + d.recs.length + " holders." + (yearOk() ? " " + money(yearNow) + " obligated in the last 12 months across every match." : ""), "",
+    money(d.total) + " obligated to date on the " + d.data.length + " largest active " + d.K.label.toLowerCase() + ", across " + d.ags.length + " agencies and " + d.recs.length + " holders." + (yearOk() ? " " + money(yearNow) + " obligated in the last 12 months across every match." : ""), "",
     "Who holds it:"];
   d.recs.slice(0, 5).forEach((o, i) => { const at = Object.keys(o.by).sort((x, y) => o.by[y] - o.by[x]).slice(0, 2).map(short);
     L.push((i + 1) + ". " + nice(o.name) + tag(o.name) + ": " + money(o.value) + ", " + pct(o.value) + ", " + o.count + (o.count === 1 ? " contract" : " contracts") + ", mostly " + at.join(" and ") + "."); });

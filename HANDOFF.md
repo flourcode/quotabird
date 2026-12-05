@@ -985,3 +985,18 @@ Above the chart, in order: title (`#v-title`: what the chart is about, e.g. "Ama
 Color key hidden when the chart's first column already names every color (`drawFlow` returns `.named` and `.first`).
 "Also try" moved out of the sticky bar, so only the search box stays on screen while scrolling (it was covering the chart in screenshots).
 At 1280x900 the title, number, finding, chart and source fit in one screen (test/card14.py).
+
+## 2026-12-05: plainer wording on the results card
+
+Title is "<subject> money flow" (plus " at <place>" when narrowed; "subcontract money flow" for subcontracts). "still running" is "active" everywhere (card, notes, copied text, Ask Mark brief, home page). "pays the most" is "spends the most". Audience note from Mark: jaded federal sales leaders, plainspoken, short attention. Fewer words wins.
+
+## 2026-12-05: plain-language pass (results page, copied text, home page)
+
+Audience: jaded federal sales leaders. Short, plain, their words.
+- "Recipients" is "Contractors" on contract searches (grants keep Recipients). Home page "Awardees" is "Contractors".
+- "reaches its current end date" is "ends" (the option-year caveat stays, once, in "When does it come up again?").
+- "Who gets paid underneath?" is "Which primes buy it as a sub?" (product) or "Who are the subs?" (no single product).
+- Revenue line: "for the quarter ended ..., up 12% year over year". "makes it" is "the maker"; "X reports inside it" is "parent of X".
+- Five-contract labels in the copied text lost the nicknames (anchor, clock, pulse, second front).
+- First calls (`reportMoves`) rewritten: never tells you to call the maker or the company you searched; "Call <largest other holder>" with its dollars and agencies; "Biggest buyer: X, $. Its largest contract here is ..., find the program office behind it"; "Next to end: ..., find out whether it's an option year or a recompete"; "Newest award: ...".
+- Deks under each question shortened.
