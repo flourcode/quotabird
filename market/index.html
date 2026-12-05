@@ -111,7 +111,7 @@ a{color:var(--stamp)}
 .sugg button:hover,.sugg button.act{background:var(--hover)}
 .sugg .tips{margin:6px 14px 8px;color:var(--muted);font-size:.875rem}
 .sugg .tips code{font:inherit;font-weight:650;color:var(--ink)}
-.also{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0 2px}
+.also{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 0 10px}
 .also>*{flex:none}
 .also span{color:var(--muted);font-size:.875rem}
 .filt summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer;padding:10px 0;color:var(--muted)}
@@ -189,9 +189,9 @@ a{color:var(--stamp)}
   .tcard,.chan,.viz{break-inside:avoid;border:1px solid #bbb!important;background:none!important}
   .qrow{break-inside:avoid}
 }
-.vyear{margin:6px 0 0;font-size:.9375rem;max-width:62ch}
-.vyear b{font-size:1.0625rem}
-.vlead{margin:6px 0 0;font-size:.9375rem;max-width:62ch}.vlead button{margin-left:6px}
+.vyear{margin:12px 0 0;font-size:.875rem;color:var(--muted);max-width:none}
+.vyear b{color:var(--ink)}
+.vlead{margin:8px 0 0;font-size:1rem;max-width:62ch}.vlead button{margin-left:6px}
 .vacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 @media print{.vacts{display:none}}
 .vacts a.plain{text-decoration:none;display:inline-flex;align-items:center}
@@ -335,6 +335,11 @@ input.blank::placeholder{color:var(--stamp);opacity:.55}
 .vhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 20px;margin-bottom:14px}
 .vtotal{margin:0;font-size:clamp(2.1rem,1.4rem + 2.6vw,3.4rem);font-weight:780;font-stretch:112%;letter-spacing:-.025em;line-height:1}
 .vsub{margin:8px 0 0;color:var(--muted)}
+.vtitle{margin:0 0 10px;font-size:1.3rem;line-height:1.2;font-weight:750}
+.vfig{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.vunit{color:var(--muted);font-size:.9375rem;max-width:46ch}
+.vsrc{margin:10px 0 0;font-size:.8125rem;color:var(--muted)}
+.vhead>div:first-child{min-width:0;flex:1 1 auto}
 .vctl{display:flex;flex-wrap:wrap;gap:8px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;padding:2px;gap:2px}
 .seg button{background:none;border:0;border-radius:4px;padding:5px 12px;font-weight:600;color:var(--muted);white-space:nowrap}
@@ -555,8 +560,8 @@ input.blank::placeholder{color:var(--mut);opacity:1}
         <button class="primary" type="submit">Search</button>
         <div class="sugg" id="sugg" hidden></div>
       </form>
-      <div class="also" id="also" hidden></div>
     </div>
+    <div class="also" id="also" hidden></div>
 
     <section class="query" id="query" aria-label="Filters">
       <details class="filt" id="filt">
@@ -614,9 +619,9 @@ input.blank::placeholder{color:var(--mut);opacity:1}
     <section class="viz" id="market" aria-label="Where the money is" hidden>
       <div class="vhead">
         <div>
-          <p class="vtotal" id="v-total"></p>
-          <p class="vsub" id="v-sub"></p>
-          <p class="vyear" id="v-year" hidden></p>
+          <!-- Laid out like a published chart so a screenshot stands on its own: what it's about, the number and what it counts, one finding, the chart, the source. Everything else sits under the chart. -->
+          <h2 class="vtitle" id="v-title"></h2>
+          <p class="vfig"><span class="vtotal" id="v-total"></span> <span class="vunit" id="v-unit"></span></p>
           <p class="vlead" id="v-lead" hidden></p>
         </div>
         <div class="vctl">
@@ -628,7 +633,10 @@ input.blank::placeholder{color:var(--mut);opacity:1}
       </div>
       <div id="v-chart"></div>
       <ul class="vlegend" id="v-legend" aria-label="Agency colors"></ul>
+      <p class="vsrc" id="v-src"></p>
       <div class="vacts"><a class="plain" id="v-ask" href="#" hidden>Ask Mark about this market</a><button class="plain" id="v-report">Copy as text</button><button class="plain" id="v-save">Save as an account</button><button class="plain" id="v-share">Share this view</button></div>
+      <p class="vyear" id="v-year" hidden></p>
+      <p class="vsub" id="v-sub" hidden></p>
       <p class="vnote" id="v-note"></p>
     </section>
 
@@ -1360,9 +1368,9 @@ function drawLead(data, total, sub) {
   if (sub || data.length < 4) { box.hidden = true; return; }
   const K = KINDS[f.kind], today = iso(new Date()), y = new Date(); y.setFullYear(y.getFullYear() + 1);
   const pct = v => (Math.round(v / total * 100) || "<1") + "%", recs = agg(data, 2), top3 = recs.slice(0, 3).reduce((t, o) => t + o.value, 0), parts = [];
-  if (recs.length > 1) parts.push(el("span", {}, el("b", {}, nice(recs[0].name)), " holds the most: " + money(recs[0].value) + ", " + pct(recs[0].value) + "." + (recs.length > 3 ? " The top three hold " + pct(top3) + "." : "")));
-  const exp = data.filter(r => r.endDate && r.endDate >= today && r.endDate <= iso(y)), sum = exp.reduce((t, r) => t + r.amount, 0);
-  if (exp.length && f.mode !== "ending") parts.push(el("span", {}, " ", el("b", {}, money(sum)), " (" + pct(sum) + ") reaches its current end date within 12 months."));
+  const isCo = !!f.recipient || parseKw().notes.some(n => n.startsWith("Company: "));      // a company's own page: say who pays it most, not that it holds its own work
+  if (recs.length > 1 && !isCo) parts.push(el("span", {}, el("b", {}, nice(recs[0].name)), " holds the most: " + money(recs[0].value) + ", " + pct(recs[0].value) + "." + (recs.length > 3 ? " The top three hold " + pct(top3) + "." : "")));
+  if ((recs.length === 1 || isCo) && agg(data, 0).length > 1) { const ags = agg(data, 0); parts.push(el("span", {}, el("b", {}, nice(ags[0].name)), " pays the most: " + money(ags[0].value) + ", " + pct(ags[0].value) + ".")); }
   box.replaceChildren(...parts.filter(Boolean)); box.hidden = !parts.length;
 }
 /* First moves, on the page itself (they used to be only in the report): the same fixed rules, reportMoves. */
@@ -1527,7 +1535,8 @@ function drawFlow(box, data, total, labels, sub) {
     gn.append(g);
   }));
   box.replaceChildren(svg);
-  return lv.map(i => flowLabel(labels, i));
+  const heads = lv.map(i => flowLabel(labels, i)); heads.first = lv[0]; heads.named = cols[0].every(o => o.h >= 11);      // every block in the first column carries its own name
+  return heads;
 }
 function drawViz() {
   const sec = $("market"), data = vizData();
@@ -1539,6 +1548,16 @@ function drawViz() {
   for (const a of ags) if (!(a.name in hueOf)) hueOf[a.name] = hueN < 8 ? ++hueN : 0;
   drawLead(data, total, sub); drawPays(data, total, sub); drawChannel(data, total, sub); drawPrimes(sub); drawWhen(data, total, sub); drawSec(data, sub); drawMoves(sub); drawAlso(data);
   $("v-total").textContent = money(total); vizTotal = total; showYear();
+  { const q = parseKw(), what = q.canon || f.kw.trim(), who = f.recipient ? nice(f.recipientName || f.recipient) : (q.notes.filter(n => n.startsWith("Company: ")).map(n => n.slice(9))[0] || "");
+    const where = nice(f.bo || f.office || (q.agencies[0] && q.agencies[0].name) || (f.agency ? optText("f-agency", f.agency) : "")), at = where ? " at " + where.replace(/^Department of (the )?/, "") : "";
+    $("v-title").textContent = sub ? (what || who || where || "Federal") + " subcontracts: which primes pay which companies"
+      : who ? who + ": where it holds federal work" + at
+      : what && q.keywords.length ? what + at + ": who pays, and who holds the contract"
+      : where ? where + ": what it buys, and from whom" : "Federal " + K.label.toLowerCase() + ": who pays, and who holds them";
+    const n = data.length, noun = n === 1 ? K.noun : K.label.toLowerCase();
+    $("v-unit").textContent = "obligated to date on " + (sub ? "the " + n + " largest " + noun + " from the past 12 months" : f.mode === "market" ? "the " + n + " largest " + noun + " still running" : f.mode === "ending" ? n + " " + noun + " ending " + optText("f-horizon", f.horizon).replace("the next", "within") : (n >= 100 ? "the 100 largest " : n + " ") + noun) +
+      ", across " + ags.length + (ags.length === 1 ? " agency and " : " agencies and ") + recs.length + " " + (recs.length === 1 ? labels[2].slice(0, -1) : labels[2]).toLowerCase() + ".";
+    $("v-src").textContent = "Source: USAspending.gov, " + day(iso(new Date())) + ". quotabird.com"; }
   $("v-report").hidden = sub || data.length < 3;
   { const a = $("v-ask"), ok = typeof askMark === "function" && !sub && data.length >= 3; a.hidden = !ok; if (ok) { const d = reportData(); if (d) a.href = askMark(askBrief(d, $("primes"))); } }
   $("v-sub").textContent = (f.mode === "market" && !sub ? "Obligated to date (money the government has committed so far) on the largest " + K.label.toLowerCase() + " still running. " : "") + ags.length + (ags.length === 1 ? " agency, " : " agencies, ") + recs.length + " " + (recs.length === 1 ? labels[2].slice(0, -1) : labels[2]).toLowerCase() + ", " + data.length + " " + (data.length === 1 ? K.noun : K.label.toLowerCase()) + (() => { const q = parseKw(), who = q.notes.filter(n => n.startsWith("Company: ")).map(n => n.slice(9)); return q.keywords.length ? " mentioning \u201c" + (q.canon || f.kw.trim()) + "\u201d" : who.length ? " held by " + who.join(" or ") : ""; })() + ".";
@@ -1555,7 +1574,7 @@ function drawViz() {
   $("v-dim").hidden = vz.chart !== "tree";
   $("v-dim").replaceChildren(...labels.map((l, i) => el("button", {"aria-pressed": String(vz.dim === i), onclick: () => { vz.dim = i; store.set("fs.viz2", vz); drawViz(); }}, "By " + l.toLowerCase().replace(/ies$/, "y").replace(/s$/, ""))));
   for (const b of $("v-kind").children) b.setAttribute("aria-pressed", String(b.dataset.chart === vz.chart));
-  (vz.chart === "flow" ? drawFlow : drawTree)($("v-chart"), data, total, labels, sub);
+  const drawn = (vz.chart === "flow" ? drawFlow : drawTree)($("v-chart"), data, total, labels, sub);
   vz.dim = wantDim;
   if (cDim) { const keys = Object.keys(tintOf), more = agg(data, cDim).length > keys.length;      // the legend names whatever the colors stand for
     $("v-legend").replaceChildren(...keys.map(k => el("li", {}, el("i", {style:"--c:var(--s" + tintOf[k] + ")"}), nice(k))), ...(more ? [el("li", {}, el("i", {style:"--c:var(--s0)"}), "Others")] : []));
@@ -1565,6 +1584,7 @@ function drawViz() {
     $("v-legend").replaceChildren(...shown.map(a => el("li", {}, el("i", {style:"--c:" + hue(a.name)}), a.name)), ...(grey ? [el("li", {}, el("i", {style:"--c:var(--s0)"}), "Other agencies")] : []));
     $("v-legend").setAttribute("aria-label", "Agency colors"); $("v-legend").hidden = ags.length < 2;
   }
+  if (drawn && drawn.named && drawn.first === cDim) $("v-legend").hidden = true;      // the chart already names every color on its first column, so the key would repeat it
 }
 async function loadAgencies() {
   try {

@@ -978,3 +978,10 @@ Tested on mock data only: test/page10.py, smoke11.py, flow9.py, mc8run.py, home7
 ## 2026-12-05: selected chips went blank on hover (Market Check)
 
 `.chip:hover{color:var(--ink)}` in port.py's block came after the selected rule, so hovering a selected (dark) chip turned its text the same color as its background. Added `[aria-pressed="true"]:hover{color:var(--on-sel)}` for chips, segment buttons and the Search/Accounts buttons. Checked in light and dark (test/hover12.py). The rest of the site declares the selected state after hover, so it wasn't affected.
+
+## 2026-12-05: results card laid out like a published chart
+
+Above the chart, in order: title (`#v-title`: what the chart is about, e.g. "Amazon Web Services: who pays, and who holds the contract"; company, agency and subcontract variants), the number with what it counts beside it (`#v-unit`), one finding (`#v-lead`: top holder and share; on a company's own page, the agency that pays it most). Under the chart: source line (`#v-src`: USAspending.gov, date, quotabird.com), buttons, then the 12-month figure and the notes. `#v-sub` is kept but hidden. The ending sentence left the lead (it has its own section).
+Color key hidden when the chart's first column already names every color (`drawFlow` returns `.named` and `.first`).
+"Also try" moved out of the sticky bar, so only the search box stays on screen while scrolling (it was covering the chart in screenshots).
+At 1280x900 the title, number, finding, chart and source fit in one screen (test/card14.py).
