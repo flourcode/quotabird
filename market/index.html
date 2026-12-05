@@ -1250,14 +1250,29 @@ const hue = a => "var(--s" + (hueOf[a] || 0) + ")";
    same color, so color moves to the first level that still splits the money: buying organization, then recipient. */
 let cDim = 0; const tintOf = {};
 const colorFor = (o, lvl) => { if (o.other) return "var(--s0)"; if (cDim === 0) return hue(o.agency);
-  const key = lvl === cDim ? o.name : lvl > cDim && o.row ? (levelsOf(o.row)[cDim] || "Not reported") : null;
+  const key = lvl === cDim ? o.name : lvl > cDim && o.row ? (lvName(o.row, cDim) || "Not reported") : null;
   return key == null ? null : "var(--s" + (tintOf[key] || 0) + ")"; };
 const svc = r => /defense/i.test(r.agency) && r.subAgency ? r.subAgency : r.agency;     // show Army, Navy, Air Force as buyers in their own right
 const levelsOf = r => r.prime !== undefined ? [svc(r), vendorOf(r.prime), r.vendor || r.recipient] : [svc(r), r.office || r.subAgency || r.agency, r.vendor || r.recipient];
+const lvName = (r, d) => d === .5 ? (r.prime === undefined && r.subAgency || svc(r)) : levelsOf(r)[d];      // .5 is the sub-agency, used when a search sits inside one agency
+/* Which columns the money flow shows. A column earns its place only if it says something the one before it doesn't.
+   One agency: start a level down, at its sub-agencies, or at its offices when it has only one. The office column stays when it splits the buyers
+   (HHS into CMS and NIH) and goes when each buyer has one office, where it would repeat the column to its left. */
+function flowPlan(data, sub) {
+  if (sub) return [0, 1, 2];
+  const n = d => agg(data, d).length, total = data.reduce((t, r) => t + r.amount, 0) || 1;
+  const splits = (a, b) => { const m = new Map();
+    for (const r of data) { const k = lvName(r, a) || "Not reported", c = lvName(r, b) || "Not reported"; let o = m.get(k); if (!o) m.set(k, o = {t:0, by:{}}); o.t += r.amount; o.by[c] = (o.by[c] || 0) + r.amount; }
+    let v = 0; for (const o of m.values()) if (Math.max(...Object.values(o.by)) < o.t * .9) v += o.t;
+    return v / total >= .15; };
+  const first = n(0) > 1 ? 0 : n(.5) > 1 ? .5 : n(1) > 1 ? 1 : 0;
+  return first < 1 && splits(first, 1) ? [first, 1, 2] : [first, 2];
+}
+const flowLabel = (labels, d) => d === .5 ? "Sub-agencies" : labels[d];
 function agg(rows, i) {
   const m = new Map();
   for (const r of rows) {
-    const name = levelsOf(r)[i] || "Not reported";
+    const name = lvName(r, i) || "Not reported";
     let o = m.get(name); if (!o) m.set(name, o = {name, value:0, count:0, by:{}, row:r});
     o.value += r.amount; o.count++; o.by[svc(r)] = (o.by[svc(r)] || 0) + r.amount;
   }
@@ -1410,20 +1425,21 @@ function drawFlow(box, data, total, labels, sub) {
   const sv = (tag, attrs, ...kids) => { const n = document.createElementNS(NS, tag); for (const k in attrs) if (attrs[k] != null) n.setAttribute(k, attrs[k]); n.append(...kids); return n; };
   const narrow = innerWidth <= 820, caps = narrow ? [5, 6, 7] : [8, 10, 12];
   const W = box.clientWidth, top = 20, H = narrow ? 520 : 500, nw = 12, gap = 9;
-  const lv = narrow ? [0, 2] : [0, 1, 2], last = lv.length - 1;      // phones get two columns so labels have room
-  const cols = lv.map(i => topN(agg(data, i), caps[i]));
+  const plan = flowPlan(data, sub), lv = narrow ? [plan[0], 2] : plan, last = lv.length - 1;      // phones get two columns so labels have room
+  const cols = lv.map((i, c) => topN(agg(data, i), caps[c === last ? 2 : c]));
+  const same = (a, b) => nice(a).toLowerCase() === nice(b).toLowerCase();
   const nameIn = cols.map(list => { const o = list.find(x => x.other); return n => o && o.names.has(n) ? o.name : n; });
   const ky = (H - top - gap * (Math.max(...cols.map(c => c.length)) - 1)) / total;
   const xs = lv.map((_, c) => c * (W - nw) / last);
   cols.forEach((list, c) => { let y = top; list.forEach((o, k) => { o.k = k; o.x = xs[c]; o.y = y; o.h = Math.max(1.5, o.value * ky); o.so = 0; o.to = 0; o.links = []; y += o.h + gap; }); });
   const svg = sv("svg", {class:"flow", viewBox:"0 0 " + W + " " + H, height:H, role:"img",
-    "aria-label":"Money flow from " + lv.map(i => labels[i].toLowerCase()).join(" to ") + ". The award list below has the same data as a table."});
-  lv.forEach((i, c) => svg.append(sv("text", {class:"hd", x: c === last ? W : xs[c], y:11, "text-anchor": c === last ? "end" : "start"}, labels[i])));
+    "aria-label":"Money flow from " + lv.map(i => flowLabel(labels, i).toLowerCase()).join(" to ") + ". The award list below has the same data as a table."});
+  lv.forEach((i, c) => svg.append(sv("text", {class:"hd", x: c === last ? W : xs[c], y:11, "text-anchor": c === last ? "end" : "start"}, flowLabel(labels, i))));
   const gl = sv("g"), gn = sv("g"); svg.append(gl, gn);
   for (let c = 0; c < last; c++) {
     const m = new Map();
     for (const r of data) {
-      const L = levelsOf(r).map(v => v || "Not reported"), a = nameIn[c](L[lv[c]]), b = nameIn[c + 1](L[lv[c + 1]]), key = a + "\u0001" + b;
+      const a = nameIn[c](lvName(r, lv[c]) || "Not reported"), b = nameIn[c + 1](lvName(r, lv[c + 1]) || "Not reported"), key = a + "\u0001" + b;
       m.set(key, (m.get(key) || 0) + r.amount);
     }
     const links = [...m].map(([key, v]) => { const [a, b] = key.split("\u0001"); return {s: cols[c].find(o => o.name === a), t: cols[c + 1].find(o => o.name === b), v}; });
@@ -1439,13 +1455,13 @@ function drawFlow(box, data, total, labels, sub) {
       l.s.links.push(path); l.t.links.push(path); gl.append(path);
     }
   }
-  const room = (xs[1] - nw - 16) * (narrow ? .47 : .62), fit = (t, px) => t.length * (narrow ? 5.9 : 6.9) > px ? t.slice(0, Math.max(4, Math.floor(px / (narrow ? 5.9 : 6.9)) - 1)).trimEnd() + "…" : t;
+  const room = (xs[1] - nw - 16) * .47, fit = (t, px) => t.length * (narrow ? 5.9 : 6.9) > px ? t.slice(0, Math.max(4, Math.floor(px / (narrow ? 5.9 : 6.9)) - 1)).trimEnd() + "…" : t;
   cols.forEach((list, c) => list.forEach(o => {
-    const go = pick(lv[c], o, sub), end = c === last, tx = end ? o.x - 6 : o.x + nw + 6, share = Math.round(o.value / total * 100) || "<1";
+    const go = pick(lv[c] === .5 ? 0 : lv[c], o, sub), end = c === last, tx = end ? o.x - 6 : o.x + nw + 6, share = Math.round(o.value / total * 100) || "<1";
     const g = sv("g", {class:"nd" + (go ? "" : " fixed"), tabindex: go ? 0 : null, role: go ? "button" : null, "aria-label": nice(o.name) + ", " + money(o.value) + (go ? ". Show only this." : "")},
       sv("rect", {x:o.x, y:o.y, width:nw, height:o.h, rx:2, fill: o.other ? "var(--s0)" : lv[c] === 2 && cDim !== 2 ? "var(--ink)" : colorFor(o, lv[c]) || hue(o.agency)}),
       sv("rect", {x: end ? o.x - 150 : o.x, y:o.y - 3, width:nw + 150, height:o.h + 6, fill:"transparent"}));
-    if (o.h >= 11) {
+    if (o.h >= 11 && !(c && !end && cols[c - 1].some(p => same(p.name, o.name)))) {      // an office with its agency's own name isn't printed a second time
       const two = o.h >= 30, cy = o.y + o.h / 2;
       g.append(sv("text", {x:tx, y: two ? cy - 3 : cy + 4.5, "text-anchor": end ? "end" : "start", "font-weight": 600, "font-style": o.other ? "italic" : null}, fit(nice(o.name), narrow || last < 2 ? room : (c === 0 ? .9 : end ? .45 : .53) * (xs[1] - nw - 16))));
       if (two) g.append(sv("text", {class:"v", x:tx, y:cy + 13, "text-anchor": end ? "end" : "start"}, money(o.value)));
@@ -1457,6 +1473,7 @@ function drawFlow(box, data, total, labels, sub) {
     gn.append(g);
   }));
   box.replaceChildren(svg);
+  return lv.map(i => flowLabel(labels, i));
 }
 function drawViz() {
   const sec = $("market"), data = vizData();
@@ -1475,9 +1492,9 @@ function drawViz() {
     : f.mode === "market" ? "Covers the " + K.label.toLowerCase() + " listed below: " + (sub ? "the largest from the past 12 months." : "still running, from the " + scanned + " largest funded in the past 12 months.")
     : data.length >= 100 ? "Covers the 100 largest " + K.label.toLowerCase() + " in this search, not every match." : "Covers every " + K.noun + " in this search.") +
     (PAYER && !sub ? " Each " + K.noun.split(" ")[0] + " is counted under the agency that pays for it, which isn't always the one that signed it." : "") +
-    " Amounts are what's been obligated on each award so far: not one year's spending, and not the contract's ceiling. Color shows the " + (ags.length > 1 ? "agency" : recs.length > 1 ? labels[agg(data, 1).length > 1 ? 1 : 2].toLowerCase().replace(/ies$/, "y").replace(/s$/, "") : "agency") + ".";
+    " Amounts are what's been obligated on each award so far: not one year's spending, and not the contract's ceiling. Color shows the " + (ags.length > 1 ? "agency" : vz.chart === "flow" && flowPlan(data, sub)[0] === .5 ? "sub-agency" : recs.length > 1 ? labels[agg(data, 1).length > 1 ? 1 : 2].toLowerCase().replace(/ies$/, "y").replace(/s$/, "") : "agency") + ".";
   const wantDim = vz.dim, split = i => agg(data, i).length > 1;
-  cDim = [0, 1, 2].find(split) || 0; for (const k in tintOf) delete tintOf[k];
+  cDim = vz.chart === "flow" && flowPlan(data, sub)[0] === .5 ? .5 : [0, 1, 2].find(split) || 0; for (const k in tintOf) delete tintOf[k];
   if (cDim) topN(agg(data, cDim), 8).filter(o => !o.other).forEach((o, n) => { tintOf[o.name] = n + 1; });
   if (!split(vz.dim)) { const alt = [2, 1, 0].find(split); if (alt !== undefined) vz.dim = alt; }
   $("v-dim").hidden = vz.chart !== "tree";
@@ -1487,7 +1504,7 @@ function drawViz() {
   vz.dim = wantDim;
   if (cDim) { const keys = Object.keys(tintOf), more = agg(data, cDim).length > keys.length;      // the legend names whatever the colors stand for
     $("v-legend").replaceChildren(...keys.map(k => el("li", {}, el("i", {style:"--c:var(--s" + tintOf[k] + ")"}), nice(k))), ...(more ? [el("li", {}, el("i", {style:"--c:var(--s0)"}), "Others")] : []));
-    $("v-legend").setAttribute("aria-label", labels[cDim].replace(/ies$/, "y").replace(/s$/, "") + " colors"); $("v-legend").hidden = keys.length < 2;
+    $("v-legend").setAttribute("aria-label", flowLabel(labels, cDim).replace(/ies$/, "y").replace(/s$/, "") + " colors"); $("v-legend").hidden = keys.length < 2;
   } else {
     const shown = ags.filter(a => hueOf[a.name]).slice(0, 8), grey = ags.some(a => !hueOf[a.name]);
     $("v-legend").replaceChildren(...shown.map(a => el("li", {}, el("i", {style:"--c:" + hue(a.name)}), a.name)), ...(grey ? [el("li", {}, el("i", {style:"--c:var(--s0)"}), "Other agencies")] : []));
@@ -1895,9 +1912,10 @@ function renderTerritory() {
   if (Math.max(agg(tRows, 0).length, agg(tRows, 1).length, agg(tRows, 2).length) > 1) {
     const flowBox = el("div", {class:"tflowbox"}), all = tRows.reduce((x, r) => x + (r.amount || 0), 0);
     box.append(el("div", {class:"tcard tflow"}, el("h3", {}, "Where the ending money goes"),
-      el("p", {class:"tnote", style:"margin-top:0"}, money(all) + " across the " + tRows.length + (tRows.length === 1 ? " contract" : " contracts") + " ending in the next 24 months: agency, to office, to incumbent."), flowBox));
+      el("p", {class:"tnote", style:"margin-top:0"}, money(all) + " across the " + tRows.length + (tRows.length === 1 ? " contract" : " contracts") + " ending in the next 24 months."), flowBox));
     if (flowBox.clientWidth) { for (const a of agg(tRows, 0)) if (!(a.name in hueOf)) hueOf[a.name] = hueN < 8 ? ++hueN : 0;
-      drawFlow(flowBox, tRows.filter(r => r.amount > 0), all, ["Agencies", "Offices", "Incumbents"], false); flowBox.inert = true; }
+      const heads = drawFlow(flowBox, tRows.filter(r => r.amount > 0), all, ["Agencies", "Offices", "Incumbents"], false); flowBox.inert = true;
+      flowBox.previousSibling.textContent = flowBox.previousSibling.textContent.replace(/\.$/, ": " + heads.map(h => h.toLowerCase().replace(/ies$/, "y").replace(/s$/, "")).join(", to ") + "."); }
   }
   const setTarget = (id, key, val) => { const x = saved.find(v => v.id === id); if (x) { x[key] = val; store.set("fs.saved", saved); } };
   const tline = r => el("span", {class:"l"}, el("button", {onclick: () => openDrawer(r)}, nice(r.vendor)), r.description ? el("small", {class:"twhat"}, sentence(r.description).slice(0, 90)) : null,
@@ -2359,7 +2377,7 @@ function buildReport(d) {
   out.push(sec("The short version", ...lead));
   // where the money flows
   const flow = el("div", {class:"rflow", "aria-hidden":"true"});
-  out.push(sec("Where the money flows", el("p", {class:"rnote"}, "Agency on the left, " + (innerWidth <= 820 ? "" : "the buying office in the middle, ") + "the recipient on the right. Band width is dollars obligated to date."), flow,
+  out.push(sec("Where the money flows", el("p", {class:"rnote"}, "Who pays on the left, who holds the contract on the right. Band width is dollars obligated to date."), flow,
     d.pairs.length > 1 ? el("p", {class:"rnote"}, "The biggest single lines:") : null,
     d.pairs.length > 1 ? bars(d.pairs.slice(0, 5).map(p => [nice(p.a) + " to " + nice(p.b), p.v, pct(p.v)]), d.pairs[0].v) : null));
   // who holds the work

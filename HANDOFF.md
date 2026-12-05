@@ -934,3 +934,15 @@ Backups: `/home/claude/index.v32.html`. Live check: `changes-check.console.js` (
 - Filters are closed by default so the number leads (new stored key `fs.filt2`; "Change filters" opens them and the choice sticks). On a 1280 screen the total moved from about 670px down the page to about 410px.
 - "Read the report" is unchanged and still has everything, in the same order.
 - Backup before this change: `index.v36.html`. Tested on mock data: product search, phone, agency-only, company view, subcontracts, accounts.
+
+## 2026-12-04: money flow picks its own columns
+
+Rule (`flowPlan` in the Market Check source): a column shows only if it says something the one to its left doesn't.
+- More than one agency: Agencies, Offices, Recipients. The office column is dropped when under 15% of the dollars sit under a buyer whose money splits across offices (largest office under 90% of that buyer). Result: Agencies, Recipients.
+- One agency: the chart starts a level down. Sub-agencies, Offices, Recipients; or Offices, Recipients when there is one sub-agency. Level `.5` is the sub-agency (`lvName`); colors and the legend follow it (`cDim = .5`).
+- A middle block with the same name as its agency is drawn without a label, so the name isn't printed twice.
+- Phones still get two columns: the plan's first column and recipients.
+- `drawFlow` returns the headings it drew; the Accounts card uses them in its note. The report caption no longer names the columns.
+- Home page (`home.src.html`): same split test decides whether the Offices column shows. No one-agency shift there.
+- Subcontract view is unchanged (Agencies, Primes, Subcontractors).
+- Tested on mock data only (`test/flow9.py`, five cases, 1280 and 390 wide). The 15% and 90% thresholds are guesses until seen on live searches.
