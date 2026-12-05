@@ -925,3 +925,12 @@ Backups: `/home/claude/index.v32.html`. Live check: `changes-check.console.js` (
 - "Share this view" in Market Check now opens `#share`: a 4:5 card (laid out at 600x750, CSS-scaled to fit any screen by `fitShare()`) with QuotaBird + source/date, the view's title (`reportData().title`), the total, "Obligated to date on N ... A agencies, R recipients", one rule-made sentence (top holder and its share; what reaches its end date in 18 months), the page's own chart (`drawFlow` with new `opt` {narrow, H}: two columns in the card), and "See where the money goes for what you sell. quotabird.com/market". "Copy link" sits outside the card (the old share behaviour); a note says a picture can't carry a link. Views too thin for a report fall back to copying the link.
 - No headline written for effect, no first move, no download button yet (screenshot only). Backups: index.v35.html, port.v35.py.
 - The page reorder mocked on the same canvas (results page reading like the report) is NOT built; still awaiting Mark's decision.
+
+## Dec 5: share card removed; results page tightened to read like the report
+
+- Mark decided the share card wasn't worth it (the two-column card chart was weaker than the site's three-column one). Reverted to `index.v35.html` / `port.v35.py`: "Share this view" copies the link again. No share dialog in the code.
+- Results page order is now: the total, the existing "Obligated to date..." line and 12-month line, a new rule-made sentence `#v-lead` (`drawLead`: top holder and share, top three, what ends within 12 months, with the "Show what's ending" button), the three-column money flow, **Who holds the work** (`#chan`, renamed; now also shown on searches without a keyword), **How the work flows down** (`#primes`: primes that pay the maker or company; for searches with no one company to follow, a prime-to-subcontractor list), **First moves** (`#moves`, `drawMoves` = the report's `reportMoves`), What they tell their investors, then the contracts.
+- The four "quick take" cards are gone from the page (`drawTake` is no longer called); their two useful facts moved into the lead sentence.
+- Filters are closed by default so the number leads (new stored key `fs.filt2`; "Change filters" opens them and the choice sticks). On a 1280 screen the total moved from about 670px down the page to about 410px.
+- "Read the report" is unchanged and still has everything, in the same order.
+- Backup before this change: `index.v36.html`. Tested on mock data: product search, phone, agency-only, company view, subcontracts, accounts.

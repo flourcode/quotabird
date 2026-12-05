@@ -132,6 +132,7 @@ a{color:var(--stamp)}
 .thead{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;justify-content:space-between}
 .chan{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:16px 18px;margin:0 0 20px}
 .chan h2{margin:0 0 4px;font-size:1.25rem;font-stretch:108%;line-height:1.2}
+.chan ol.moves{margin:12px 0 0;padding-left:22px;list-style:decimal}.chan ol.moves li{margin:0 0 10px;padding:0;border:0;line-height:1.5;max-width:74ch}
 .seclist{list-style:none;margin:12px 0 0;padding:0}
 .seclist li{padding:12px 0;border-top:1px solid var(--line)}
 .secname{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}
@@ -175,26 +176,12 @@ a{color:var(--stamp)}
 }
 .vyear{margin:6px 0 0;font-size:.9375rem;max-width:62ch}
 .vyear b{font-size:1.0625rem}
+.vlead{margin:6px 0 0;font-size:.9375rem;max-width:62ch}.vlead button{margin-left:6px}
 .vacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 @media print{.vacts{display:none}}
 /* the report */
 dialog.report{margin:0 auto;width:min(1000px,100vw);max-width:none;height:100dvh;max-height:none;border:0;padding:0;background:var(--ground);color:var(--ink);overflow-y:auto}
 dialog.report::backdrop{background:var(--ground)}
-/* The share card: this view as one picture to screenshot. The page's own number, sentence and chart, nothing written for effect. 4 to 5, the shape that shows largest in a LinkedIn feed. */
-dialog.share{margin:0 auto;width:100vw;max-width:none;height:100dvh;max-height:none;border:0;padding:12px 14px 24px;background:var(--ground);color:var(--ink);overflow-y:auto}
-dialog.share::backdrop{background:var(--ground)}
-.sbar{display:flex;gap:10px;align-items:center;max-width:720px;margin:0 auto 12px}.sbar .sp{flex:1}
-/* always laid out at 600 by 750 and scaled to fit the screen, so the card is the same picture on a phone and a desktop */
-.swrap{margin:0 auto;overflow:hidden;border-radius:20px}
-.scard{box-sizing:border-box;width:600px;height:750px;padding:26px 26px 22px;border-radius:20px;background:var(--paper);display:flex;flex-direction:column;transform-origin:0 0}
-.stop{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:.8125rem;color:var(--muted)}.stop b{font-size:1.05rem;font-weight:800;color:var(--ink)}
-.scard h2{margin:14px 0 2px;font-size:1.15rem;line-height:1.25;font-stretch:108%}
-.stotal{font-size:4rem;line-height:1;font-weight:800;letter-spacing:-.03em;font-stretch:112%}
-.ssub{margin:8px 0 0;font-size:.875rem;line-height:1.4;color:var(--muted)}
-.sline{margin:6px 0 0;font-size:.95rem;line-height:1.4}
-.sflow{margin:12px 0 10px;flex:1 1 auto;min-height:0}
-.sfoot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 14px;padding-top:12px;border-top:1px solid var(--line);font-size:.875rem;color:var(--muted)}.sfoot b{color:var(--ink);font-size:.95rem}
-.snote{max-width:720px;margin:12px auto 0;font-size:.875rem;color:var(--muted);text-align:center}
 .rhead{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 18px;background:var(--ground);border-bottom:1px solid var(--line)}
 .rhead .sp{flex:1}
 .rbody{padding:26px 18px 64px;max-width:940px;margin:0 auto}
@@ -611,6 +598,7 @@ input.blank::placeholder{color:var(--mut);opacity:1}
           <p class="vtotal" id="v-total"></p>
           <p class="vsub" id="v-sub"></p>
           <p class="vyear" id="v-year" hidden></p>
+          <p class="vlead" id="v-lead" hidden></p>
         </div>
         <div class="vctl">
           <div class="seg" role="group" aria-label="Size tiles by" id="v-dim"></div>
@@ -627,7 +615,8 @@ input.blank::placeholder{color:var(--mut);opacity:1}
 
     <section class="take" id="take" aria-label="Quick take" hidden></section>
     <section class="chan" id="chan" aria-label="Who carries it" hidden></section>
-    <section class="chan" id="primes" aria-label="Primes that pay this company" hidden></section>
+    <section class="chan" id="primes" aria-label="How the work flows down" hidden></section>
+    <section class="chan" id="moves" aria-label="First moves" hidden></section>
     <section class="chan sec" id="sec" aria-label="SEC filings" hidden></section>
     <section class="terr" id="terr" aria-label="Your accounts" hidden></section>
 
@@ -675,23 +664,6 @@ input.blank::placeholder{color:var(--mut);opacity:1}
     <button class="plain" id="d-close">Close</button>
   </div>
   <div class="dbody" id="d-body"></div>
-</dialog>
-<dialog class="share" id="share" aria-labelledby="s-title">
-  <div class="sbar">
-    <button class="plain" id="s-close">Back to the market</button>
-    <span class="sp"></span>
-    <button class="plain" id="s-copy">Copy link</button>
-  </div>
-  <div class="swrap" id="s-wrap"><div class="scard" id="s-card">
-    <div class="stop"><b>QuotaBird</b><span id="s-src"></span></div>
-    <h2 id="s-title"></h2>
-    <div class="stotal" id="s-total"></div>
-    <p class="ssub" id="s-sub"></p>
-    <p class="sline" id="s-line"></p>
-    <div class="sflow" id="s-flow"></div>
-    <div class="sfoot"><span>See where the money goes for what you sell.</span><b>quotabird.com/market</b></div>
-  </div></div>
-  <p class="snote">Screenshot the card to post it. A picture can’t carry a link, so use Copy link and paste it in your post.</p>
 </dialog>
 <dialog class="report" id="report" aria-labelledby="r-title">
   <div class="rhead">
@@ -1309,7 +1281,28 @@ function pick(i, o, sub) {                     // tapping a tile or a node narro
   };
   return () => onlyRecipient(r.uei || r.recipient, r.recipient);
 }
-function drawTake(data, total, sub) {          // four plain facts computed from the awards on screen
+/* The page reads top to bottom like the report: the number, a sentence or two, the money flow, who holds the work, how it flows down, first moves, the contracts.
+   drawLead is the sentence: who holds the most and how concentrated it is, then what ends within 12 months. It replaced four "quick take" cards. */
+function drawLead(data, total, sub) {
+  const box = $("v-lead"); $("take").hidden = true;
+  if (sub || data.length < 4) { box.hidden = true; return; }
+  const K = KINDS[f.kind], today = iso(new Date()), y = new Date(); y.setFullYear(y.getFullYear() + 1);
+  const pct = v => (Math.round(v / total * 100) || "<1") + "%", recs = agg(data, 2), top3 = recs.slice(0, 3).reduce((t, o) => t + o.value, 0), parts = [];
+  if (recs.length > 1) parts.push(el("span", {}, el("b", {}, nice(recs[0].name)), " holds the most: " + money(recs[0].value) + ", " + pct(recs[0].value) + "." + (recs.length > 3 ? " The top three hold " + pct(top3) + "." : "")));
+  const exp = data.filter(r => r.endDate && r.endDate >= today && r.endDate <= iso(y)), sum = exp.reduce((t, r) => t + r.amount, 0);
+  if (exp.length && f.mode !== "ending") parts.push(el("span", {}, " ", el("b", {}, money(sum)), " (" + pct(sum) + ") reaches its current end date within 12 months."),
+    CAN_END.includes(f.kind) ? el("button", {class:"plain", onclick: () => { f.mode = "ending"; f.horizon = "12"; f.sort = "date"; commit(); }}, "Show what’s ending") : null);
+  box.replaceChildren(...parts.filter(Boolean)); box.hidden = !parts.length;
+}
+/* First moves, on the page itself (they used to be only in the report): the same fixed rules, reportMoves. */
+function drawMoves(sub) {
+  const box = $("moves"), d = !sub && view === "search" ? reportData() : null, moves = d ? reportMoves(d) : [];
+  if (!moves.length) { box.hidden = true; return; }
+  box.replaceChildren(el("h2", {}, "First moves"), el("p", {class:"sub"}, "Picked from the awards on this page by fixed rules, not written by AI. Check each one before you build pipeline on it."),
+    el("ol", {class:"moves"}, ...moves.map(([h, t]) => el("li", {}, el("b", {}, h), t))));
+  box.hidden = false;
+}
+function drawTake(data, total, sub) {          // (no longer called) four plain facts computed from the awards on screen
   const box = $("take");
   if (sub || data.length < 4) { box.hidden = true; return; }
   const K = KINDS[f.kind], cards = [], today = iso(new Date()), y = new Date(); y.setFullYear(y.getFullYear() + 1);
@@ -1332,12 +1325,12 @@ function drawTake(data, total, sub) {          // four plain facts computed from
 }
 function drawChannel(data, total, sub) {       // a product or keyword search, turned around: who holds the contracts, and which agencies buy through each
   const box = $("chan"), q = parseKw(), terms = q.keywords;
-  if (sub || !terms.length || f.recipient || f.kind !== "contracts" || data.length < 3) { box.hidden = true; return; }
+  if (sub || f.recipient || q.recipients.length || f.kind !== "contracts" || data.length < 3) { box.hidden = true; return; }
   const recs = agg(data, 2); if (recs.length < 2) { box.hidden = true; return; }
   const makers = (q.maker || makerOf(terms)).split("|").filter(Boolean), maker = makers.length, isDirect = o => makers.some(m => (nice(o.name).toLowerCase() + " ").startsWith(m));
   const pct = v => (Math.round(v / total * 100) || "<1") + "%";
   const typed = f.kw.trim(), name = q.canon ? "\u201c" + q.canon + "\u201d" : terms.length === 1 ? "\u201c" + terms[0] + "\u201d" : typed.length <= 24 && !/,| AND /.test(typed) ? "\u201c" + typed + "\u201d" : "it";
-  const lead = "The companies holding contracts whose description names " + name + ". Most resale and marketplace buying never names the product, so read this as who to ask, not as market share.";
+  const lead = terms.length ? "The companies holding contracts whose description names " + name + ". Most resale and marketplace buying never names the product, so read this as who to ask, not as market share." : "The companies holding the most of the money in this view.";
   const row = o => {
     const ags = Object.keys(o.by).sort((a, b) => o.by[b] - o.by[a]), rowsOf = data.filter(r => (r.vendor || r.recipient) === o.name);
     const go = a => () => { const r = rowsOf.find(x => svc(x) === a) || o.row;
@@ -1351,7 +1344,7 @@ function drawChannel(data, total, sub) {       // a product or keyword search, t
       el("div", {class:"li"}, el("span", {}, "On LinkedIn"), ...liLinks(nice(o.name))));
   };
   let all = false;
-  const paint = () => box.replaceChildren(el("h2", {}, "Who holds contracts that name " + name), el("p", {}, lead),
+  const paint = () => box.replaceChildren(el("h2", {}, "Who holds the work"), el("p", {}, lead),
     el("ol", {}, ...(all ? recs.slice(0, 40) : recs.slice(0, 4)).map(row)),
     ...(recs.length > 4 ? [el("button", {class:"plain more", onclick: () => { all = !all; paint(); }}, all ? "Show fewer" : "Show " + Math.min(recs.length, 40) + " companies")] : []));
   if (q.canon || maker) $("market").after(box); else $("take").after(box);      // the treemap always leads; for a product search this list comes straight after it
@@ -1412,11 +1405,11 @@ function drawTree(box, data, total, labels, sub) {
   }
   box.replaceChildren(wrap);
 }
-function drawFlow(box, data, total, labels, sub, opt) {
+function drawFlow(box, data, total, labels, sub) {
   const NS = "http://www.w3.org/2000/svg";
   const sv = (tag, attrs, ...kids) => { const n = document.createElementNS(NS, tag); for (const k in attrs) if (attrs[k] != null) n.setAttribute(k, attrs[k]); n.append(...kids); return n; };
-  const narrow = opt && opt.narrow != null ? opt.narrow : innerWidth <= 820, caps = narrow ? [5, 6, 7] : [8, 10, 12];
-  const W = box.clientWidth, top = 20, H = opt && opt.H ? opt.H : narrow ? 520 : 500, nw = 12, gap = 9;
+  const narrow = innerWidth <= 820, caps = narrow ? [5, 6, 7] : [8, 10, 12];
+  const W = box.clientWidth, top = 20, H = narrow ? 520 : 500, nw = 12, gap = 9;
   const lv = narrow ? [0, 2] : [0, 1, 2], last = lv.length - 1;      // phones get two columns so labels have room
   const cols = lv.map(i => topN(agg(data, i), caps[i]));
   const nameIn = cols.map(list => { const o = list.find(x => x.other); return n => o && o.names.has(n) ? o.name : n; });
@@ -1468,12 +1461,12 @@ function drawFlow(box, data, total, labels, sub, opt) {
 function drawViz() {
   const sec = $("market"), data = vizData();
   $("tip").hidden = true;
-  if (view !== "search" || !data.length) { sec.hidden = $("take").hidden = $("chan").hidden = $("primes").hidden = $("also").hidden = true; return; }
+  if (view !== "search" || !data.length) { sec.hidden = $("take").hidden = $("chan").hidden = $("primes").hidden = $("moves").hidden = $("v-lead").hidden = $("also").hidden = true; return; }
   sec.hidden = false;
   const K = KINDS[f.kind], sub = !!K.sub, labels = sub ? ["Agencies","Primes","Subcontractors"] : ["Agencies","Offices","Recipients"];
   const total = data.reduce((t, r) => t + r.amount, 0), ags = agg(data, 0), recs = agg(data, 2);
   for (const a of ags) if (!(a.name in hueOf)) hueOf[a.name] = hueN < 8 ? ++hueN : 0;
-  drawTake(data, total, sub); drawChannel(data, total, sub); drawPrimes(sub); drawSec(data, sub); drawAlso(data);
+  drawLead(data, total, sub); drawChannel(data, total, sub); drawPrimes(sub); drawMoves(sub); drawSec(data, sub); drawAlso(data);
   $("v-total").textContent = money(total); vizTotal = total; showYear();
   $("v-report").hidden = sub || data.length < 3;
   if (wantReport && !sub && data.length >= 3) { wantReport = false; setTimeout(openReport, 60); }
@@ -2024,7 +2017,7 @@ function toast(msg, undo) {
   t.replaceChildren(msg);
   if (undo) t.append(el("button", {onclick: () => { t.hidden = true; undo(); }}, "Undo"));
   // inside the open drawer the toast must sit in the dialog to be visible above it
-  ($("share").open ? $("share") : $("report").open ? $("report") : $("drawer").open ? $("drawer") : root).append(t);
+  ($("report").open ? $("report") : $("drawer").open ? $("drawer") : root).append(t);
   t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, undo ? 5000 : 2200);
 }
 
@@ -2172,11 +2165,13 @@ async function drawPrimes(sub) {
   // a company view asks the same question about that company: which primes pay it as a subcontractor
   const coRaw = !q.keywords.length ? (f.recipient ? f.recipientName || "" : q.recipients.length === 1 ? q.recipients[0] : "") : "", co = coRaw ? nice(vendorOf(coRaw)).toLowerCase() : "";
   const product = q.keywords.length && (q.canon || makerOf(q.keywords)) && !q.recipients.length && !f.recipient;
-  if (sub || view !== "search" || f.kind !== "contracts" || f.mode !== "market" || q.must.length || !(product || co.length >= 4)) { box.hidden = true; return; }
-  const needles = product ? [...new Set([...q.keywords, ...maker.split("|")].map(x => x.toLowerCase().trim()).filter(x => x.length >= 4))] : [co];
-  if (!needles.length) { box.hidden = true; return; }
-  const flt = filters(false); flt.award_type_codes = KINDS.subs.codes; flt.time_period = [period(true)]; flt.keywords = needles.slice(0, 3);
-  delete flt.naics_codes; delete flt.psc_codes; delete flt.recipient_search_text; if (flt.agencies) flt.agencies = flt.agencies.map(a => ({...a, type:"awarding"}));
+  if (sub || view !== "search" || f.kind !== "contracts" || f.mode !== "market" || q.must.length) { box.hidden = true; return; }
+  const generic = !(product || co.length >= 4);       // no one company to follow ("cloud", an agency): show who subcontracts to whom on work matching the search
+  const needles = generic ? [] : product ? [...new Set([...q.keywords, ...maker.split("|")].map(x => x.toLowerCase().trim()).filter(x => x.length >= 4))] : [co];
+  if (!generic && !needles.length) { box.hidden = true; return; }
+  const flt = filters(false); flt.award_type_codes = KINDS.subs.codes; flt.time_period = [period(true)];
+  if (!generic) { flt.keywords = needles.slice(0, 3); delete flt.naics_codes; delete flt.psc_codes; delete flt.recipient_search_text; }
+  if (flt.agencies) flt.agencies = flt.agencies.map(a => ({...a, type:"awarding"}));
   const key = JSON.stringify(flt), run = ++primesRun;
   if (!primesMemo.has(key)) { box.hidden = true;
     primesMemo.set(key, (async () => { const out = [];
@@ -2185,6 +2180,17 @@ async function drawPrimes(sub) {
       return {rows: out, more: true}; })().catch(() => null)); }
   const got = await primesMemo.get(key); if (run !== primesRun) return;
   if (!got) { primesMemo.delete(key); box.hidden = true; return; }
+  if (generic) { const pm = new Map(), names = new Set(), dup = new Set(); let tot = 0, cnt = 0;
+    for (const r of got.rows) { const amt = +r["Sub-Award Amount"] || 0, pn = vendorOf(r["Prime Recipient Name"] || ""), sn = vendorOf(r["Sub-Awardee Name"] || ""); if (!(amt > 0) || !pn || !sn || pn === sn) continue;
+      const k0 = [r["Prime Award ID"], sn, amt, String(r["Sub-Award Date"] || "").slice(0, 10)].join("|"); if (dup.has(k0)) continue; dup.add(k0);
+      tot += amt; cnt++; names.add(sn); const k = pn + "\u0001" + sn; pm.set(k, (pm.get(k) || 0) + amt); }
+    if (cnt < 3) { box.hidden = true; return; }
+    const pairs = [...pm.entries()].map(([k, v]) => { const [a, b] = k.split("\u0001"); return {a, b, v}; }).sort((x, y) => y.v - x.v).slice(0, 6);
+    box.replaceChildren(el("h2", {}, "How the work flows down"),
+      el("p", {class:"sub"}, money(tot) + " in " + cnt + " reported subcontracts matching this search in the past 12 months" + (got.more ? " (the 200 largest)" : "") + ", to " + names.size + (names.size === 1 ? " company" : " companies") + ". Primes report only some of what they pay, so read this as a floor."),
+      el("ol", {}, ...pairs.map(o => el("li", {}, el("div", {class:"top"}, el("span", {class:"who"}, nice(o.a) + " to " + nice(o.b)), el("span", {class:"amt"}, money(o.v))),
+        el("div", {class:"cbar"}, el("i", {style:"width:" + Math.max(2, o.v / pairs[0].v * 100) + "%"}))))));
+    box.hidden = false; return; }
   // the product's own name first ("amazon web services"); only if nobody is paid under that name, the maker's ("microsoft" for Azure)
   const own = product ? q.keywords.map(x => x.toLowerCase()).filter(x => x.length >= 4) : needles, named = low => own.some(x => low.includes(x));
   const use = got.rows.filter(r => named(String(r["Sub-Awardee Name"] || "").toLowerCase())).length >= 2 ? own : needles;
@@ -2198,11 +2204,11 @@ async function drawPrimes(sub) {
     m.set(k, o); }
   if (n < 2) { box.hidden = true; return; }
   const who = Object.keys(subs).sort((a, b) => subs[b] - subs[a])[0], list = [...m.values()].sort((a, b) => b.value - a.value); let all = false;
-  const paint = () => box.replaceChildren(el("h2", {}, "Primes that pay " + who),
-    el("p", {class:"sub"}, money(total) + " in " + n + " subcontracts to " + who + " reported in the past 12 months" + (got.more ? " (the 200 largest)" : "") + ", from " + list.length + (list.length === 1 ? " prime" : " primes") + ". Primes report only some of what they pay, so read this as a floor, not a total."),
+  const paint = () => box.replaceChildren(el("h2", {}, "How the work flows down"),
+    el("p", {class:"sub"}, "Primes that pay " + who + " as a subcontractor: " + money(total) + " in " + n + " subcontracts reported in the past 12 months" + (got.more ? " (the 200 largest)" : "") + ", from " + list.length + (list.length === 1 ? " prime" : " primes") + ". Primes report only some of what they pay, so read this as a floor, not a total."),
     el("ol", {}, ...list.slice(0, all ? 20 : 5).map(o => { const ags = Object.keys(o.ag).sort((a, b) => o.ag[b] - o.ag[a]);
       return el("li", {}, el("div", {class:"top"}, el("button", {class:"who", onclick: () => onlyRecipient(o.raw, o.raw)}, nice(o.name)), el("span", {class:"amt"}, money(o.value), el("small", {}, Math.round(o.value / total * 100) + "%"))),
-        el("div", {class:"bar"}, el("i", {style:"width:" + Math.max(2, o.value / list[0].value * 100) + "%"})),
+        el("div", {class:"cbar"}, el("i", {style:"width:" + Math.max(2, o.value / list[0].value * 100) + "%"})),
         el("div", {class:"via"}, el("span", {}, o.count + (o.count === 1 ? " subcontract, under work for" : " subcontracts, under work for")), ...ags.slice(0, 3).map(a => el("span", {class:"tag"}, nice(a) + " " + money(o.ag[a]))), ags.length > 3 ? el("span", {}, "+" + (ags.length - 3) + " more") : null),
         el("div", {class:"li"}, el("span", {}, "On LinkedIn"), ...liLinks(nice(o.name)))); })),
     ...(list.length > 5 ? [el("button", {class:"plain more", onclick: () => { all = !all; paint(); }}, all ? "Show fewer" : "Show " + Math.min(list.length, 20) + " primes")] : []));
@@ -2504,8 +2510,9 @@ kwBox.addEventListener("keydown", e => {
 });
 $("searchform").addEventListener("submit", e => { e.preventDefault(); clearTimeout(sgTimer); if (sgItems[sgAt]) sgItems[sgAt].click(); else runKeyword(kwBox.value); });
 const filt = $("filt");
-filt.open = store.get("fs.filt", window.matchMedia("(min-width:821px)").matches);
-filt.addEventListener("toggle", () => { store.set("fs.filt", filt.open); if (filt.open) syncControls(); });
+// closed unless the visitor opens them: the page leads with the number. (A new key, so the old open-on-desktop default doesn't carry over.)
+filt.open = store.get("fs.filt2", false);
+filt.addEventListener("toggle", () => { store.set("fs.filt2", filt.open); if (filt.open) syncControls(); });
 $("col-date").addEventListener("click", () => { f.sort = "date"; commit(); });
 $("col-amt").addEventListener("click", () => { f.sort = "amount"; commit(); });
 for (const b of $("v-kind").children) b.addEventListener("click", () => { vz.chart = b.dataset.chart; store.set("fs.viz2", vz); drawViz(); });
@@ -2535,33 +2542,11 @@ $("report").addEventListener("close", () => { reportRun++; for (const n of $("re
 $("r-copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(reportText()); toast("Report copied"); } catch { toast("Couldn't copy the report."); } });
 $("r-link").addEventListener("click", async () => { try { await navigator.clipboard.writeText(reportUrl()); toast("Link copied. It opens this report, live."); } catch { toast("Couldn't copy. Copy the address bar instead."); } });
 $("r-print").addEventListener("click", () => window.print());
-/* Share this view: a card to screenshot, built from what the page already shows (the same total, the same chart code, the same rule-made sentence).
-   Views too thin for a report (subcontracts, fewer than three awards) fall back to copying the link. */
-async function copyLink() {
+$("v-share").addEventListener("click", async () => {
   const url = shareUrl(), title = document.title;
   try { if (navigator.share && matchMedia("(pointer:coarse)").matches) { await navigator.share({title, url}); return; } } catch (e) { if (e && e.name === "AbortError") return; }
   try { await navigator.clipboard.writeText(url); toast("Link copied. Anyone who opens it sees this view, live."); } catch { toast("Couldn't copy. Copy the address bar instead."); }
-}
-function fitShare() { const w = $("s-wrap"), c = $("s-card"), k = Math.max(.4, Math.min(1.2, (innerWidth - 28) / 600, (innerHeight - 132) / 750));
-  c.style.transform = "scale(" + k + ")"; w.style.width = Math.round(600 * k) + "px"; w.style.height = Math.round(750 * k) + "px"; }
-addEventListener("resize", () => { if ($("share").open) fitShare(); });
-function openShare() {
-  const d = view === "search" ? reportData() : null, dlg = $("share"); if (!d) return copyLink();
-  const K = d.K, share = v => (Math.round(v / d.total * 100) || "<1") + "%", many = (n, one, more) => n + " " + (n === 1 ? one : more);
-  $("s-src").textContent = "USAspending.gov, " + day(d.today);
-  $("s-title").textContent = d.title;
-  $("s-total").textContent = money(d.total);
-  $("s-sub").textContent = "Obligated to date on " + (f.mode === "market" ? "the " + many(d.data.length, "largest " + K.noun, "largest " + K.label.toLowerCase()) + " still running" : many(d.data.length, K.noun, K.label.toLowerCase())) + ". " + many(d.ags.length, "agency", "agencies") + ", " + many(d.recs.length, "recipient", "recipients") + ".";
-  $("s-line").textContent = (d.recs.length > 1 ? nice(d.recs[0].name) + " holds the most: " + money(d.recs[0].value) + ", " + share(d.recs[0].value) + ". " : "") + (d.expTotal > 0 ? money(d.expTotal) + " reaches its current end date within 18 months." : "");
-  if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; fitShare();
-  const box = $("s-flow"); box.replaceChildren();
-  const h = Math.max(300, Math.round(box.clientHeight) || 0);                   // whatever the 4:5 card leaves after its text
-  drawFlow(box, d.data, d.total, d.labels, false, {narrow: box.clientWidth < 700, H: h}); box.inert = true;
-  if (typeof track === "function") track("market_share_card");
-}
-$("v-share").addEventListener("click", openShare);
-$("s-close").addEventListener("click", () => $("share").close());
-$("s-copy").addEventListener("click", copyLink);
+});
 $("d-close").addEventListener("click", () => $("drawer").close());
 $("d-save").addEventListener("click", () => current && toggleSave(current));
 $("drawer").addEventListener("click", e => { if (e.target === $("drawer")) $("drawer").close(); });
