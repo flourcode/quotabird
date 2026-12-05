@@ -47,7 +47,7 @@
       <a class="chip chip-ask" href="/ask-mark/">Ask Mark</a>
       <a class="toplink" href="/market/" aria-current="page">Market</a>
       <a class="toplink" href="/federal/">Federal GTM</a>
-      <details class="menu"><summary><span class="chip">Tools ▾</span></summary><div class="menu-list"><a class="menu-kit" href="/kits/"><span class="pill">Free</span>The Field Kits (PDF)</a><div class="menu-col"><div class="menu-g"><div class="menu-group">Your number</div><a href="/quota/">Quota Check</a><a href="/quota-case/">Quota Case</a><a href="/pipeline/">Pipeline Check</a><a href="/discount/">Discount Check</a><a href="/market/" class="current">Market Check</a></div><div class="menu-g"><div class="menu-group">Your pay</div><a href="/pay/">Pay Check</a><a href="/commission/">Commission Check</a><a href="/offer/">Offer Check</a></div></div><div class="menu-col"><div class="menu-g"><div class="menu-group">Your deal</div><a href="/deal/">Deal Check</a><a href="/meeting-prep/">Meeting Prep</a><a href="/account-plan/">Account Plan</a><a href="/commit/">Commit Check</a></div><div class="menu-g"><div class="menu-group">Your team</div><a href="/rep/">Rep Check</a><a href="/update-upward/">Update Upward</a><a href="/partner/">Partner Check</a></div></div><div class="menu-foot"><a href="/federal/">Federal GTM</a><a href="/tools/">All tools</a><a href="/notes/">Field Notes</a><a href="/about/">About</a><a href="/work-with-mark/">Work with Mark</a></div></div></details>
+      <details class="menu"><summary><span class="chip">Tools ▾</span></summary><div class="menu-list"><a class="menu-kit" href="/kits/"><span class="pill">Free</span>The Field Kits (PDF)</a><div class="menu-col"><div class="menu-g"><div class="menu-group">Your number</div><a href="/quota/">Quota Check</a><a href="/quota-case/">Quota Case</a><a href="/pipeline/">Pipeline Check</a><a href="/discount/">Discount Check</a></div><div class="menu-g"><div class="menu-group">Your pay</div><a href="/pay/">Pay Check</a><a href="/commission/">Commission Check</a><a href="/offer/">Offer Check</a></div></div><div class="menu-col"><div class="menu-g"><div class="menu-group">Your deal</div><a href="/deal/">Deal Check</a><a href="/meeting-prep/">Meeting Prep</a><a href="/account-plan/">Account Plan</a><a href="/commit/">Commit Check</a></div><div class="menu-g"><div class="menu-group">Your team</div><a href="/rep/">Rep Check</a><a href="/update-upward/">Update Upward</a><a href="/partner/">Partner Check</a></div></div><div class="menu-foot"><a href="/federal/">Federal GTM</a><a href="/tools/">All tools</a><a href="/notes/">Field Notes</a><a href="/about/">About</a><a href="/work-with-mark/">Work with Mark</a></div></div></details>
       <a class="toplink" href="/about/">About</a>
     </nav>
   </header>
@@ -132,6 +132,21 @@ a{color:var(--stamp)}
 .thead{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;justify-content:space-between}
 .chan{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:16px 18px;margin:0 0 20px}
 .chan h2{margin:0 0 4px;font-size:1.25rem;font-stretch:108%;line-height:1.2}
+.chan.step{display:flex;flex-wrap:wrap;gap:12px 36px;background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:26px 0;margin:0}
+.chan.step:not([hidden])~.sheet{margin-top:24px}
+.chan.step>.sq{flex:1 1 230px;min-width:0}
+.chan.step>.sq h2{font-size:1.45rem;line-height:1.15;margin:0 0 8px}
+.chan.step>.sq p{margin:0;color:var(--muted);font-size:.9375rem;line-height:1.45;max-width:46ch}
+.chan.step>.sa{flex:2.3 1 430px;min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:4px 18px 12px}
+.chan.step>.sa>ol>li:first-child,.chan.step>.sa>ul>li:first-child{border-top:0}
+.chan.step>.sa ol.moves{margin:14px 0 4px}
+.chan.step>.sa .seclist{margin-top:0}
+.chan .sh{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line);font-weight:650;font-size:.9375rem}
+.chan .when{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
+.chan .when .d{flex:0 0 76px;font-weight:650;font-variant-numeric:tabular-nums}
+.chan .when .who{flex:1 1 200px;font-size:1rem}
+.chan .when .at{flex:1 1 100%;color:var(--muted);font-size:.875rem;padding-left:88px}
+@media (max-width:600px){.chan .when .at{padding-left:0}.chan.step{padding:20px 0}}
 .chan ol.moves{margin:12px 0 0;padding-left:22px;list-style:decimal}.chan ol.moves li{margin:0 0 10px;padding:0;border:0;line-height:1.5;max-width:74ch}
 .seclist{list-style:none;margin:12px 0 0;padding:0}
 .seclist li{padding:12px 0;border-top:1px solid var(--line)}
@@ -179,6 +194,7 @@ a{color:var(--stamp)}
 .vlead{margin:6px 0 0;font-size:.9375rem;max-width:62ch}.vlead button{margin-left:6px}
 .vacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 @media print{.vacts{display:none}}
+.vacts a.plain{text-decoration:none;display:inline-flex;align-items:center}
 /* the report */
 dialog.report{margin:0 auto;width:min(1000px,100vw);max-width:none;height:100dvh;max-height:none;border:0;padding:0;background:var(--ground);color:var(--ink);overflow-y:auto}
 dialog.report::backdrop{background:var(--ground)}
@@ -488,6 +504,7 @@ select.plain{padding-right:8px}
 .seg button{border-radius:999px}
 .seg button[aria-pressed="true"]{background:var(--sel);color:var(--on-sel)}
 .viz,.sheet,.tcard,.chan,.take article{border:0;border-radius:var(--shape-m,16px)}
+.chan.step{border-radius:0;border-top:1px solid var(--hair,var(--line))}.chan.step>.sa{border:0;border-radius:var(--shape-m,16px)}
 .shead{border-radius:var(--shape-m,16px) var(--shape-m,16px) 0 0}
 .sugg{border:0;border-radius:var(--shape-m,16px);background:var(--page,#fff);box-shadow:0 12px 36px rgba(11,18,21,.22)}
 .grp,.qrow .track,.mrow .track{background:var(--seg)}
@@ -602,22 +619,25 @@ input.blank::placeholder{color:var(--mut);opacity:1}
         </div>
         <div class="vctl">
           <div class="seg" role="group" aria-label="Size tiles by" id="v-dim"></div>
-          <div class="seg" role="group" aria-label="Chart type" id="v-kind">
+          <div class="seg" role="group" aria-label="Chart type" id="v-kind" hidden>
             <button data-chart="flow">Money flow</button><button data-chart="tree">Treemap</button>
           </div>
         </div>
       </div>
       <div id="v-chart"></div>
       <ul class="vlegend" id="v-legend" aria-label="Agency colors"></ul>
-      <div class="vacts"><button class="plain" id="v-report">Read the report</button><button class="plain" id="v-save">Save as an account</button><button class="plain" id="v-share">Share this view</button></div>
+      <div class="vacts"><a class="plain" id="v-ask" href="#" hidden>Ask Mark about this market</a><button class="plain" id="v-report">Copy as text</button><button class="plain" id="v-save">Save as an account</button><button class="plain" id="v-share">Share this view</button></div>
       <p class="vnote" id="v-note"></p>
     </section>
 
     <section class="take" id="take" aria-label="Quick take" hidden></section>
-    <section class="chan" id="chan" aria-label="Who carries it" hidden></section>
-    <section class="chan" id="primes" aria-label="How the work flows down" hidden></section>
-    <section class="chan" id="moves" aria-label="First moves" hidden></section>
-    <section class="chan sec" id="sec" aria-label="SEC filings" hidden></section>
+    <!-- the answers, in the order a seller asks them. Each is a question on the left and its answer in a card on the right, like the home page. -->
+    <section class="chan" id="pays" aria-label="Who has the money" hidden></section>
+    <section class="chan" id="chan" aria-label="Who holds the contract now" hidden></section>
+    <section class="chan" id="primes" aria-label="Who gets paid underneath" hidden></section>
+    <section class="chan" id="when" aria-label="When it comes up again" hidden></section>
+    <section class="chan sec" id="sec" aria-label="What pressure the incumbent is under" hidden></section>
+    <section class="chan" id="moves" aria-label="Who to call first" hidden></section>
     <section class="terr" id="terr" aria-label="Your accounts" hidden></section>
 
     <section class="sheet" aria-label="Results">
@@ -1298,6 +1318,41 @@ function pick(i, o, sub) {                     // tapping a tile or a node narro
 }
 /* The page reads top to bottom like the report: the number, a sentence or two, the money flow, who holds the work, how it flows down, first moves, the contracts.
    drawLead is the sentence: who holds the most and how concentrated it is, then what ends within 12 months. It replaced four "quick take" cards. */
+const qa = (box, q, why, ...kids) => { box.classList.add("step"); box.replaceChildren(el("div", {class:"sq"}, el("h2", {}, q), typeof why === "string" ? el("p", {}, why) : why), el("div", {class:"sa"}, ...kids)); box.hidden = false; };
+/* 1. Who has the money? The buyers, at whatever level the chart starts on: agencies, or sub-agencies or offices once the search sits inside one agency. */
+function drawPays(data, total, sub) {
+  const box = $("pays"); if (view !== "search" || data.length < 2) { box.hidden = true; return; }
+  const lv = flowPlan(data, sub)[0], list = agg(data, lv); if (list.length < 2) { box.hidden = true; return; }
+  const word = lv === 0 ? "agencies" : lv === .5 ? "sub-agencies" : "offices", K = KINDS[f.kind]; let all = false;
+  const row = o => { const go = pick(lv === .5 ? 0 : lv, o, sub), hold = {};
+    for (const r of data) if ((lvName(r, lv) || "Not reported") === o.name) { const v = nice(r.vendor || r.recipient); hold[v] = (hold[v] || 0) + r.amount; }
+    const hs = Object.keys(hold).sort((x, y) => hold[y] - hold[x]);
+    return el("li", {}, el("div", {class:"top"}, go ? el("button", {class:"who", onclick: go}, nice(o.name)) : el("span", {class:"who"}, nice(o.name)),
+        el("span", {class:"amt"}, money(o.value), el("small", {}, (Math.round(o.value / total * 100) || "<1") + "%"))),
+      el("div", {class:"cbar"}, el("i", {style:"width:" + Math.max(1, o.value / list[0].value * 100) + "%"})),
+      el("div", {class:"via"}, el("span", {}, o.count + (o.count === 1 ? " " + K.noun : " " + K.label.toLowerCase()) + ", mostly held by " + hs.slice(0, 2).join(" and ") + (hs.length > 2 ? " (+" + (hs.length - 2) + " more)" : "") + "."))); };
+  const paint = () => qa(box, "Who has the money?", "The " + word + " paying, by dollars obligated so far. Pick one to see only its " + K.label.toLowerCase() + ".",
+    el("ol", {}, ...list.slice(0, all ? 40 : 6).map(row)),
+    list.length > 6 ? el("button", {class:"plain more", onclick: () => { all = !all; paint(); }}, all ? "Show fewer" : "Show " + Math.min(list.length, 40) + " " + word) : null);
+  paint();
+}
+/* 3. When does it come up again? What reaches its current end date in the next 18 months: by federal quarter, then the next ones to end. (This was the report's "next 18 months".) */
+function drawWhen(data, total, sub) {
+  const box = $("when"); if (sub || view !== "search" || !CAN_END.includes(f.kind) || data.length < 2 || !data.some(r => r.endDate)) { box.hidden = true; return; }
+  const today = iso(new Date()), c = new Date(); c.setMonth(c.getMonth() + 18); const cut = iso(c);
+  const ending = data.filter(r => r.endDate && r.endDate >= today && r.endDate <= cut).sort((a, b) => a.endDate < b.endDate ? -1 : a.endDate > b.endDate ? 1 : b.amount - a.amount);
+  const sum = ending.reduce((t, r) => t + r.amount, 0), show = () => { f.mode = "ending"; f.horizon = "18"; f.sort = "date"; commit(); };
+  if (!ending.length) { qa(box, "When does it come up again?", "Contracts reaching their current end date in the next 18 months.", el("p", {class:"sh", style:"border:0;margin-top:8px"}, "None of the " + KINDS[f.kind].label.toLowerCase() + " here end in the next 18 months.")); return; }
+  const qm = new Map(); for (const r of ending) { const k = fq(r.endDate); let o = qm.get(k.key); if (!o) qm.set(k.key, o = {key:k.key, label:k.label, v:0, n:0}); o.v += r.amount; o.n++; }
+  const qs = [...qm.values()], qmax = Math.max(...qs.map(o => o.v));
+  const big = ending.filter(r => r.amount >= 250000), next = (big.length >= 2 ? big : ending).slice(0, 5), buyer = r => nice(r.office || r.subAgency || r.agency);
+  qa(box, "When does it come up again?", money(sum) + ", " + (Math.round(sum / total * 100) || "<1") + "% of the money here, reaches its current end date in the next 18 months. An end date isn’t a recompete date. It may be an option year, so check each one.",
+    el("ol", {}, ...qs.map(o => el("li", {}, el("div", {class:"top"}, el("span", {class:"who", style:"text-decoration:none"}, o.key, el("small", {style:"font-weight:500;color:var(--muted);margin-left:8px"}, o.label)), el("span", {class:"amt"}, money(o.v), el("small", {}, o.n + (o.n === 1 ? " contract" : " contracts")))),
+      el("div", {class:"cbar"}, el("i", {style:"width:" + Math.max(1, o.v / qmax * 100) + "%"}))))),
+    el("p", {class:"sh"}, "The next to end"),
+    el("ol", {}, ...next.map(r => el("li", {class:"when"}, el("span", {class:"d"}, monYear(r.endDate)), el("button", {class:"who", onclick: () => openDrawer(r)}, nice(r.vendor || r.recipient)), el("span", {class:"amt"}, money(r.amount)), el("span", {class:"at"}, "at " + buyer(r))))),
+    f.mode !== "ending" ? el("button", {class:"plain more", onclick: show}, "Show all " + ending.length + " ending") : null);
+}
 function drawLead(data, total, sub) {
   const box = $("v-lead"); $("take").hidden = true;
   if (sub || data.length < 4) { box.hidden = true; return; }
@@ -1305,17 +1360,15 @@ function drawLead(data, total, sub) {
   const pct = v => (Math.round(v / total * 100) || "<1") + "%", recs = agg(data, 2), top3 = recs.slice(0, 3).reduce((t, o) => t + o.value, 0), parts = [];
   if (recs.length > 1) parts.push(el("span", {}, el("b", {}, nice(recs[0].name)), " holds the most: " + money(recs[0].value) + ", " + pct(recs[0].value) + "." + (recs.length > 3 ? " The top three hold " + pct(top3) + "." : "")));
   const exp = data.filter(r => r.endDate && r.endDate >= today && r.endDate <= iso(y)), sum = exp.reduce((t, r) => t + r.amount, 0);
-  if (exp.length && f.mode !== "ending") parts.push(el("span", {}, " ", el("b", {}, money(sum)), " (" + pct(sum) + ") reaches its current end date within 12 months."),
-    CAN_END.includes(f.kind) ? el("button", {class:"plain", onclick: () => { f.mode = "ending"; f.horizon = "12"; f.sort = "date"; commit(); }}, "Show what’s ending") : null);
+  if (exp.length && f.mode !== "ending") parts.push(el("span", {}, " ", el("b", {}, money(sum)), " (" + pct(sum) + ") reaches its current end date within 12 months."));
   box.replaceChildren(...parts.filter(Boolean)); box.hidden = !parts.length;
 }
 /* First moves, on the page itself (they used to be only in the report): the same fixed rules, reportMoves. */
 function drawMoves(sub) {
   const box = $("moves"), d = !sub && view === "search" ? reportData() : null, moves = d ? reportMoves(d) : [];
   if (!moves.length) { box.hidden = true; return; }
-  box.replaceChildren(el("h2", {}, "First moves"), el("p", {class:"sub"}, "Picked from the awards on this page by fixed rules, not written by AI. Check each one before you build pipeline on it."),
+  qa(box, "Who do I call first?", "Picked from the contracts on this page by fixed rules, not written by AI. Check each one before you build pipeline on it.",
     el("ol", {class:"moves"}, ...moves.map(([h, t]) => el("li", {}, el("b", {}, h), t))));
-  box.hidden = false;
 }
 function drawTake(data, total, sub) {          // (no longer called) four plain facts computed from the awards on screen
   const box = $("take");
@@ -1359,11 +1412,10 @@ function drawChannel(data, total, sub) {       // a product or keyword search, t
       el("div", {class:"li"}, el("span", {}, "On LinkedIn"), ...liLinks(nice(o.name))));
   };
   let all = false;
-  const paint = () => box.replaceChildren(el("h2", {}, "Who holds the work"), el("p", {}, lead),
-    el("ol", {}, ...(all ? recs.slice(0, 40) : recs.slice(0, 4)).map(row)),
-    ...(recs.length > 4 ? [el("button", {class:"plain more", onclick: () => { all = !all; paint(); }}, all ? "Show fewer" : "Show " + Math.min(recs.length, 40) + " companies")] : []));
-  if (q.canon || maker) $("market").after(box); else $("take").after(box);      // the treemap always leads; for a product search this list comes straight after it
-  paint(); box.hidden = false;
+  const paint = () => qa(box, "Who holds the contract now?", lead,
+    el("ol", {}, ...(all ? recs.slice(0, 40) : recs.slice(0, 5)).map(row)),
+    ...(recs.length > 5 ? [el("button", {class:"plain more", onclick: () => { all = !all; paint(); }}, all ? "Show fewer" : "Show " + Math.min(recs.length, 40) + " companies")] : []));
+  paint();
 }
 function drawAlso(data) {                       // searches worth trying next, taken from what this one returned
   const box = $("also"), kw = f.kw.trim().toLowerCase();
@@ -1478,21 +1530,22 @@ function drawFlow(box, data, total, labels, sub) {
 function drawViz() {
   const sec = $("market"), data = vizData();
   $("tip").hidden = true;
-  if (view !== "search" || !data.length) { sec.hidden = $("take").hidden = $("chan").hidden = $("primes").hidden = $("moves").hidden = $("v-lead").hidden = $("also").hidden = true; return; }
+  if (view !== "search" || !data.length) { sec.hidden = $("take").hidden = $("pays").hidden = $("chan").hidden = $("primes").hidden = $("when").hidden = $("moves").hidden = $("sec").hidden = $("v-lead").hidden = $("also").hidden = true; return; }
   sec.hidden = false;
   const K = KINDS[f.kind], sub = !!K.sub, labels = sub ? ["Agencies","Primes","Subcontractors"] : ["Agencies","Offices","Recipients"];
   const total = data.reduce((t, r) => t + r.amount, 0), ags = agg(data, 0), recs = agg(data, 2);
   for (const a of ags) if (!(a.name in hueOf)) hueOf[a.name] = hueN < 8 ? ++hueN : 0;
-  drawLead(data, total, sub); drawChannel(data, total, sub); drawPrimes(sub); drawMoves(sub); drawSec(data, sub); drawAlso(data);
+  drawLead(data, total, sub); drawPays(data, total, sub); drawChannel(data, total, sub); drawPrimes(sub); drawWhen(data, total, sub); drawSec(data, sub); drawMoves(sub); drawAlso(data);
   $("v-total").textContent = money(total); vizTotal = total; showYear();
   $("v-report").hidden = sub || data.length < 3;
-  if (wantReport && !sub && data.length >= 3) { wantReport = false; setTimeout(openReport, 60); }
+  { const a = $("v-ask"), ok = typeof askMark === "function" && !sub && data.length >= 3; a.hidden = !ok; if (ok) { const d = reportData(); if (d) a.href = askMark(askBrief(d, $("primes"))); } }
   $("v-sub").textContent = (f.mode === "market" && !sub ? "Obligated to date (money the government has committed so far) on the largest " + K.label.toLowerCase() + " still running. " : "") + ags.length + (ags.length === 1 ? " agency, " : " agencies, ") + recs.length + " " + (recs.length === 1 ? labels[2].slice(0, -1) : labels[2]).toLowerCase() + ", " + data.length + " " + (data.length === 1 ? K.noun : K.label.toLowerCase()) + (() => { const q = parseKw(), who = q.notes.filter(n => n.startsWith("Company: ")).map(n => n.slice(9)); return q.keywords.length ? " mentioning \u201c" + (q.canon || f.kw.trim()) + "\u201d" : who.length ? " held by " + who.join(" or ") : ""; })() + ".";
   $("v-note").textContent = (f.mode === "ending" ? "Covers the " + K.label.toLowerCase() + " listed below, ending " + optText("f-horizon", f.horizon).replace("the next", "within") + "."
     : f.mode === "market" ? "Covers the " + K.label.toLowerCase() + " listed below: " + (sub ? "the largest from the past 12 months." : "still running, from the " + scanned + " largest funded in the past 12 months.")
     : data.length >= 100 ? "Covers the 100 largest " + K.label.toLowerCase() + " in this search, not every match." : "Covers every " + K.noun + " in this search.") +
     (PAYER && !sub ? " Each " + K.noun.split(" ")[0] + " is counted under the agency that pays for it, which isn't always the one that signed it." : "") +
     " Amounts are what's been obligated on each award so far: not one year's spending, and not the contract's ceiling. Color shows the " + (ags.length > 1 ? "agency" : vz.chart === "flow" && flowPlan(data, sub)[0] === .5 ? "sub-agency" : recs.length > 1 ? labels[agg(data, 1).length > 1 ? 1 : 2].toLowerCase().replace(/ies$/, "y").replace(/s$/, "") : "agency") + ".";
+  vz.chart = "flow";      // the treemap toggle is retired: one chart, the money flow
   const wantDim = vz.dim, split = i => agg(data, i).length > 1;
   cDim = vz.chart === "flow" && flowPlan(data, sub)[0] === .5 ? .5 : [0, 1, 2].find(split) || 0; for (const k in tintOf) delete tintOf[k];
   if (cDim) topN(agg(data, cDim), 8).filter(o => !o.other).forEach((o, n) => { tintOf[o.name] = n + 1; });
@@ -2204,7 +2257,7 @@ async function drawPrimes(sub) {
       tot += amt; cnt++; names.add(sn); const k = pn + "\u0001" + sn; pm.set(k, (pm.get(k) || 0) + amt); }
     if (cnt < 3) { box.hidden = true; return; }
     const pairs = [...pm.entries()].map(([k, v]) => { const [a, b] = k.split("\u0001"); return {a, b, v}; }).sort((x, y) => y.v - x.v).slice(0, 6);
-    box.replaceChildren(el("h2", {}, "How the work flows down"),
+    qa(box, "Who gets paid underneath?",
       el("p", {class:"sub"}, money(tot) + " in " + cnt + " reported subcontracts matching this search in the past 12 months" + (got.more ? " (the 200 largest)" : "") + ", to " + names.size + (names.size === 1 ? " company" : " companies") + ". Primes report only some of what they pay, so read this as a floor."),
       el("ol", {}, ...pairs.map(o => el("li", {}, el("div", {class:"top"}, el("span", {class:"who"}, nice(o.a) + " to " + nice(o.b)), el("span", {class:"amt"}, money(o.v))),
         el("div", {class:"cbar"}, el("i", {style:"width:" + Math.max(2, o.v / pairs[0].v * 100) + "%"}))))));
@@ -2222,7 +2275,7 @@ async function drawPrimes(sub) {
     m.set(k, o); }
   if (n < 2) { box.hidden = true; return; }
   const who = Object.keys(subs).sort((a, b) => subs[b] - subs[a])[0], list = [...m.values()].sort((a, b) => b.value - a.value); let all = false;
-  const paint = () => box.replaceChildren(el("h2", {}, "How the work flows down"),
+  const paint = () => qa(box, "Who gets paid underneath?",
     el("p", {class:"sub"}, "Primes that pay " + who + " as a subcontractor: " + money(total) + " in " + n + " subcontracts reported in the past 12 months" + (got.more ? " (the 200 largest)" : "") + ", from " + list.length + (list.length === 1 ? " prime" : " primes") + ". Primes report only some of what they pay, so read this as a floor, not a total."),
     el("ol", {}, ...list.slice(0, all ? 20 : 5).map(o => { const ags = Object.keys(o.ag).sort((a, b) => o.ag[b] - o.ag[a]);
       return el("li", {}, el("div", {class:"top"}, el("button", {class:"who", onclick: () => onlyRecipient(o.raw, o.raw)}, nice(o.name)), el("span", {class:"amt"}, money(o.value), el("small", {}, Math.round(o.value / total * 100) + "%"))),
@@ -2286,8 +2339,8 @@ function secIn(data) {                    // the public companies worth showing 
 function drawSec(data, sub) {
   const box = $("sec"); if (sub || view !== "search" || !["contracts", "idvs"].includes(f.kind) || !data.length) { box.hidden = true; return; }
   const cos = secIn(data); if (!cos.length) { box.hidden = true; return; }
-  box.replaceChildren(el("h2", {}, "What they tell their investors"),
-    el("p", {class:"sub"}, (cos.length === 1 ? "This company is" : "These companies are") + " publicly traded, so " + (cos.length === 1 ? "it reports" : "they report") + " to the SEC. The 10-K, 10-Q and 8-K links open each company’s own filing list on SEC.gov; the rest open a web or LinkedIn search. The ticker opens its share price and one-year chart. Revenue is what they last reported to the SEC. Fiscal year end is when their own sellers are closing out the year."),
+  qa(box, "What pressure is the incumbent under?",
+    el("p", {class:"sub"}, "Public companies tell their investors what they won’t tell you. Revenue is what they last reported to the SEC. The filing links open SEC.gov, and the ticker opens the share price. Fiscal year end is when their own sellers are closing out the year."),
     el("ul", {class:"seclist"}, ...cos.map(c => { const fye = SEC_FYE[c.cik];
       return el("li", {}, el("div", {class:"secname"}, el("b", {}, c.display), c.ticker ? el("a", {class:"tag", href:"https://finance.yahoo.com/quote/" + encodeURIComponent(c.ticker), target:"_blank", rel:"noopener", title:c.display + " share price and one-year chart", onclick: () => { if (typeof track === "function") track("market_sec_link"); }}, c.ticker + " stock") : null, c.why ? el("span", {class:"secwhy"}, c.why) : null),
         el("p", {class:"secfye"}, secRev(c), fye && fye.month ? " Fiscal year ends in " + MONTHS[fye.month - 1] + "." : null),
@@ -2310,7 +2363,7 @@ const RESELLER = /CARAHSOFT|\bCDW\b|\bSHI\b|INSIGHT PUBLIC|DLT SOLUTIONS|IMMIX|T
 let wantReport = false, reportRun = 0;
 try { wantReport = new URLSearchParams(location.search).get("report") === "1"; } catch {}
 const monYear = s => { const m = /^(\d{4})-(\d{2})/.exec(s || ""); return m ? new Date(+m[1], +m[2] - 1, 1).toLocaleDateString("en-US", {month:"short", year:"numeric"}) : ""; };
-const reportUrl = () => { const u = shareUrl(); return u + (u.includes("?") ? "&" : "?") + "report=1"; };
+const reportUrl = () => shareUrl();
 function reportData() {
   const K = KINDS[f.kind], data = vizData();
   if (K.sub || data.length < 3) return null;
@@ -2430,6 +2483,25 @@ async function reportSubs(d, box, run) {
     box.hidden = false;
   } catch {}
 }
+/* What goes to Ask Mark. Not the report text: that ran past the chat's length limit and got cut off mid-list, so Mark answered half a page of captions.
+   This is the same facts with nothing else: size, who holds it, the biggest lines, the largest contracts coming up with a date on each, and who pays whom underneath. */
+function askBrief(d, subs) {
+  const pct = v => (Math.round(v / d.total * 100) || "<1") + "%", short = a => nice(a).replace(/^Department of (the )?/, "");
+  const makers = (d.q.maker || makerOf(d.q.keywords)).split("|").filter(Boolean);
+  const tag = n => makers.some(m => (nice(n).toLowerCase() + " ").startsWith(m)) ? " (sells direct)" : RESELLER.test(n) ? " (reseller)" : "";
+  const L = ["I ran this in Market Check, so I already have the data. Don’t send me back there. Using the names, dollars and dates below: which one would you go after first and why, who would you call, and what should I verify before I chase it?", "",
+    d.title + " " + describe(f) + ". USAspending.gov, " + day(d.today) + ".",
+    money(d.total) + " obligated to date on the " + d.data.length + " largest " + d.K.label.toLowerCase() + " still running, across " + d.ags.length + " agencies and " + d.recs.length + " holders." + (yearOk() ? " " + money(yearNow) + " obligated in the last 12 months across every match." : ""), "",
+    "Who holds it:"];
+  d.recs.slice(0, 5).forEach((o, i) => { const at = Object.keys(o.by).sort((x, y) => o.by[y] - o.by[x]).slice(0, 2).map(short);
+    L.push((i + 1) + ". " + nice(o.name) + tag(o.name) + ": " + money(o.value) + ", " + pct(o.value) + ", " + o.count + (o.count === 1 ? " contract" : " contracts") + ", mostly " + at.join(" and ") + "."); });
+  const big = [...d.ending].sort((a, b) => b.amount - a.amount).slice(0, 5);
+  if (big.length) { L.push("", "Largest contracts reaching their current end date within 18 months (" + money(d.expTotal) + " in all, " + pct(d.expTotal) + "):");
+    big.forEach((r, i) => L.push((i + 1) + ". " + nice(r.vendor || r.recipient) + " at " + d.buyer(r) + (short(svc(r)) !== short(d.buyer(r)) ? " (" + short(svc(r)) + ")" : "") + ": " + money(r.amount) + ", ends " + monYear(r.endDate) + "." + (r.description ? " “" + String(r.description).replace(/\s+/g, " ").trim().slice(0, 60).toLowerCase() + "”" : ""))); }
+  if (subs && !subs.hidden) { const head = (subs.querySelector(".sq p") || {}).textContent || "", li = [...subs.querySelectorAll(".sa li")].slice(0, 3).map(x => { const t = x.querySelector(".top"); return t ? t.children[0].textContent + ": " + (t.children[1].firstChild || {}).textContent : ""; }).filter(Boolean);
+    if (li.length) L.push("", head.split(". ")[0] + ". Largest: " + li.join("; ") + ". Primes don’t report every subcontract, so this is a floor."); }
+  return L.join("\n");
+}
 function reportText() {            // the same report as plain text, for an email or a QBR doc
   const L = [$("r-title").textContent, $("r-sub").textContent];
   for (const s of $("r-body").children) { if (s.hidden) continue;
@@ -2452,8 +2524,8 @@ function openReport() {
   for (const n of dlg.parentNode.children) if (n !== dlg && n !== $("toast")) n.classList.add("np");
   if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0;
   drawFlow(r.flow, d.data, d.total, d.labels, false); r.flow.inert = true;      // a picture here: tapping it would change the search behind the report
-  if (!ask.hidden) ask.href = askMark("Here’s a federal market I’m looking at. What would you do first, and what should I verify before I chase it?\n\n" + reportText());
-  reportSubs(d, r.subs, run).then(() => { if (!ask.hidden && run === reportRun) ask.href = askMark("Here’s a federal market I’m looking at. What would you do first, and what should I verify before I chase it?\n\n" + reportText()); });
+  if (!ask.hidden) ask.href = askMark(askBrief(d, null));
+  reportSubs(d, r.subs, run).then(() => { if (!ask.hidden && run === reportRun) ask.href = askMark(askBrief(d, r.subs)); });
   if (typeof track === "function") track("market_report_open");
 }
 
@@ -2554,7 +2626,11 @@ $("nav-search").addEventListener("click", () => { view = "search"; render(); dra
 $("nav-terr").addEventListener("click", () => { view = "territory"; render(); window.scrollTo(0, 0); });
 $("btn-terr").addEventListener("click", setTerritory);
 $("v-save").addEventListener("click", setTerritory);
-$("v-report").addEventListener("click", openReport);
+/* The report view is retired: everything it showed is on the page. Its button now copies the same content as plain text, for an email or a QBR doc. */
+$("v-report").addEventListener("click", async () => { const d = reportData(); if (!d) { toast("Not enough here to copy yet."); return; }
+  const r = buildReport(d); ++reportRun; $("r-title").textContent = d.title; $("r-sub").textContent = describe(f) + ". USAspending.gov, " + day(d.today) + "."; $("r-body").replaceChildren(...r.nodes);
+  try { await navigator.clipboard.writeText(reportText()); toast("Copied as text"); } catch { toast("Couldn't copy."); } });
+$("v-ask").addEventListener("pointerdown", () => { const d = reportData(); if (d && typeof askMark === "function") $("v-ask").href = askMark(askBrief(d, $("primes"))); });
 $("r-close").addEventListener("click", () => $("report").close());
 $("report").addEventListener("close", () => { reportRun++; for (const n of $("report").parentNode.querySelectorAll(".np")) n.classList.remove("np"); });
 $("r-copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(reportText()); toast("Report copied"); } catch { toast("Couldn't copy the report."); } });

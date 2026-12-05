@@ -639,8 +639,8 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
       cos.length ? step('What pressure is the incumbent under?', 'Public companies tell their investors what they won’t tell you: revenue, direction and the filings behind them.', cos.slice(0, 3).map(coEl)) : null,
       step('Who do I call?', 'LinkedIn, already narrowed to the company and your product: the reseller’s rep who carries your line, and the jobs that show where a prime is staffing the work.',
         vendors.filter(o => !cap(o.name).toLowerCase().includes(WALK.term.toLowerCase())).slice(0, 3).map(o => el('div', { class: 'p5-row call' }, el('span', { class: 'n' }, cap(o.name)), ...li(cap(o.name))))),
-      el('div', { class: 'p5-end' }, el('div', {}, el('h3', {}, 'Now what do you do with it?'), el('p', {}, 'Take the whole picture as one page you can send, or ask what I’d do first.')),
-        el('div', { class: 'acts' }, el('a', { class: 'go', href: mk + '&report=1' }, 'Read the report'), ask)),
+      el('div', { class: 'p5-end' }, el('div', {}, el('h3', {}, 'Now what do you do with it?'), el('p', {}, 'See all of it in Market Check, down to each contract, or ask what I’d do first.')),
+        el('div', { class: 'acts' }, el('a', { class: 'go', href: mk }, 'Open it in Market Check'), ask)),
       el('p', { class: 'p5-cap' }, 'The ' + rows.length + ' largest contracts still running that mention ' + WALK.term + ', obligated to date. USAspending.gov, today. It’s the same search Market Check runs for ' + WALK.name + '.'));
     track('home_five_shown_' + (live ? 'live' : 'saved'));
   }

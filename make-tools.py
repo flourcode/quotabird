@@ -46,7 +46,7 @@ def tool_shelf():   # /tools/ and the 404 page: every tool, in the four groups
 
 def menu(current):
     # Four groups in a two-by-two grid: Your number over Your pay on the left, Your deal over Your team on the right.
-    MENU_SKIP = {'/federal-readiness/'}   # Federal Readiness lives on /federal/, /tools/ and the 404 shelf
+    MENU_SKIP = {'/federal-readiness/', '/market/'}   # Federal Readiness lives on /federal/, /tools/ and the 404 shelf; Market is already in the top bar
     groups, last = {}, []
     for g, h, n, d in TOOLS:
         if h in MENU_SKIP: continue
@@ -2903,11 +2903,20 @@ _how = note_head('How to use Market Check', 'A worked example in ten steps: from
   <h2>1. Search the way you'd say it</h2>
   <p>Type <strong>aws</strong> in the search box. Market Check searches for "Amazon Web Services", not the letters, so you don't get contracts that just happen to contain "aws". It knows the common vendors, resellers and integrators by their short names. If a short term had to be matched as a whole word, you'll see how many results were hidden and a link to show them.</p>
 
-  <h2>2. See who holds the work</h2>
-  <p>Under the chart, <strong>Who holds the work</strong> ranks the companies carrying your product, with the agencies each one sells into. The maker is tagged <strong>Direct</strong>. Most resale and marketplace buying never names the product, so read this as who to call, not as market share.</p>
+  <h2>2. Follow the money</h2>
+  <p>The page leads with one number and the <strong>money flow</strong> chart: who pays on the left, who holds the contract on the right. When the buying offices split an agency's money they get a column in the middle; when they'd only repeat the agency, they don't. Tap an agency or an office to go inside it. Inside one agency the chart starts a level down, at its sub-agencies.</p>
 
-  <h2>3. Follow the money</h2>
-  <p>The chart opens on <strong>Money flow</strong>: agencies on the left, the buying offices in the middle, the companies on the right, so you can see which office funds which company. Tap an agency or an office to go inside it. Switch to <strong>Treemap</strong> to see the same money as blocks; inside one agency the colors show its buying offices, and one level further the companies. <strong>By office</strong> and <strong>By recipient</strong> regroup the same contracts. <strong>Read the report</strong> turns whatever view you're on into a page you can read, copy, link to or print: the short version, who holds the work, what ends in the next 18 months, five contracts that tell the story and a few first moves. When the companies in a view are publicly traded, <strong>What they tell their investors</strong> shows each one's latest revenue and whether it's up or down on a year earlier, with links to its annual report, quarterly report and earnings releases on SEC.gov, its stock chart and recent news. Every company in a view also has <strong>People</strong> and <strong>Jobs</strong> links to LinkedIn, already narrowed to the product or agency you searched. For a product, <strong>How the work flows down</strong> lists the prime contractors that report paying its maker as a subcontractor, and the agencies that work is for: who already resells it, and where. Primes report only some of what they pay, so read it as a floor. <strong>First moves</strong> comes next: a few places to start, picked from the contracts by fixed rules.</p>
+  <h2>3. Read the answers</h2>
+  <p>Under the chart the page answers the questions you'd ask before a meeting, in order.</p>
+  <ul>
+    <li><strong>Who has the money?</strong> The agencies paying, largest first, and who mostly holds each one's contracts.</li>
+    <li><strong>Who holds the contract now?</strong> The companies carrying your product, with the agencies each one sells into and <strong>People</strong> and <strong>Jobs</strong> links to LinkedIn, already narrowed to the product or agency you searched. The maker is tagged <strong>Direct</strong>. Most resale and marketplace buying never names the product, so read this as who to call, not as market share.</li>
+    <li><strong>Who gets paid underneath?</strong> For a product, the prime contractors that report paying its maker as a subcontractor, and the agencies that work is for. Primes report only some of what they pay, so read it as a floor.</li>
+    <li><strong>When does it come up again?</strong> What reaches its current end date in the next 18 months, by federal quarter, then the next contracts to end. An end date isn't a recompete date, so check each one.</li>
+    <li><strong>What pressure is the incumbent under?</strong> When a company in the view is publicly traded: its latest revenue and whether it's up or down on a year earlier, with links to its filings on SEC.gov, its stock chart and recent news.</li>
+    <li><strong>Who do I call first?</strong> A few places to start, picked from the contracts by fixed rules, not written by AI.</li>
+  </ul>
+  <p><strong>Copy as text</strong> puts the whole view on your clipboard for an email or a QBR doc. <strong>Ask Mark about this market</strong> sends him the names, dollars and dates and asks what he'd go after first.</p>
 
   <h2>4. Save it as an account</h2>
   <p>Tap <strong>Save as an account</strong>. An account is any mix of what you sell, a partner and a place: "AWS through GDIT at HHS" is one account, and so is "Zscaler at DoD". Keep as many as you carry. <strong>All accounts</strong> puts them on one screen, which is the view for a manager with several teams or partners.</p>
@@ -2925,7 +2934,7 @@ _how = note_head('How to use Market Check', 'A worked example in ten steps: from
   <p><strong>Ask Mark</strong> on the account sends the awards you're looking at, with amounts, end dates and your next steps, and asks for a first move and what to verify before you chase it. He's an AI version of me, and he can be wrong, so check what he tells you.</p>
 
   <h2>9. Come back next week</h2>
-  <p>Open the account again and it starts with what changed since your last look: new awards and end dates that moved. The home page shows a count of what's new beside your account, and adds a tab for it next to Cloud, AI and Cyber.</p>
+  <p>Open the account again and it starts with what changed since your last look: new awards and end dates that moved. The home page shows a count of what's new beside your account, and adds a tab for it next to AWS.</p>
 
   <h2>10. Share it</h2>
   <p>Under <strong>More</strong>, <strong>Copy a link to this account</strong> makes a link that sets up the same account in a teammate's browser. There's one for all your accounts too. Nothing is stored on QuotaBird's servers, so the link is how your accounts travel. They live in the browser you made them in.</p>
@@ -3067,6 +3076,7 @@ _fed = note_head('Federal GTM', "Trying to figure out whether there's a real fed
   <h2>Some free places to start</h2>
   <ul>
     <li><a href="/federal-readiness/">Federal Readiness Check</a>: tell the AI version of Mark what you sell and who wants it, and get a skeptical read on whether there's a federal business here.</li>
+    <li><a href="/market/">Market Check</a>: search what you sell and see which agencies pay for it, who holds the contracts and what ends in the next 18 months.</li>
     <li><a href="/deal/">Deal Check</a>: pressure-test one federal opportunity on customer, money, power, path and timing.</li>
     <li><a href="/seller/#s-sep30">Working back from September 30</a>: the federal year-end chapter of the Seller's Field Kit.</li>
     <li><a href="https://fedhoo.com" rel="noopener">FedHoo</a>: federal market data tools I built.</li>
@@ -3182,7 +3192,7 @@ open('404.html', 'w', encoding='utf-8').write(_nf)
 MARK_SRC = open('partials/mark.html').read()
 MADEBY_SRC = open('partials/made-by.html').read()
 MADEBY_HOME = MADEBY_SRC.replace(" Most of it's free. If the problem's messier than a little tool can handle, we can talk it through.</p>",
-    "</p>\n      <p>Prefer the version with a pulse? Talk to me for twenty minutes. It's free, and if I don't think you need my help I'll say so.</p>\n      <p class=\"madeby-also\">Looking for your next role? <a href=\"https://dibjobs.com/\">DIB Jobs</a> is my other free site. It finds defense sales, BD and capture jobs, keeps track of the ones you're chasing, and reverse-engineers a posting to rebuild your resume for it.</p>").replace(
+    "</p>\n      <p>Prefer the version with a pulse? Talk to me for twenty minutes. It's free, and if I don't think you need my help I'll say so.</p>\n      <p class=\"madeby-also\">Looking for your next role? <a href=\"https://dibjobs.com/\">DIB Jobs</a> is my other free site. It finds defense sales, BD and capture jobs, keeps track of the ones you're chasing, and reverse-engineers a posting to rebuild your resume for it.</p>\n      <p class=\"madeby-also\">Books and podcasts I've gotten something from are on <a href=\"/stuff/\">Stuff I Like</a>.</p>").replace(
     '<a class="btn btn-primary" href="/work-with-mark/">Work with Mark</a><a href="/about/">About Mark</a>',
     '<a class="btn btn-primary" href="https://calendly.com/markflournoy/chat-with-mark?utm_source=quotabird&amp;utm_medium=home&amp;utm_content=real_mark" target="_blank" rel="noopener">Talk to Mark</a><a href="/about/">About Mark</a>')
 assert MADEBY_HOME.count('calendly') == 1 and 'version with a pulse' in MADEBY_HOME, 'home Made-by band'

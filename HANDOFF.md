@@ -946,3 +946,31 @@ Rule (`flowPlan` in the Market Check source): a column shows only if it says som
 - Home page (`home.src.html`): same split test decides whether the Offices column shows. No one-agency shift there.
 - Subcontract view is unchanged (Agencies, Primes, Subcontractors).
 - Tested on mock data only (`test/flow9.py`, five cases, 1280 and 390 wide). The 15% and 90% thresholds are guesses until seen on live searches.
+
+## 2026-12-05: Ask Mark on a market (Lambda 3.2.3)
+
+Problem: the report's "Ask Mark about this market" link sent the whole report text, cut at 2,400 characters mid-list, and Mark answered "go to Market Check and search AWS" to someone who had just come from it.
+- Site: `askBrief(d, subs)` in the Market Check source replaces `reportText()` for that link. Same facts, about 1,600 to 2,100 characters: size, top five holders (tagged reseller or sells direct), the five largest contracts ending within 18 months with buyer and date, top three reported subcontract lines. It tells Mark the search is already done.
+- Lambda: `MARKET_DATA` paragraph is added to the chat brief only when the message carries market figures (`hasMarket` in `markPrep`: one of USAspending / Market Check / active contracts / current end date / obligated, plus four or more dollar amounts). It says: don't send them to Market Check, pick one line from their data by name, dollars and date, say who to call, say what the data can't show. `markFinish` drops the Market Check button under that answer. `SITE_TOOLS` is unchanged (a test keeps it short).
+- Version 3.2.3 (README and tests updated). Not tested against the live model: there is no key here.
+
+## 2026-12-05: results page in the home page's format; report view retired; menu and page clean-up
+
+Results page (Market Check source), top to bottom: number, sentence, money flow, then question-and-answer sections (`qa()` helper, `.chan.step`: question left, answer card right, same shape as the home page's five answers):
+1. Who has the money? (`drawPays`, new: buyers at the level the chart starts on, each with who mostly holds its contracts; click narrows)
+2. Who holds the contract now? (`drawChannel`, was "Who holds the work")
+3. Who gets paid underneath? (`drawPrimes`, was "How the work flows down")
+4. When does it come up again? (`drawWhen`, new: next 18 months by federal quarter, then the next five to end; was the report's "next 18 months"; "Show all N ending" moved here from the lead sentence)
+5. What pressure is the incumbent under? (`drawSec`, was "What they tell their investors")
+6. Who do I call first? (`drawMoves`, was "First moves")
+Then the contract table.
+
+Report view retired: the dialog never opens. The old button is "Copy as text" (builds the report into the hidden dialog and copies `reportText()`; subcontract lines aren't in the copy because they load later). `?report=1` is ignored, `reportUrl()` no longer adds it. No Print button on the results page (Accounts still has its own). "Ask Mark about this market" is now on the page (`#v-ask`, `askBrief(d, $("primes"))`).
+Treemap toggle hidden and the chart forced to money flow (`vz.chart = "flow"`); the treemap code is still there. Subcontracts search left alone.
+
+Home page: "Read the report" is now "Open it in Market Check".
+Menu: Market Check removed from the Tools dropdown (it's the "Market" link in the top bar).
+/federal: kept separate from /federal-readiness (one is Mark's offer, the other is the tool); Market Check added to its free places to start.
+/stuff: linked from About (it had no links in). /shorts and the ten forwarding addresses left as they are.
+How-to page rewritten for the new sections. Lambda's description of Market Check updated (still 3.2.3).
+Tested on mock data only: test/page10.py, smoke11.py, flow9.py, mc8run.py, home7.py, acct.py.
