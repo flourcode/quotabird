@@ -1000,3 +1000,48 @@ Audience: jaded federal sales leaders. Short, plain, their words.
 - Five-contract labels in the copied text lost the nicknames (anchor, clock, pulse, second front).
 - First calls (`reportMoves`) rewritten: never tells you to call the maker or the company you searched; "Call <largest other holder>" with its dollars and agencies; "Biggest buyer: X, $. Its largest contract here is ..., find the program office behind it"; "Next to end: ..., find out whether it's an option year or a recompete"; "Newest award: ...".
 - Deks under each question shortened.
+
+## 2026-12-05: The Edition (/edition/, /edition/01/)
+
+A monthly read in five fixed sections: The Market, The Briefing, The Motion, Jobs worth a look, Ask Mark. Same site design (the `note` article template plus `.edition` rules at the end of site.css). No new palette, fonts or photos.
+- `EDITIONS` list and `_cover` sit just above the home page build in make-tools.py; the page bodies are in the "THE EDITION" block. To add one: append to `EDITIONS`, add its cover headline to `_cover`, write its body.
+- Edition 01, "How AWS gets sold to government", was drafted by Claude in the Ask Mark voice (lambda/quotabird-voice.mjs) using only the experiences in that brief and Mark's resume. **Mark has to read and edit it before it ships: it carries his byline.**
+- Its figures are from Mark's live AWS report of Dec 5, 2026 and are dated in the byline; the button opens the live chart.
+- The two jobs are real amazon.jobs postings (10442032, 10419268). The first showed an Apply button on Dec 5; the second could not be loaded from here, so check it's still open.
+- Linked from: top bar ("Edition"), the phone menu, the footer, and one line under "Where the AWS money goes" on the home page (`__EDITION__` in home.src.html).
+- Not built: the annual ranking, an archive beyond the one-item index, and anything telling Ask Mark the Edition exists.
+
+## 2026-12-14: slow USAspending load
+
+Mark reported about 3 seconds to load, with a high bounce rate.
+- Cause found in Market Check: `search()` asked for its pages one after another (long name pages 1 and 2, then acronym pages 1 and 2), so a product search waited on four round trips in a row. New `pages(mk, count, signal)` asks for them all at once and reads them in order; also used by the Accounts loader (3 pages) and the subcontract section (2 pages). Same rows, same totals (test/pages18.py compares old and new).
+- Home page already asked for its four at once. Its same-day copy moved from sessionStorage to localStorage (`qb-live4-AWS`), so a second visit the same day draws at once. USAspending updates overnight, so it's the same data.
+- Both pages now `preconnect` to api.usaspending.gov (added in `chrome()`).
+- With each USAspending answer delayed 0.7 s in the mock, Market Check went from 1.6 s to 1.1 s; live, where page 2 exists, the saving is about three round trips.
+- Not solved: a first-time home visitor still waits on USAspending's own response time. `speed-check.console.js` (QB_SPEED) measures it. If it's over about 2 s even asked at once, the only fix is a saved copy that refreshes on a schedule (needs somewhere to keep it, e.g. S3 behind the Lambda), which bends the "always live" rule. Not built; Mark to decide after the numbers.
+
+## 2026-12-14: no saved copies (Mark's rule, restated)
+
+"I always want live data not cached data." The same-day localStorage copy on the home page, added earlier today, is reverted to what it was before (sessionStorage, same tab only). That older same-tab copy is still there; Mark has been told and can have it removed. No server-side cache is to be built. Speed has to come from asking for less or drawing sooner.
+
+## 2026-12-15: the real cause of the slow load, measured live
+
+Mark ran the speed check on quotabird.com. One request to USAspending alone: 0.29 to 0.43 s. All four in sequence: 1.37 s. All four at the same moment, three runs: three answer in about 0.4 s and one (a different one each run) is held 25.7 s, 14.5 s, 13.0 s. USAspending holds one request out of a burst.
+- The home page has asked for its four at once since it was built, so this is what visitors were hitting. Yesterday's "ask for all pages at once" change to Market Check made that page worse, not better. Both are undone.
+- Market Check: every USAspending call goes through `api()`, which now takes a turn in `LINE` (one at a time) and uses `ask()`, which re-sends a request that hasn't answered in 2.5 s and takes whichever copy answers first. `pages()` is sequential again and stops when there is no next page. The 12-month figure is asked for after the chart's requests.
+- Home page: same `ask()` and the four requests in sequence.
+- **Never fire USAspending requests in parallel.** Comments at both sites say so.
+- Mock of the live behaviour (test/stall19.py): new build 1.1 s (Market Check) and 0.8 s (home); yesterday's build 13 s on both. With a single request stalled even though nothing else is in flight, the re-ask rescues it at about 3.4 s.
+- No data was removed and nothing is cached. `speed-check.console.js` is now version 2: it tests 1, 2, 3 and 4 at a time to see whether two at once is safe (would roughly halve the 1.4 s).
+- Not built: drawing the chart from the first answer and filling in (number would tick up once). Mark to choose.
+
+## 2026-12-15: second live timing run
+
+1, 2, 3 and 4 at a time, three rounds each. One at a time: typical 1.37 s for all four, single requests 0.23 to 0.6 s, with two slow ones (1.7 s, 4.7 s). Two at a time: 4 of 12 over 2 s, typical 4.1 s. Three: 3 of 12 over 2 s. Four: none over 2 s this run (0.9 to 1.8 s), against 13 to 25 s stalls in all three rounds an hour earlier. Reading: USAspending is erratic; requests sent together are usually slower each (about 1.5 s against 0.3 s alone) and any request can stall. One at a time has the best typical time, so it stays. The re-ask now fires at 1.2 s, not 2.5 s, since anything past that is already an outlier. The script's own verdict line ("4") is not to be trusted.
+
+## 2026-12-15: draw from the first answer, then fill in (Mark's choice)
+
+"I'm fine with the number changing after more data comes in."
+- Market Check `search()`: after page 1 of the main request, `show(false)` draws the chart, the answers and the table from those rows with "Still loading the smaller ones." beside the number (`staging` flag). When everything is in, `show(true)` draws once more. Two draws only, not one per page. While staging, the subcontract section and the 12-month figure aren't asked for, so they can't get ahead of the chart's own requests in `LINE`. Skipped when page 1 is the whole answer.
+- Home page: same. `m.partial` marks the first draw; the five answers redraw with the final rows. New analytics events `home_market_first_fast` / `_slow` (under or over 0.8 s to first draw); `home_market_live_fast` / `_slow` still mark the final one.
+- Mock with a 0.35 s first answer and 0.8 s later ones (test/stage20.py): chart up at 0.5 s, final at about 2.1 s. With the second request stalled (stall19.py one): chart at 0.5 to 0.6 s.

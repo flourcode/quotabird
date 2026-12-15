@@ -3,6 +3,7 @@
 <head>
 <link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin>
 <meta charset="utf-8">
+<link rel="preconnect" href="https://api.usaspending.gov" crossorigin>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Market Check: Who's Buying, and What's Ending?</title>
 <meta name="description" content="Search any federal market by keyword, agency, company or code. See who buys, who holds the work, what's ending by fiscal quarter, and whether your territory supports your number.">
@@ -28,7 +29,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FFFFFF">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0B1215">
-<link rel="stylesheet" href="/site.d00d0d0c.css">
+<link rel="stylesheet" href="/site.ef02c00c.css">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-BG9NR9GXQZ"></script>
 <script src="/analytics.a5a3ef9d.js" defer></script>
 <script src="/ux.e8451ef9.js" defer></script>
@@ -46,8 +47,9 @@
     <nav class="topnav" aria-label="Site">
       <a class="chip chip-ask" href="/ask-mark/">Ask Mark</a>
       <a class="toplink" href="/market/" aria-current="page">Market</a>
+      <a class="toplink" href="/edition/">Edition</a>
       <a class="toplink" href="/federal/">Federal GTM</a>
-      <details class="menu"><summary><span class="chip">Tools ▾</span></summary><div class="menu-list"><a class="menu-kit" href="/kits/"><span class="pill">Free</span>The Field Kits (PDF)</a><div class="menu-col"><div class="menu-g"><div class="menu-group">Your number</div><a href="/quota/">Quota Check</a><a href="/quota-case/">Quota Case</a><a href="/pipeline/">Pipeline Check</a><a href="/discount/">Discount Check</a></div><div class="menu-g"><div class="menu-group">Your pay</div><a href="/pay/">Pay Check</a><a href="/commission/">Commission Check</a><a href="/offer/">Offer Check</a></div></div><div class="menu-col"><div class="menu-g"><div class="menu-group">Your deal</div><a href="/deal/">Deal Check</a><a href="/meeting-prep/">Meeting Prep</a><a href="/account-plan/">Account Plan</a><a href="/commit/">Commit Check</a></div><div class="menu-g"><div class="menu-group">Your team</div><a href="/rep/">Rep Check</a><a href="/update-upward/">Update Upward</a><a href="/partner/">Partner Check</a></div></div><div class="menu-foot"><a href="/federal/">Federal GTM</a><a href="/tools/">All tools</a><a href="/notes/">Field Notes</a><a href="/about/">About</a><a href="/work-with-mark/">Work with Mark</a></div></div></details>
+      <details class="menu"><summary><span class="chip">Tools ▾</span></summary><div class="menu-list"><a class="menu-kit" href="/kits/"><span class="pill">Free</span>The Field Kits (PDF)</a><div class="menu-col"><div class="menu-g"><div class="menu-group">Your number</div><a href="/quota/">Quota Check</a><a href="/quota-case/">Quota Case</a><a href="/pipeline/">Pipeline Check</a><a href="/discount/">Discount Check</a></div><div class="menu-g"><div class="menu-group">Your pay</div><a href="/pay/">Pay Check</a><a href="/commission/">Commission Check</a><a href="/offer/">Offer Check</a></div></div><div class="menu-col"><div class="menu-g"><div class="menu-group">Your deal</div><a href="/deal/">Deal Check</a><a href="/meeting-prep/">Meeting Prep</a><a href="/account-plan/">Account Plan</a><a href="/commit/">Commit Check</a></div><div class="menu-g"><div class="menu-group">Your team</div><a href="/rep/">Rep Check</a><a href="/update-upward/">Update Upward</a><a href="/partner/">Partner Check</a></div></div><div class="menu-foot"><a href="/edition/">The Edition</a><a href="/federal/">Federal GTM</a><a href="/tools/">All tools</a><a href="/notes/">Field Notes</a><a href="/about/">About</a><a href="/work-with-mark/">Work with Mark</a></div></div></details>
       <a class="toplink" href="/about/">About</a>
     </nav>
   </header>
@@ -70,7 +72,7 @@
 </section>
 
 <footer class="sitefoot">
-  <p class="foot-nav"><a href="/ask-mark/">Ask Mark</a><a href="/market/">Market</a><a href="/market/how/">How to use Market Check</a><a href="/tools/">Tools</a><a href="/notes/">Field Notes</a><a href="/about/">About</a><a href="/federal/">Federal GTM</a><a href="/work-with-mark/">Work with Mark</a><a href="/privacy/">Privacy</a></p>
+  <p class="foot-nav"><a href="/ask-mark/">Ask Mark</a><a href="/market/">Market</a><a href="/market/how/">How to use Market Check</a><a href="/edition/">The Edition</a><a href="/tools/">Tools</a><a href="/notes/">Field Notes</a><a href="/about/">About</a><a href="/federal/">Federal GTM</a><a href="/work-with-mark/">Work with Mark</a><a href="/privacy/">Privacy</a></p>
   <a href="/">QuotaBird</a> is a pile of free sales tools. I built them because they helped me, and maybe they'll help you.
   <p class="foot-also">Also from Mark: <a href="https://dibjobs.com/">DIB Jobs</a>, a free job search, tracker and resume reverse-engineering tool for defense sales, BD and capture roles.</p>
   <p>Questions or security issues: <a href="mailto:mark@quotabird.com">mark@quotabird.com</a></p>
@@ -984,11 +986,36 @@ const place = loc => {
 const naicsText = v => !v ? "" : typeof v === "string" ? v : [v.code, sentence(v.description || "")].filter(Boolean).join(" ");
 
 /* ---------- API ---------- */
+/* Measured on the live site, Dec 15 2026: one request to USAspending answers in about 0.3 seconds. Four sent at the same moment: three answer in 0.4 seconds
+   and one, a different one each time, is held for 13 to 25 seconds. So requests go ONE AT A TIME (LINE), and one that hasn't answered in 1.2 seconds is
+   asked again alongside (ask): whichever copy answers first is used. Never fire these in parallel. */
+const LINE = {busy: false, wait: []}, HEDGE_MS = 1200;      // alone, a request answers in 0.2 to 0.6 seconds; past 1.2 it's one of the slow ones
+function turn(signal) {
+  return new Promise((res, rej) => { const go = () => { if (signal && signal.aborted) { rej(new DOMException("Aborted", "AbortError")); const n = LINE.wait.shift(); if (n) n(); else LINE.busy = false; return; } LINE.busy = true; res(); };
+    LINE.busy ? LINE.wait.push(go) : go(); });
+}
+function turnDone() { const n = LINE.wait.shift(); if (n) n(); else LINE.busy = false; }
+function ask(url, init, signal) {
+  return new Promise((resolve, reject) => {
+    const cs = []; let done = false, timer = 0, failed = 0;
+    const end = (fn, v) => { if (done) return; done = true; clearTimeout(timer); if (signal) signal.removeEventListener("abort", onAbort); fn(v); };
+    const onAbort = () => { cs.forEach(c => c.abort()); end(reject, new DOMException("Aborted", "AbortError")); };
+    const go = () => { const c = new AbortController(); cs.push(c);
+      fetch(url, {...init, signal: c.signal}).then(r => { if (done) return; cs.forEach(x => x !== c && x.abort()); end(resolve, r); },
+        e => { failed++; if (failed === cs.length && (cs.length === 2 || !timer)) end(reject, e); else if (cs.length === 1) { clearTimeout(timer); timer = 0; end(reject, e); } }); };
+    if (signal) { if (signal.aborted) return onAbort(); signal.addEventListener("abort", onAbort); }
+    go(); timer = setTimeout(() => { timer = 0; if (!done) go(); }, HEDGE_MS);
+  });
+}
 async function api(path, body, signal) {
+  await turn(signal);
+  try { return await apiNow(path, body, signal); } finally { turnDone(); }
+}
+async function apiNow(path, body, signal) {
   for (let attempt = 0; ; attempt++) {
-    const res = await fetch(API + path, body
-      ? {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body), signal}
-      : {signal});
+    const res = await ask(API + path, body
+      ? {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)}
+      : {}, signal);
     if ((res.status === 429 || res.status === 503) && attempt < 2) { await new Promise(r => setTimeout(r, (attempt + 1) * 800 + Math.random() * 400)); continue; }   // USAspending rate-limits bursts
     if (!res.ok) {
       let detail = "";
@@ -1185,6 +1212,13 @@ function showYear() {
     (yearNow > vizTotal && vizTotal > 0 ? " That's more than the figure above because it counts every match, and the chart shows only the largest active ones." : " The chart shows only the largest active ones."));
   n.hidden = false;
 }
+/* Pages are asked for in order, one at a time, stopping when there are no more (see LINE above for why they aren't asked for at once). */
+async function pages(mk, count, signal, onPage) {
+  const out = [];
+  for (let p = 1; p <= count; p++) { const d = await awardSearch(mk(p), signal); out.push(d); const more = !!(d.page_metadata && d.page_metadata.hasNext); if (onPage) onPage(d, p, more); if (!more) break; }
+  return out;
+}
+let staging = false;      // true while the chart is drawn from the first answer and the rest is still on its way
 async function search(append) {
   if (ctl) ctl.abort();
   ctl = new AbortController();
@@ -1193,8 +1227,8 @@ async function search(append) {
   if (!append) page = 1;
   render();
   if (!append) { loadCounts(signal); loadViz(signal); }
-  if (!append) { yearNow = null; $("v-year").hidden = true;
-    if (pooled && !K.sub) yearSpend(filters(true), signal).then(v => { if (signal.aborted) return; yearNow = v; showYear(); }).catch(() => {}); }
+  if (!append) { yearNow = null; $("v-year").hidden = true; }
+  const year = () => { if (!append && pooled && !K.sub) yearSpend(filters(true), signal).then(v => { if (signal.aborted) return; yearNow = v; showYear(); }).catch(() => {}); };      // asked after the chart's own requests, so it never delays them
   const body = p => ({
     filters: filters(true),
     fields: K.sub ? SUB_FIELDS : [...BASE_FIELDS, K.date, K.amount, ...K.extra],
@@ -1209,27 +1243,26 @@ async function search(append) {
       // The API can't filter on end date. Like fedhoo and fedmo, take the largest awards funded in the
       // past 12 months and keep the ones still running (or, for "ending in", the ones ending in the window).
       const today = iso(new Date()), lim = new Date(); lim.setMonth(lim.getMonth() + (+f.horizon || 12));
-      const until = iso(lim), pages = K.sub ? 1 : ending ? 3 : 2; let n = 0;
-      for (let p = 1; p <= pages; p++) {
-        const data = await awardSearch(body(p), signal);
-        const res = data.results || []; n += res.length; got.push(...res.map(r => normalize(r, kind)));
-        if (!(data.page_metadata && data.page_metadata.hasNext)) break;
-      }
-      if (q.acr.length && !K.sub) {             // acronyms get their own request, so junk can't crowd out the long-form matches, and only whole-word hits are kept
+      const until = iso(lim), count = K.sub ? 1 : ending ? 3 : 2; let n = 0;
+      const acrBody = p => { const b = body(p); b.filters = {...b.filters, keywords: q.acr}; if (!b.filters.naics_codes) b.filters.naics_codes = {require: ACR_NAICS}; return b; };
+      /* Draw from the first answer (the 100 largest, nearly all the dollars), then again once when everything is in. The number moves up a little the second time.
+         Mark chose this on Dec 15 2026: a chart in under half a second beats a number that never changes. */
+      const wantAcr = q.acr.length && !K.sub;
+      const show = final => { strictHidden = 0; const list = strict(got.filter(r => ending ? r.endDate && r.endDate >= today && r.endDate <= until : !r.endDate || r.endDate >= today));
+        scanned = n; vizRows = list; vizHidden = strictHidden; staging = !final; if (final) year(); drawViz();
+        if (!final) { rows = list; hasNext = false; loading = false; render(); loading = true; }
+        return list; };
+      await pages(body, count, signal, (data, p, more) => { const res = data.results || []; n += res.length; got.push(...res.map(r => normalize(r, kind)));
+        if (p === 1 && !append && (wantAcr || (more && count > 1)) && got.length) show(false); });
+      const acr = wantAcr ? await pages(acrBody, 2, signal) : [];
+      if (wantAcr) {             // acronyms get their own request, so junk can't crowd out the long-form matches, and only whole-word hits are kept
         // On its own the acronym request returned nothing usable: USAspending matches "AWS" to "award", and the 100 largest were all junk.
         // Limiting it to IT, hosting and software industry codes (unless the search names its own) lets the real ones through. Two pages.
         const have = new Set(got.map(r => r.id)), res = q.acr.map(wordRe);
-        for (let p = 1; p <= 2; p++) {
-          const b = body(p); b.filters = {...b.filters, keywords: q.acr}; if (!b.filters.naics_codes) b.filters.naics_codes = {require: ACR_NAICS};
-          const data = await awardSearch(b, signal);
+        for (const data of acr)
           for (const r of (data.results || []).map(r => normalize(r, kind))) if (!have.has(r.id) && res.some(re => re.test(hayOf(r)))) { have.add(r.id); got.push(r); }
-          if (!(data.page_metadata && data.page_metadata.hasNext)) break;
-        }
       }
-      scanned = n;
-      got = got.filter(r => ending ? r.endDate && r.endDate >= today && r.endDate <= until : !r.endDate || r.endDate >= today);
-      got = strict(got);
-      vizRows = got; vizHidden = strictHidden; drawViz();
+      got = show(true);
     } else {
       const data = await awardSearch(body(page), signal);
       got = strict((data.results || []).map(r => normalize(r, kind)));
@@ -1242,7 +1275,7 @@ async function search(append) {
     if (e.name === "AbortError") return;
     loading = false;
     if (append) { page--; render(); toast("Couldn't load more awards. Try again."); }
-    else { rows = []; hasNext = false; vizRows = []; drawViz(); render(e); }
+    else { staging = false; rows = []; hasNext = false; vizRows = []; drawViz(); render(e); }
   }
 }
 function sorted(list) {            // pooled modes sort in the browser: by amount, or by the date that matters (end date; subaward date)
@@ -1546,7 +1579,7 @@ function drawViz() {
   const K = KINDS[f.kind], sub = !!K.sub, labels = sub ? ["Agencies","Primes","Subcontractors"] : ["Agencies","Offices", CAN_END.includes(f.kind) ? "Contractors" : "Recipients"];
   const total = data.reduce((t, r) => t + r.amount, 0), ags = agg(data, 0), recs = agg(data, 2);
   for (const a of ags) if (!(a.name in hueOf)) hueOf[a.name] = hueN < 8 ? ++hueN : 0;
-  drawLead(data, total, sub); drawPays(data, total, sub); drawChannel(data, total, sub); drawPrimes(sub); drawWhen(data, total, sub); drawSec(data, sub); drawMoves(sub); drawAlso(data);
+  drawLead(data, total, sub); drawPays(data, total, sub); drawChannel(data, total, sub); if (staging) $("primes").hidden = true; else drawPrimes(sub); drawWhen(data, total, sub); drawSec(data, sub); drawMoves(sub); drawAlso(data);
   $("v-total").textContent = money(total); vizTotal = total; showYear();
   { const q = parseKw(), what = q.canon || f.kw.trim(), who = f.recipient ? nice(f.recipientName || f.recipient) : (q.notes.filter(n => n.startsWith("Company: ")).map(n => n.slice(9))[0] || "");
     const where = nice(f.bo || f.office || (q.agencies[0] && q.agencies[0].name) || (f.agency ? optText("f-agency", f.agency) : "")), at = where ? " at " + where.replace(/^Department of (the )?/, "") : "";
@@ -1554,6 +1587,7 @@ function drawViz() {
     const n = data.length, noun = n === 1 ? K.noun : K.label.toLowerCase();
     $("v-unit").textContent = "obligated to date on " + (sub ? "the " + n + " largest " + noun + " from the past 12 months" : f.mode === "market" ? "the " + n + " largest active " + noun : f.mode === "ending" ? n + " " + noun + " ending " + optText("f-horizon", f.horizon).replace("the next", "within") : (n >= 100 ? "the 100 largest " : n + " ") + noun) +
       ", across " + ags.length + (ags.length === 1 ? " agency and " : " agencies and ") + recs.length + " " + (recs.length === 1 ? labels[2].slice(0, -1) : labels[2]).toLowerCase() + ".";
+    if (staging) $("v-unit").textContent += " Still loading the smaller ones.";
     $("v-src").textContent = "Source: USAspending.gov, " + day(iso(new Date())) + ". quotabird.com"; }
   $("v-report").hidden = sub || data.length < 3;
   { const a = $("v-ask"), ok = typeof askMark === "function" && !sub && data.length >= 3; a.hidden = !ok; if (ok) { const d = reportData(); if (d) a.href = askMark(askBrief(d, $("primes"))); } }
@@ -1781,10 +1815,8 @@ async function scanTerritory() {
   let flt, tKeep; try { flt = filters(true); tKeep = strictKeep(parseKw()); } finally { f = keep; }
   try {
     const K = KINDS.contracts, got = [], today = iso(new Date()); let n = 0;
-    for (let p = 1; p <= 3; p++) {
-      const d = await awardSearch({filters: flt, fields: [...BASE_FIELDS, K.date, K.amount, ...K.extra], sort: K.amount, order:"desc", limit:100, page:p, subawards:false}, signal);
+    for (const d of await pages(p => ({filters: flt, fields: [...BASE_FIELDS, K.date, K.amount, ...K.extra], sort: K.amount, order:"desc", limit:100, page:p, subawards:false}), 3, signal)) {
       const res = d.results || []; n += res.length; got.push(...res.map(r => normalize(r, "contracts")).filter(r => !tKeep || tKeep(r)));
-      if (!(d.page_metadata && d.page_metadata.hasNext)) break;
     }
     const lim = new Date(); lim.setMonth(lim.getMonth() + 24);
     tRows = got.filter(r => r.endDate && r.endDate >= today && r.endDate <= iso(lim)).sort((a, b) => a.endDate.localeCompare(b.endDate));
@@ -2264,10 +2296,8 @@ async function drawPrimes(sub) {
   if (flt.agencies) flt.agencies = flt.agencies.map(a => ({...a, type:"awarding"}));
   const key = JSON.stringify(flt), run = ++primesRun;
   if (!primesMemo.has(key)) { box.hidden = true;
-    primesMemo.set(key, (async () => { const out = [];
-      for (let p = 1; p <= 2; p++) { const d = await awardSearch({filters: flt, fields: SUB_FIELDS, sort: "Sub-Award Amount", order: "desc", limit: 100, page: p, subawards: true});
-        out.push(...(d.results || [])); if (!(d.page_metadata && d.page_metadata.hasNext)) return {rows: out, more: false}; }
-      return {rows: out, more: true}; })().catch(() => null)); }
+    primesMemo.set(key, (async () => { const got = await pages(p => ({filters: flt, fields: SUB_FIELDS, sort: "Sub-Award Amount", order: "desc", limit: 100, page: p, subawards: true}), 2);
+      const last = got[got.length - 1]; return {rows: got.flatMap(d => d.results || []), more: got.length === 2 && !!(last.page_metadata && last.page_metadata.hasNext)}; })().catch(() => null)); }
   const got = await primesMemo.get(key); if (run !== primesRun) return;
   if (!got) { primesMemo.delete(key); box.hidden = true; return; }
   if (generic) { const pm = new Map(), names = new Set(), dup = new Set(); let tot = 0, cnt = 0;

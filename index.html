@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://api.usaspending.gov" crossorigin>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>QuotaBird: Ask the Hard Questions Before Your Boss Does</title>
 <meta name="description" content="Tell the AI version of Mark Flournoy what's going on with a deal, your pipeline, quota, comp or a partner, and get what he'd do next. Free calculators run the numbers.">
@@ -207,7 +208,7 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="site.d00d0d0c.css">
+<link rel="stylesheet" href="site.ef02c00c.css">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-BG9NR9GXQZ"></script>
 <script src="analytics.a5a3ef9d.js" defer></script>
 <script src="ask.e2270e60.js" defer></script>
@@ -220,8 +221,9 @@
     <nav class="topnav" aria-label="Site">
       <a class="chip chip-ask" href="/ask-mark/">Ask Mark</a>
       <a class="toplink" href="/market/">Market</a>
+      <a class="toplink" href="/edition/">Edition</a>
       <a class="toplink" href="/federal/">Federal GTM</a>
-      <details class="menu"><summary><span class="chip">Tools ▾</span></summary><div class="menu-list"><a class="menu-kit" href="/kits/"><span class="pill">Free</span>The Field Kits (PDF)</a><div class="menu-col"><div class="menu-g"><div class="menu-group">Your number</div><a href="/quota/">Quota Check</a><a href="/quota-case/">Quota Case</a><a href="/pipeline/">Pipeline Check</a><a href="/discount/">Discount Check</a></div><div class="menu-g"><div class="menu-group">Your pay</div><a href="/pay/">Pay Check</a><a href="/commission/">Commission Check</a><a href="/offer/">Offer Check</a></div></div><div class="menu-col"><div class="menu-g"><div class="menu-group">Your deal</div><a href="/deal/">Deal Check</a><a href="/meeting-prep/">Meeting Prep</a><a href="/account-plan/">Account Plan</a><a href="/commit/">Commit Check</a></div><div class="menu-g"><div class="menu-group">Your team</div><a href="/rep/">Rep Check</a><a href="/update-upward/">Update Upward</a><a href="/partner/">Partner Check</a></div></div><div class="menu-foot"><a href="/federal/">Federal GTM</a><a href="/tools/">All tools</a><a href="/notes/">Field Notes</a><a href="/about/">About</a><a href="/work-with-mark/">Work with Mark</a></div></div></details>
+      <details class="menu"><summary><span class="chip">Tools ▾</span></summary><div class="menu-list"><a class="menu-kit" href="/kits/"><span class="pill">Free</span>The Field Kits (PDF)</a><div class="menu-col"><div class="menu-g"><div class="menu-group">Your number</div><a href="/quota/">Quota Check</a><a href="/quota-case/">Quota Case</a><a href="/pipeline/">Pipeline Check</a><a href="/discount/">Discount Check</a></div><div class="menu-g"><div class="menu-group">Your pay</div><a href="/pay/">Pay Check</a><a href="/commission/">Commission Check</a><a href="/offer/">Offer Check</a></div></div><div class="menu-col"><div class="menu-g"><div class="menu-group">Your deal</div><a href="/deal/">Deal Check</a><a href="/meeting-prep/">Meeting Prep</a><a href="/account-plan/">Account Plan</a><a href="/commit/">Commit Check</a></div><div class="menu-g"><div class="menu-group">Your team</div><a href="/rep/">Rep Check</a><a href="/update-upward/">Update Upward</a><a href="/partner/">Partner Check</a></div></div><div class="menu-foot"><a href="/edition/">The Edition</a><a href="/federal/">Federal GTM</a><a href="/tools/">All tools</a><a href="/notes/">Field Notes</a><a href="/about/">About</a><a href="/work-with-mark/">Work with Mark</a></div></div></details>
       <a class="toplink" href="/about/">About</a>
     </nav>
   </header>
@@ -246,6 +248,7 @@
     </div>
     <section class="mh hero-flow" id="market" aria-labelledby="market-h">
       <h2 class="home-h" id="market-h">Where the AWS money goes</h2>
+      <p class="mh-ed"><a href="/edition/01/">Edition 01: Who really sells AWS to the government?</a></p>
       <div id="mh-body"></div>
       <p class="mh-note" id="mh-note"></p>
     </section>
@@ -254,7 +257,9 @@
     /* less between the hero and the market: no example questions on this page, and the section starts sooner */
     /* the fold: the question on the left, the money on the right; stacked on anything narrower */
     .hero2 { display:grid; gap:26px; }
-    .hero-flow .home-h { margin:0 0 12px; }
+    .hero-flow .home-h { margin:0 0 4px; }
+    .mh-ed { margin:0 0 12px; font-size:15px; color:var(--mut); }
+    .mh-ed a { color:inherit; text-decoration:underline; text-underline-offset:3px; }
     @media (min-width:1040px) {
       .wrap.wide.home { max-width:1320px !important; }
       .hero2 { grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); gap:44px; align-items:start; }
@@ -411,7 +416,7 @@
 </section>
 
 <footer class="sitefoot">
-  <p class="foot-nav"><a href="/ask-mark/">Ask Mark</a><a href="/market/">Market</a><a href="/market/how/">How to use Market Check</a><a href="/tools/">Tools</a><a href="/notes/">Field Notes</a><a href="/about/">About</a><a href="/federal/">Federal GTM</a><a href="/work-with-mark/">Work with Mark</a><a href="/privacy/">Privacy</a></p>
+  <p class="foot-nav"><a href="/ask-mark/">Ask Mark</a><a href="/market/">Market</a><a href="/market/how/">How to use Market Check</a><a href="/edition/">The Edition</a><a href="/tools/">Tools</a><a href="/notes/">Field Notes</a><a href="/about/">About</a><a href="/federal/">Federal GTM</a><a href="/work-with-mark/">Work with Mark</a><a href="/privacy/">Privacy</a></p>
   <a href="/">QuotaBird</a> is a pile of free sales tools. I built them because they helped me, and maybe they'll help you.
   <p class="foot-also">Also from Mark: <a href="https://dibjobs.com/">DIB Jobs</a>, a free job search, tracker and resume reverse-engineering tool for defense sales, BD and capture roles.</p>
   <p>Questions or security issues: <a href="mailto:mark@quotabird.com">mark@quotabird.com</a></p>
@@ -566,7 +571,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
       (exp.length ? money(expSum) + ' of it ends in the next 12 months. ' : '') + 'The top 3 vendors hold ' + top3pct + '%.\n\nThe three largest awards:\n' + top3 + '\n\nName the first move you would make on one of them, and what I should verify before I pursue it.' };
     big.textContent = money(total); sub.textContent = m.account ? m.name + ': ending in the next 12 months.' : 'Active federal ' + what + '.';
     open.textContent = m.account ? 'Open this account' : 'Open this market'; askBtn.textContent = m.account ? 'Ask Mark about this account' : 'Ask Mark about this market';
-    cap2.textContent = 'Obligated to date on the ' + rows.length + ' largest active contracts. USAspending.gov, ' + (m.live ? 'today' : day(m.asOf || SNAP.asOf).replace(/, \d{4}$/, '')) + '.';
+    cap2.textContent = 'Obligated to date on the ' + rows.length + ' largest active contracts. USAspending.gov, ' + (m.live ? 'today' : day(m.asOf || SNAP.asOf).replace(/, \d{4}$/, '')) + '.' + (m.partial ? ' Still loading the smaller ones.' : '');
         facts.replaceChildren(...(m.product ? [] : [
       m.year > 0 ? el('li', {}, money(m.year) + ' was obligated in the last 12 months across every matching contract, not only the largest.') : null,
       el('li', {}, m.account ? ags.length + (ags.length === 1 ? ' buyer, ' : ' buyers, ') + vendors.length + (vendors.length === 1 ? ' incumbent.' : ' incumbents.') : ags.length + ' agencies buy it, from ' + vendors.length + ' vendors.'),
@@ -595,23 +600,36 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
     try { const c = JSON.parse(sessionStorage.getItem(key) || 'null'); if (c && c.asOf === today && Array.isArray(c.rows) && c.rows.length) { Object.assign(m, c, { live: true }); m.trying = false; if (shown === m) show(m); tell({ rows: c.rows }); return; } } catch (e) {}
     const iso = (d) => d.toISOString().slice(0, 10), end = new Date(), start = new Date(); start.setFullYear(end.getFullYear() - 1);
     const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 25000), t0 = Date.now();
-    const page = (keywords, p, naics) => fetch('https://api.usaspending.gov/api/v2/search/spending_by_award/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl.signal,
+    /* Measured on the live site, Dec 15 2026: one request answers in about 0.3 seconds, but of four sent at the same moment one is held for 13 to 25 seconds.
+       So the four are asked for one after another, and any that hasn't answered in 1.2 seconds is asked again alongside: whichever copy answers first is used. Never in parallel. */
+    const ask = (url, init) => new Promise((resolve, reject) => { const cs = []; let done = false, timer = 0, failed = 0;
+      const end = (fn, v) => { if (done) return; done = true; clearTimeout(timer); fn(v); };
+      const go = () => { const c = new AbortController(); cs.push(c); ctl.signal.addEventListener('abort', () => c.abort());
+        fetch(url, Object.assign({}, init, { signal: c.signal })).then(r => { if (done) return; cs.forEach(x => x !== c && x.abort()); end(resolve, r); }, e => { failed++; if (failed === cs.length && (cs.length === 2 || ctl.signal.aborted)) end(reject, ctl.signal.aborted ? new DOMException('Aborted', 'AbortError') : e); else if (cs.length === 1) end(reject, e); }); };
+      go(); timer = setTimeout(() => { if (!done) go(); }, 1200); });
+    const page = (keywords, p, naics) => ask('https://api.usaspending.gov/api/v2/search/spending_by_award/', { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ filters: Object.assign({ time_period: [{ start_date: iso(start), end_date: iso(end) }], award_type_codes: ['A', 'B', 'C', 'D'], keywords }, naics ? { naics_codes: { require: naics } } : {}),
         fields: ['Award ID', 'Recipient Name', 'Awarding Agency', 'Awarding Sub Agency', 'Funding Agency', 'Funding Sub Agency', 'Description', 'Start Date', 'Award Amount', 'End Date', 'NAICS', 'generated_internal_id'], sort: 'Award Amount', order: 'desc', limit: 100, page: p, subawards: false }) })
       .then(r => { if (!r.ok) throw new Error('USAspending.gov answered with an error (' + r.status + ').'); return r.json(); });
     try {
       /* the acronym is asked for inside IT, hosting and software industry codes only: on its own, USAspending matches "AWS" to "award" and returns nothing but junk */
       const IT = ['5415', '5182', '5112', '5132', '5191', '3341'];
-      const [p1, p2, a1, a2] = await Promise.all([page(m.keywords, 1), page(m.keywords, 2).catch(() => ({ results: [] })), page(m.acr, 1, IT).catch(() => ({ results: [] })), page(m.acr, 2, IT).catch(() => ({ results: [] }))]);
-      const ac = { results: [...(a1.results || []), ...(a2.results || [])] };
-      const id = (r) => r.generated_internal_id || String(r.internal_id), all = [...(p1.results || []), ...(p2.results || [])], have = new Set(all.map(id)), res = m.acr.map(wordRe);
+      const none = { results: [] }, more = (d) => !!(d.page_metadata && d.page_metadata.hasNext);
+      const id = (r) => r.generated_internal_id || String(r.internal_id), res = m.acr.map(wordRe);
       const hay = (r) => [r['Description'] || '', r['Recipient Name'] || '', r['NAICS'] ? (r['NAICS'].code || '') + ' ' + (r['NAICS'].description || '') : ''].join(' ');
-      for (const r of ac.results || []) if (!have.has(id(r)) && res.some(re => re.test(hay(r)))) { have.add(id(r)); all.push(r); }
-      const rows = all.filter(r => r['Award Amount'] > 0 && (!r['End Date'] || String(r['End Date']).slice(0, 10) >= today)).map(r => { const paid = r['Funding Agency'] || '', top = paid || r['Awarding Agency'] || '', sub = paid ? r['Funding Sub Agency'] || '' : r['Awarding Sub Agency'] || '';      /* the agency that pays, as in Market Check; the signer only when no payer is on record */
+      const toRows = (all) => all.filter(r => r['Award Amount'] > 0 && (!r['End Date'] || String(r['End Date']).slice(0, 10) >= today)).map(r => { const paid = r['Funding Agency'] || '', top = paid || r['Awarding Agency'] || '', sub = paid ? r['Funding Sub Agency'] || '' : r['Awarding Sub Agency'] || '';      /* the agency that pays, as in Market Check; the signer only when no payer is on record */
         return [/defense/i.test(top) && sub ? sub : top, top, String(r['Recipient Name'] || '').toUpperCase().replace(/\s+&\s+/g, ' AND ').replace(SUFFIX, '').trim(), Math.round(r['Award Amount']), r['End Date'] ? String(r['End Date']).slice(0, 10) : '', sub || top]; });
+      /* Draw from the first answer (the 100 largest, nearly all the dollars), then once more when everything is in: the number moves up a little the second time. Mark chose this on Dec 15 2026. */
+      const p1 = await page(m.keywords, 1), first = toRows(p1.results || []);
+      if (first.length) { Object.assign(m, { rows: first, scanned: (p1.results || []).length, asOf: today, live: true, partial: true }); if (shown === m) show(m); tell({ rows: first, partial: true }); track('home_market_first_' + (Date.now() - t0 < 800 ? 'fast' : 'slow')); }
+      const p2 = more(p1) ? await page(m.keywords, 2).catch(() => none) : none;
+      const a1 = await page(m.acr, 1, IT).catch(() => none), a2 = more(a1) ? await page(m.acr, 2, IT).catch(() => none) : none;
+      const all = [...(p1.results || []), ...(p2.results || [])], have = new Set(all.map(id));
+      for (const r of [...(a1.results || []), ...(a2.results || [])]) if (!have.has(id(r)) && res.some(re => re.test(hay(r)))) { have.add(id(r)); all.push(r); }
+      const rows = toRows(all);
       if (!rows.length) throw new Error('USAspending.gov answered, but with no active contracts for this search.');
       const fresh = { rows, scanned: all.length, asOf: today };
-      Object.assign(m, fresh, { live: true });
+      Object.assign(m, fresh, { live: true, partial: false });
       try { sessionStorage.setItem(key, JSON.stringify(fresh)); } catch (e) {}
       track('home_market_live_' + (Date.now() - t0 < 1500 ? 'fast' : 'slow'));
       if (shown === m) show(m); tell({ rows });

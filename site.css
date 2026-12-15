@@ -1400,3 +1400,29 @@ details.fold-row > summary:hover .more-h { text-decoration:underline; text-under
   .print-brief .card:has(#askMarkBtn), .print-brief .card:has(#bookBtn) { display:none !important; }
   .print-brief .card, .print-brief .calc { break-inside:avoid; background:#fff !important; border:1px solid #ccc !important; box-shadow:none !important; }
 }
+
+/* The Edition (/edition/): a monthly read in fixed sections. Same type and colors as the rest of the site; the sections are the structure. */
+.edition { max-width:720px !important; }
+.edition .ed-by { display:flex; align-items:center; gap:10px; margin:18px 0 0; font-size:14px; line-height:1.4; color:var(--ink-2); }
+.edition .ed-by img { border-radius:50%; flex:none; }
+.edition .ed-toc { display:flex; flex-wrap:wrap; gap:6px 18px; margin:22px 0 0; padding:12px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); font-size:15px; font-weight:600; }
+.edition .ed-toc a { text-decoration:none; }
+.edition .ed-toc a:hover { text-decoration:underline; text-underline-offset:3px; }
+.edition .ed-sec { margin-top:44px; padding-top:28px; border-top:1px solid var(--line); scroll-margin-top:16px; }
+.edition .ed-toc + .ed-sec { border-top:0; padding-top:0; margin-top:36px; }
+.edition .ed-sec h2 { margin:8px 0 14px; font-size:32px; line-height:1.15; }
+.edition .ed-sec h3 { margin:28px 0 6px; font-size:20px; line-height:1.25; }
+.edition .ed-sec p.lede { margin-bottom:14px; }
+.edition .ed-cta { margin-top:22px; }
+.edition .ed-brief { margin:0; padding-left:1.3em; }
+.edition .ed-brief li { font-size:17px; line-height:1.6; margin:0 0 14px; padding-left:4px; }
+.edition .ed-job { margin:22px 0 0; padding:20px 22px; background:var(--card, var(--bg-2)); border-radius:16px; }
+.edition .ed-job h3 { margin:0 0 4px; }
+.edition .ed-job .ed-meta { margin:0 0 10px; font-size:14px; line-height:1.4; color:var(--ink-2); }
+.edition .ed-job p { margin:10px 0 0; }
+.edition .ed-job + .fine { margin-top:18px; }
+.edition .ed-end { margin-top:44px; padding-top:18px; border-top:1px solid var(--line); }
+.edition .ed-list { list-style:none; margin:28px 0 0; padding:0; }
+.edition .ed-list a { display:block; padding:20px 22px; background:var(--card, var(--bg-2)); border-radius:16px; text-decoration:none; }
+.edition .ed-list strong { display:block; margin-top:6px; font-size:24px; line-height:1.2; }
+@media (max-width:519px) { .edition .ed-sec h2 { font-size:26px; } .edition .ed-cta .btn { width:100%; justify-content:center; text-align:center; } }

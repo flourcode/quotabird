@@ -59,7 +59,7 @@ def menu(current):
     col = lambda gs: '<div class="menu-col">' + ''.join(f'<div class="menu-g"><div class="menu-group">{g}</div>{"".join(groups[g])}</div>' for g in gs) + '</div>'
     wide_html = ''
     # phones only (the desktop bar has Field Notes and About): Field Kits is already the top row, and Sales Math is on /tools/ and in the footer
-    foot = '<div class="menu-foot"><a href="/federal/">Federal GTM</a><a href="/tools/">All tools</a><a href="/notes/">Field Notes</a><a href="/about/">About</a><a href="/work-with-mark/">Work with Mark</a></div>'
+    foot = '<div class="menu-foot"><a href="/edition/">The Edition</a><a href="/federal/">Federal GTM</a><a href="/tools/">All tools</a><a href="/notes/">Field Notes</a><a href="/about/">About</a><a href="/work-with-mark/">Work with Mark</a></div>'
     kit = '<a class="menu-kit" href="/kits/"><span class="pill">Free</span>The Field Kits (PDF)</a>'
     return f'<details class="menu"><summary><span class="chip">Tools ▾</span></summary><div class="menu-list">{kit}{col(left)}{col(right)}{foot}</div></details>'
 
@@ -1024,7 +1024,11 @@ def _sec_table():
     co, rev, fye = const('SEC_CO'), const('SEC_REV') or {}, const('SEC_FYE') or {}
     if not co: return '[]'
     return json.dumps([[c, d, t, n, rev.get(c), (fye.get(c) or {}).get('month')] for c, d, t, n in co], separators=(',', ':')).replace('</', '<\\/')
-home = open('home.src.html').read().replace('__SEC__', _sec_table()).replace('__MARKET__', _market).replace('__NOTES__', home_notes()).replace('__NOTECOUNT__', str(len(NOTES))).replace('__BUILD__', BUILD).replace('<!--shorts-->', shorts_strip())
+# The Edition: one market a month (pages are built further down). The newest one is linked from the home page's market card.
+EDITIONS = [dict(no='01', month='December 2026', asof='December 5, 2026', title='How AWS gets sold to government',
+                 dek="One market a month: what the contracts say, how to work it, and who's hiring.")]
+_cover = {'01': 'Who really sells AWS to the government?'}
+home = open('home.src.html').read().replace('__SEC__', _sec_table()).replace('__EDITION__', f'<a href="/edition/{EDITIONS[-1]["no"]}/">Edition {EDITIONS[-1]["no"]}: {_cover[EDITIONS[-1]["no"]]}</a>').replace('__MARKET__', _market).replace('__NOTES__', home_notes()).replace('__NOTECOUNT__', str(len(NOTES))).replace('__BUILD__', BUILD).replace('<!--shorts-->', shorts_strip())
 open('index.html', 'w').write(home)
 # /tools/: every calculator and check, the shelves that used to be the home page (Ask Mark is the front door now)
 os.makedirs('tools', exist_ok=True)
@@ -2623,6 +2627,123 @@ assert '—' not in _how and '–' not in _how
 os.makedirs('how-quotas-get-built', exist_ok=True)
 open('how-quotas-get-built/index.html', 'w').write(_how)
 
+# ────────────────────────────── THE EDITION (/edition/, /edition/01/) ──────────────────────────────
+# One market a month, in fixed sections: The Market, The Briefing, The Motion, Jobs worth a look, Ask Mark.
+# The words are Mark's (first drafted in the Ask Mark voice from lambda/quotabird-voice.mjs; Mark edits before each one ships).
+# Figures in the text are dated; the chart they point to is live. To add an edition: append to EDITIONS and write its body below.
+_ed = EDITIONS[-1]
+_ED1 = note_head(f'Edition {_ed["no"]}: {_ed["title"]}', "Who really sells AWS to the government, what to bring to your first meeting with a prime, two AWS jobs with different scoreboards, and one question answered. From Mark Flournoy.", f'https://quotabird.com/edition/{_ed["no"]}/') + '''</head>
+<body>
+
+<div class="wrap">
+  <header class="appbar"></header>
+</div>
+<article class="note edition">
+  <span class="overline">Edition ''' + _ed['no'] + ', ' + _ed['month'] + '''</span>
+  <h1>''' + _ed['title'] + '''</h1>
+  <p class="dek">''' + _ed['dek'] + '''</p>
+  <p class="ed-by"><img src="/mark.jpg" alt="" width="36" height="36" loading="eager"> <span>By Mark Flournoy. Figures are from USAspending.gov as of ''' + _ed['asof'] + '''. The chart they come from is live.</span></p>
+  <nav class="ed-toc" aria-label="In this edition"><a href="#market">The Market</a><a href="#briefing">The Briefing</a><a href="#motion">The Motion</a><a href="#jobs">Jobs worth a look</a><a href="#ask">Ask Mark</a></nav>
+
+  <section class="ed-sec" id="market">
+    <span class="overline">The Market</span>
+    <h2>Who really sells AWS to the government?</h2>
+    <p class="lede">Mostly not Amazon. The biggest holder is a reseller most people outside this business have never heard of.</p>
+    <p>The 138 largest active federal contracts that name Amazon Web Services add up to $2.91 billion obligated to date. Four Points Technology holds $1.16 billion of it, 40%, on 17 contracts, mostly at Veterans Affairs and Social Security. Amazon holds $998 million directly, 34%, across 89 contracts, mostly Navy and Army. General Dynamics IT holds $593 million on a single contract at Health and Human Services. Those three are 94% of the money.</p>
+    <p>So if your plan says "partner with Amazon," look at who holds the paper first. At VA, Social Security and Homeland Security it's Four Points. At CMS it's GDIT, which also reported paying Amazon $125 million as a subcontractor over the past twelve months. That's the route to market. It was the same when I ran federal partner sales at Amazon: the customer picks the mission, and somebody else usually holds the contract it gets bought on.</p>
+    <h3>Three things the contracts won't tell you</h3>
+    <p><strong>They undercount.</strong> Most resale and marketplace buying never names the product on the award. The Army shows two contracts that name AWS, one for $185 million and one for $2.26 million. The Army buys more than that. It just doesn't say so in a place you can search.</p>
+    <p><strong>Obligated isn't annual.</strong> $2.91 billion is what's been committed on those contracts so far, over their whole life. The last twelve months were $1.13 billion. Size your year off the second number.</p>
+    <p><strong>An end date isn't a recompete.</strong> About $2.85 billion of this ends in the next 18 months. Some of that is an option year that will get picked up on schedule. Find out which before you tell your boss there's a window.</p>
+    <h3>What I'd do with it</h3>
+    <p>Pick the agency you care about and see whose name is on the contract. Call that company before you call the customer's CIO. Ask what they actually control: the vehicle, the registration or the relationship. Then you'll know whether you're selling with them or through them, and you won't have outsourced understanding the customer to either one.</p>
+    <p class="ed-cta"><a class="btn btn-primary" href="/market/?kw=AWS">Open the live AWS money flow</a></p>
+  </section>
+
+  <section class="ed-sec" id="briefing">
+    <span class="overline">The Briefing</span>
+    <h2>Five things in the AWS numbers</h2>
+    <ol class="ed-brief">
+      <li><strong>One contract is a fifth of the market.</strong> GDIT's $593 million at CMS is a single award. It covers more than one cloud, so don't read every dollar of it as AWS.</li>
+      <li><strong>Four Points is the first call at three agencies.</strong> VA $522 million, Social Security $235 million, Homeland Security $233 million. If you sell into any of them, start there.</li>
+      <li><strong>The Navy buys direct.</strong> $236 million from the Navy straight to Amazon, the largest direct line in the data.</li>
+      <li><strong>The newest award is small.</strong> December 1: $1.25 million to New Tech Solutions at the National Institutes of Health. Worth a look for who NIH used.</li>
+      <li><strong>There's a second tier.</strong> Strategic Communications ($42.1 million, Defense Health Agency and the FCC), Effectual ($33 million, Justice) and Koniag IT Systems ($32.2 million, Defense Health Agency). Smaller holders are usually easier to get a meeting with.</li>
+    </ol>
+  </section>
+
+  <section class="ed-sec" id="motion">
+    <span class="overline">The Motion</span>
+    <h2>What to bring to your first meeting with a prime</h2>
+    <p class="lede">Most first meetings with a prime go nowhere because the seller shows up with a product and a hope.</p>
+    <p>I sold Red Hat and then F5 through the big integrators, and later sat on the other side of those meetings at Amazon. The ones that went somewhere had three things.</p>
+    <p><strong>A named customer.</strong> Not "DoD." The office, the program and, if you have it, the contract they'd buy on. A capture lead can't do anything with a market. They can do something with a program they already support.</p>
+    <p><strong>The problem, in the customer's words.</strong> What's broken, who said so, and what happens if nobody fixes it. If you heard it from the customer, say that. If you're guessing, say that too. They'll find out either way.</p>
+    <p><strong>One ask.</strong> An introduction to the program manager. A place in the technical volume. A quote on their vehicle. Pick one, and make it something they can say yes to this month.</p>
+    <p>Then be ready for the question they're working out while you talk: does this help us win, keep or grow a contract? If you can't answer it, you're asking for a favor, and favors get done last.</p>
+    <p>Leave the corporate deck in the bag. Bring one page: the customer, the problem, the ask, and what you'll do next whether or not they help. And tell them who else you're talking to. They'd rather hear it from you than from the customer.</p>
+    <p class="ed-cta"><a class="btn btn-primary" href="''' + draft_link('ask-mark', "I have a first meeting with a prime coming up. Help me prep. The customer is: \nThe problem they have is: \nWhat I want the prime to do is: ") + '''">Prep my meeting</a></p>
+  </section>
+
+  <section class="ed-sec" id="jobs">
+    <span class="overline">Jobs worth a look</span>
+    <h2>Two AWS jobs, two different scoreboards</h2>
+    <p class="lede">Same company, same clearance, same base pay band on the posting: $142,800 to $193,200, plus stock and sales incentives. Very different jobs.</p>
+    <div class="ed-job">
+      <h3>Sr Account Executive, US Air Force</h3>
+      <p class="ed-meta">Amazon Web Services. Arlington or Herndon, VA, or Las Vegas, NV. Active Top Secret. Job 10442032.</p>
+      <p>This is the customer job. One account, and it's yours. The posting says "Own the number" and it means it: ten years of quota-carrying sales and seven selling directly to the Air Force. That second requirement isn't decoration. They want someone who already knows which programs have money.</p>
+      <p><strong>Take it if</strong> you like being the name on the forecast. <strong>Ask in the interview:</strong> how much of the number is already under contract, and how much do I have to go find?</p>
+      <p><a href="https://www.amazon.jobs/en/jobs/10442032/sr-account-executive-usaf" rel="noopener">See the posting</a> or <a href="/market/?kw=AWS&amp;office=Department+of+the+Air+Force&amp;officeTop=Department+of+Defense">see what the Air Force buys from AWS</a>.</p>
+    </div>
+    <div class="ed-job">
+      <h3>Senior Partner Account Manager, National Security and Defense</h3>
+      <p class="ed-meta">Amazon Web Services, Global Systems Integrator partners. Arlington or Herndon, VA, or Annapolis Junction, MD. Active Top Secret. Job 10419268.</p>
+      <p>This is the influence job. You carry a number too, but it gets delivered through one global integrator and alongside the account executives who own each customer. I led the federal partner team at Amazon. The job is won or lost on whether those account executives call you first or last.</p>
+      <p><strong>Take it if</strong> you're good at getting things done with no authority over anyone. <strong>Ask in the interview:</strong> which integrator, which of its contracts count toward my number, and how is credit shared with the account team?</p>
+      <p><a href="https://www.amazon.jobs/en/jobs/10419268/senior-partner-account-manager-us-natsec-and-defense-cleared-wwps-global-gsi-partners" rel="noopener">See the posting</a>.</p>
+    </div>
+    <p class="fine">Both were posted on amazon.jobs. I last looked on ''' + _ed['asof'] + '''. Postings close without notice, so a dead link means the job is gone. More defense sales, BD and capture jobs are on <a href="https://dibjobs.com/?utm_source=quotabird&amp;utm_medium=referral&amp;utm_campaign=edition" rel="noopener">DIB Jobs</a>.</p>
+  </section>
+
+  <section class="ed-sec" id="ask">
+    <span class="overline">Ask Mark</span>
+    <h2>"The customer likes our demo. The prime wants a teaming agreement. What do I do first?"</h2>
+    <p class="lede">Find out what the teaming agreement is for.</p>
+    <p>One that's tied to a specific bid, with your product named in the solution, is worth signing. One that just says you'll work together is a way for the prime to keep you from working with anyone else. Read whether it's exclusive, what it's exclusive to, and when it ends.</p>
+    <p>Before you sign, ask the prime two things. Which contract or bid is this for? And where does our product show up in it? If they can answer both, you have a partner. If they can't, you have a form.</p>
+    <p>Then go back to the customer. Liking the demo is nice. What did they do because of it? If the answer is nothing yet, the agreement isn't your problem. The deal is.</p>
+    <p>I'm not a lawyer. Have yours read the exclusivity and term language before anything gets signed.</p>
+    <p class="ed-cta"><a class="btn btn-primary" href="''' + draft_link('ask-mark', "A prime wants a teaming agreement. Here's my deal: ") + '''">Ask about my deal</a></p>
+  </section>
+
+  <p class="fine ed-end">The next edition is a different market. If there's one you want, <a href="mailto:mark@quotabird.com?subject=Next%20edition">tell me</a>.</p>
+</article>
+
+<section class="band" id="about"></section>
+
+''' + NOTE_TAIL
+os.makedirs(f'edition/{_ed["no"]}', exist_ok=True)
+open(f'edition/{_ed["no"]}/index.html', 'w').write(_ED1)
+
+_edx = note_head('The Edition', "One federal technology market a month: what the contracts say, how to work it, and who's hiring. From Mark Flournoy.", 'https://quotabird.com/edition/') + '''</head>
+<body>
+
+<div class="wrap">
+  <header class="appbar"></header>
+</div>
+<article class="note edition">
+  <span class="overline">The Edition</span>
+  <h1>How federal technology actually gets bought, sold and delivered.</h1>
+  <p class="dek">One market a month. The same five sections every time: The Market, The Briefing, The Motion, Jobs worth a look and Ask Mark.</p>
+  <ul class="ed-list">''' + ''.join(f'<li><a href="/edition/{e["no"]}/"><span class="overline">Edition {e["no"]}, {e["month"]}</span><strong>{e["title"]}</strong></a></li>' for e in reversed(EDITIONS)) + '''</ul>
+</article>
+
+<section class="band" id="about"></section>
+
+''' + NOTE_TAIL
+open('edition/index.html', 'w').write(_edx)
+
 # ────────────────────────────── QUOTA SHORTS PAGE (/shorts/) ──────────────────────────────
 _sh = note_head('Quota Shorts', 'Quota, pay and attainment in one-minute pieces: who hits quota, how quotas get built, what comp plans pay. Each one sourced, each one linked to the tool that does the math.', 'https://quotabird.com/shorts/') + '''</head>
 <body>
@@ -3217,8 +3338,9 @@ def header(path):
     <nav class="topnav" aria-label="Site">
       <a class="chip chip-ask{' current' if path.startswith('ask-mark/') else ''}" href="{ask}"{' aria-current="page"' if path.startswith('ask-mark/') else ''}>Ask Mark</a>
       <a class="toplink" href="/market/"{' aria-current="page"' if path.startswith('market/') else ''}>Market</a>
+      <a class="toplink" href="/edition/"{' aria-current="page"' if path.startswith('edition/') else ''}>Edition</a>
       <a class="toplink" href="/federal/"{' aria-current="page"' if path.startswith('federal/') else ''}>Federal GTM</a>
-      {menu(current_of(path) if not path.startswith(('notes/', 'math/', 'kit/', 'leader/', 'seller/', 'kits/', 'stuff/', 'how-quotas-get-built/', 'shorts/', 'quota-by-the-numbers/', 'methodology/', 'privacy/', 'work-with-mark/', 'federal/', 'ask-mark/', 'tools/')) else '/' + path.split('/')[0] + '/')}
+      {menu(current_of(path) if not path.startswith(('notes/', 'math/', 'kit/', 'leader/', 'seller/', 'kits/', 'stuff/', 'edition/', 'how-quotas-get-built/', 'shorts/', 'quota-by-the-numbers/', 'methodology/', 'privacy/', 'work-with-mark/', 'federal/', 'ask-mark/', 'tools/')) else '/' + path.split('/')[0] + '/')}
       <a class="toplink" href="/about/"{' aria-current="page"' if path.startswith('about/') else ''}>About</a>
     </nav>
   </header>'''
@@ -3227,8 +3349,11 @@ def chrome(path):
     # preload the one font every page uses, so headlines don't flash in a fallback face
     if 'rel="preload" href="/inter.woff2"' not in s:
         s = s.replace('<meta name="viewport"', '<link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin>\n<meta name="viewport"', 1)
+    # the two pages that ask USAspending open the connection while the page is still loading, so the first request doesn't wait on it
+    if path in ('index.html', 'market/index.html') and 'api.usaspending.gov" crossorigin' not in s:
+        s = s.replace('<meta name="viewport"', '<link rel="preconnect" href="https://api.usaspending.gov" crossorigin>\n<meta name="viewport"', 1)
     s = re.sub(r'<header class="appbar">.*?</header>', lambda m: header(path), s, count=1, flags=re.S)
-    nav = f'<p class="foot-nav"><a href="/ask-mark/">Ask Mark</a><a href="/market/">Market</a><a href="/market/how/">How to use Market Check</a><a href="/tools/">Tools</a><a href="/notes/">Field Notes</a><a href="/about/">About</a><a href="/federal/">Federal GTM</a><a href="/work-with-mark/">Work with Mark</a><a href="/privacy/">Privacy</a></p>'
+    nav = f'<p class="foot-nav"><a href="/ask-mark/">Ask Mark</a><a href="/market/">Market</a><a href="/market/how/">How to use Market Check</a><a href="/edition/">The Edition</a><a href="/tools/">Tools</a><a href="/notes/">Field Notes</a><a href="/about/">About</a><a href="/federal/">Federal GTM</a><a href="/work-with-mark/">Work with Mark</a><a href="/privacy/">Privacy</a></p>'
     s = re.sub(r'\s*<p class="foot-nav">.*?</p>', '', s, count=1, flags=re.S)          # the footer nav is regenerated every build, so every page matches
     s = s.replace('<footer class="sitefoot">', '<footer class="sitefoot">\n  ' + nav, 1)
     # one contact line in every footer, for questions and security issues
@@ -3250,7 +3375,7 @@ def chrome(path):
     open(path, 'w').write(s)
 exec(open('make-ask.py', encoding='utf-8').read())   # Ask Mark, the workflow pages, tools/*.js, lambda/quotabird-catalog.mjs
 PAGES = ['index.html', 'tools/index.html', 'pipeline/index.html', 'deal/index.html', 'market/index.html', 'market/how/index.html', 'about/index.html'] + [f'{t["slug"]}/index.html' for t in (REP,)] \
-        + [f'{c["slug"]}/index.html' for c in CALCS] + ['notes/index.html'] + [f'notes/{n["slug"]}/index.html' for n in NOTES] + ['math/index.html'] + [f'math/{p["slug"]}/index.html' for p in MATH] + ['kits/index.html', 'seller/index.html', 'kit/index.html', 'leader/index.html', 'stuff/index.html', 'how-quotas-get-built/index.html', 'shorts/index.html', 'quota-by-the-numbers/index.html', 'methodology/index.html', 'privacy/index.html', 'work-with-mark/index.html', 'federal/index.html'] + ASK_PAGES + ['404.html']
+        + [f'{c["slug"]}/index.html' for c in CALCS] + ['notes/index.html'] + [f'notes/{n["slug"]}/index.html' for n in NOTES] + ['math/index.html'] + [f'math/{p["slug"]}/index.html' for p in MATH] + ['kits/index.html', 'seller/index.html', 'kit/index.html', 'leader/index.html', 'stuff/index.html', 'how-quotas-get-built/index.html', 'shorts/index.html', 'edition/index.html'] + [f'edition/{e["no"]}/index.html' for e in EDITIONS] + ['quota-by-the-numbers/index.html', 'methodology/index.html', 'privacy/index.html', 'work-with-mark/index.html', 'federal/index.html'] + ASK_PAGES + ['404.html']
 for _p in PAGES:
     chrome(_p)
 print('chrome', len(PAGES))
