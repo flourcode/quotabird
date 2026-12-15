@@ -1049,3 +1049,7 @@ Mark ran the speed check on quotabird.com. One request to USAspending alone: 0.2
 ## 2026-12-15: LinkedIn preview card opened the wrong page
 
 Sharing /market/?kw=Zscaler%2C+Crowdstrike on LinkedIn gave a card that opened the bare /market/ page (which showed the visitor's last search, AWS for Mark). Cause: the page's `og:url` and `rel="canonical"` both named /market/, and link previews send the card to that address. Fix in port.py: `og:url` removed; the canonical is added by a one-line script, which search engines run and link previews don't. The card's title and picture are still the generic Market Check ones: a static page can't make them per search. LinkedIn keeps a preview for about a week per exact address, so an already-posted link keeps its old card.
+
+## 2026-12-15: share links with their own preview, removed
+
+Mark decided against it the same day: too much to set up and keep running (a Lambda route plus an Amplify rewrite). The commit is reverted; the Lambda is back to 3.2.3 with five files. A shared search link opens the right search and shows the generic Market Check card, and that is enough. Don't rebuild this unless he asks.
