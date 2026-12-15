@@ -248,7 +248,12 @@
     </div>
     <section class="mh hero-flow" id="market" aria-labelledby="market-h">
       <h2 class="home-h" id="market-h">Where the AWS money goes</h2>
-      <p class="mh-ed"><a href="/edition/01/">Edition 01: Who really sells AWS to the government?</a></p>
+      <!-- The market search sits on the chart it changes: questions go in the box on the left, products go here. -->
+      <form class="mh-form" id="mh-form" action="/market/" method="get">
+        <input id="mh-q" name="kw" type="search" enterkeyhint="search" placeholder="What do you sell?" aria-label="Search a product, a company or an agency" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button class="mh-go" type="submit">Follow the money</button>
+      </form>
+      <p class="mh-ed"><span>Showing AWS. Search yours.</span> <a href="/edition/01/">Edition 01: Who really sells AWS to the government?</a></p>
       <div id="mh-body"></div>
       <p class="mh-note" id="mh-note"></p>
     </section>
@@ -257,8 +262,9 @@
     /* less between the hero and the market: no example questions on this page, and the section starts sooner */
     /* the fold: the question on the left, the money on the right; stacked on anything narrower */
     .hero2 { display:grid; gap:26px; }
-    .hero-flow .home-h { margin:0 0 4px; }
-    .mh-ed { margin:0 0 12px; font-size:15px; color:var(--mut); }
+    .hero-flow .home-h { margin:0 0 10px; }
+    .hero-flow { min-width:0; } .hero-flow .mh-form { margin:0 0 8px; }
+    .mh-ed { display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 16px; margin:0 2px 12px; font-size:15px; color:var(--mut); }
     .mh-ed a { color:inherit; text-decoration:underline; text-underline-offset:3px; }
     @media (min-width:1040px) {
       .wrap.wide.home { max-width:1320px !important; }
@@ -356,7 +362,7 @@
     .mh-btn { display:inline-flex; align-items:center; min-height:44px; padding:0 16px; border:0; border-radius:999px; background:var(--seg); color:var(--ink); font:600 15px/1 var(--font); text-decoration:none; cursor:pointer; }
     .mh-how { align-self:center; margin-left:6px; color:var(--ink); font-weight:600; font-size:15px; text-decoration:underline; text-underline-offset:3px; }
     .mh-form { display:flex; gap:8px; margin-top:16px; }
-    .mh-form input { flex:1; min-width:0; height:50px; padding:0 16px; font:500 18px/1 var(--font); color:var(--ink); background:var(--card); border:1.5px solid transparent; border-radius:var(--r-md,12px); outline:none; }
+    .mh-form input { flex:1 1 0; width:0; min-width:0; height:50px; padding:0 16px; font:500 18px/1 var(--font); color:var(--ink); background:var(--card); border:1.5px solid transparent; border-radius:var(--r-md,12px); outline:none; }
     .mh-form input:focus { border-color:var(--ink); }
     .mh-go { height:50px; padding:0 20px; border:0; border-radius:999px; background:var(--btn); color:var(--on-btn); font:600 16px/1 var(--font); cursor:pointer; white-space:nowrap; }
     .mh-note { margin:10px 2px 0; font-size:14px; color:var(--mut); }
@@ -369,10 +375,6 @@
           <h2 class="home-h p5-h" id="five-h">One product, five answers.</h2>
           <p class="p5-dek">What you'd want to know before the meeting, shown here for AWS. Search what you sell and Market Check gives you the same five.</p>
         </div>
-        <form class="mh-form" id="mh-form" action="/market/" method="get">
-          <input id="mh-q" name="kw" type="search" enterkeyhint="search" placeholder="What do you sell?" aria-label="A product, a company or an agency" autocomplete="off" autocapitalize="off" spellcheck="false">
-          <button class="mh-go" type="submit">Follow the money</button>
-        </form>
       </div>
       <p class="mh-try">Or try: <a href="/market/?kw=ServiceNow">ServiceNow</a> <a href="/market/?kw=Zscaler">Zscaler</a> <a href="/market/?kw=Splunk">Splunk</a> <a href="/market/?kw=CrowdStrike">CrowdStrike</a></p>
       <div id="p5-body"></div>
@@ -492,7 +494,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
   const today = new Date().toISOString().slice(0, 10), y = new Date(); y.setFullYear(y.getFullYear() + 1); const cut = y.toISOString().slice(0, 10);
   const tree = el('div', { class: 'mh-tree' }), big = el('p', { class: 'mh-big' }), sub = el('p', { class: 'mh-sub' }), facts = el('ul', { class: 'mh-facts' });
   const cap2 = el('p', { class: 'mh-cap' });
-  const open = el('a', { class: 'mh-btn' }, 'Open this market'), askBtn = el('button', { class: 'mh-btn', type: 'button' }, 'Ask Mark about this market');
+  const open = el('a', { class: 'mh-how' }, 'Open this market'), askBtn = el('button', { class: 'mh-btn', type: 'button' }, 'Ask Mark about this market');
   let cur = null, shown = null;
   /* Follow the money: who pays (left) to who gets paid (right). Bands are drawn to scale; every block gets a label, so the smallest are padded to a readable height. */
   const VSHORT = { 'general dynamics information technology': 'GDIT', 'science applications international': 'SAIC', 'international business machines': 'IBM', 'accenture federal services': 'Accenture Federal', 'four points technology': 'Four Points', 'carahsoft technology': 'Carahsoft', 'booz allen hamilton': 'Booz Allen', 'amazon web services': 'AWS', 'deloitte consulting': 'Deloitte', 'leidos': 'Leidos', 'caci': 'CACI', 'northrop grumman systems': 'Northrop Grumman', 'lockheed martin': 'Lockheed Martin', 'peraton': 'Peraton', 'microsoft': 'Microsoft' };
@@ -588,7 +590,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
     return b; })) : null;
   body.append(el('div', { class: 'mh-card', style: '--mhc0:#9AA6A0;--mhc1:#257de0;--mhc2:#f47230;--mhc3:#00b894;--mhc4:#f2a600;--mhc5:#ee7fac;--mhc6:#008a17;--mhc7:#6a4ce2;--mhc8:#ec4647' },
     el('div', { class: 'mh-top' }, big, tabs), sub, cap2, tree,
-    facts, el('div', { class: 'mh-acts' }, open, askBtn, el('a', { class: 'mh-how', href: '/market/how/' }, 'How to use it'))));
+    facts, el('div', { class: 'mh-acts' }, askBtn, open, el('a', { class: 'mh-how', href: '/market/how/' }, 'How to use it'))));
   show(MARKETS[0]);
   /* The built-in snapshot draws at once. Then the tab on screen asks USAspending.gov for today's figures and redraws; other tabs do the same when opened.
      If the request fails or is slow, the snapshot stays. A refreshed market is kept for the visit so going back and forth doesn't ask again. */

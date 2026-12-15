@@ -1053,3 +1053,7 @@ Sharing /market/?kw=Zscaler%2C+Crowdstrike on LinkedIn gave a card that opened t
 ## 2026-12-15: share links with their own preview, removed
 
 Mark decided against it the same day: too much to set up and keep running (a Lambda route plus an Amplify rewrite). The commit is reverted; the Lambda is back to 3.2.3 with five files. A shared search link opens the right search and shows the generic Market Check card, and that is enough. Don't rebuild this unless he asks.
+
+## 2026-12-15: market search on the home page's chart card
+
+The "What do you sell? / Follow the money" search moved from the five-answers section to the top of the chart card, under "Where the AWS money goes", with "Showing AWS. Search yours." beneath it (the Edition link shares that line). "Open this market" is now a text link after "Ask Mark about this market". Reason: people didn't know the old button led to a search, and some would type a product into the Ask Mark box. The headline and the Ask Mark box didn't move. The field has `width:0; flex:1 1 0` and `.hero-flow` has `min-width:0`, or the phone layout scrolls sideways.
