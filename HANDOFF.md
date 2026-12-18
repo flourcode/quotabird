@@ -1129,3 +1129,10 @@ Tests: test/ctl26.py (control view, holder click, VA likely route, an agency wit
 - This is the one part of Market Check that is not a live call. It is a nightly file; the section shows the rebuild date and says an
   authorization isn't a purchase. A department's list is the union of its bureaus' records. Agency names are matched by `fcAgency()`.
 - Depends on FedCatalog's `quotabird_file()` in its `src/build.py`. Test: `test/fc28.py` (uses a real generated file, mock spending data).
+
+## Dec 18, 2026: Ask Mark link under the home search
+
+- One line under the home search box: "Deal stuck, quota just landed, boss on your back? Ask Mark". It scrolls to the chat (`#ask`) further down
+  the home page and puts the cursor in the question box (event `home_ask_jump`). Test: `test/ask29.py`.
+- For the record: the home chat and `/ask-mark/` are the same chat. Both load `ask.js`, post to the same Lambda, and send the same request with
+  no page name, so the Lambda's instructions are identical. Only the job pages (Meeting Prep and the like) send a page name.

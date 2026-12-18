@@ -213,6 +213,7 @@
         <button class="mh-go" type="submit">Follow the money</button>
       </div>
     </form>
+    <p class="mh-ask">Deal stuck, quota just landed, boss on your back? <a href="#ask" id="mh-ask">Ask Mark</a></p>
     <div class="mh-obs" id="mh-obs" hidden></div>
     </div>
     <section class="mh hero-flow" id="market" aria-labelledby="market-h">
@@ -234,6 +235,9 @@
     .hero-find .mh-form { display:block; margin:0; }
     .hero-find .mh-form label { display:block; margin:0 0 6px; font-size:15px; font-weight:600; }
     .hero-find .mh-row { display:flex; gap:8px; }
+    .mh-ask { margin:14px 0 0; font-size:16px; line-height:1.45; color:var(--ink-2, inherit); }
+    .mh-ask a { font-weight:650; color:var(--ink); text-decoration:underline; text-underline-offset:3px; white-space:nowrap; }
+    #ask { scroll-margin-top:16px; }
     .mh-obs { margin:26px 0 0; padding-top:20px; border-top:1px solid var(--line); }
     .mh-obs h2 { margin:0 0 8px; font-size:20px; line-height:1.25; }
     .mh-obs ul { list-style:none; margin:0; padding:0; }
@@ -415,6 +419,12 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
   const day = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : ''; };
   const askMark = (words, ev) => { const t = document.getElementById('askText'); if (!t) { location.href = '/ask-mark/#draft=' + encodeURIComponent(words); return; }
     t.value = words; t.dispatchEvent(new Event('input', { bubbles: true })); t.scrollIntoView({ behavior: 'smooth', block: 'center' }); t.focus({ preventScroll: true }); track(ev); };
+  document.getElementById('mh-ask').addEventListener('click', (e) => {        // jump to the chat and put the cursor in it
+    const sec = document.getElementById('ask'), box = document.getElementById('askText'); if (!sec || !box) return;
+    e.preventDefault(); track('home_ask_jump');
+    sec.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    box.focus({ preventScroll: true });
+  });
   document.getElementById('mh-form').addEventListener('submit', (e) => { if (!document.getElementById('mh-q').value.trim()) { e.preventDefault(); location.href = '/market/'; } track('home_market_search'); });
 
   /* Someone who has saved accounts gets one quiet line about them. The example below always loads: a stray tap on "Save" must never replace it. */
