@@ -1155,3 +1155,10 @@ Tests: test/ctl26.py (control view, holder click, VA likely route, an agency wit
 - `card-market.jpg` now draws the page's own agency-to-office-to-contractor chart for the AWS search, with proportions taken from a real
   search on Dec 17, 2026 and no dollar figures. The numbers are the `L1` and `L2` lists in `make-card.py`; redraw with
   `python3 make-card.py market` if the big holders change.
+
+## Dec 18, 2026: Ask Mark field back at the top of the home page
+
+- Users asked where the Ask Mark field went. The hero now has two fields: the market search ("Follow the money") and, under it, "Or ask Mark a
+  question" with a blue "Ask Mark" button like the search one (`#mh-askf`). Typing a question and pressing Enter hands it to the chat lower on the page
+  (`#askText`, `#askForm`), sends it, and scrolls there so the answer is in view (event `home_ask_top`). Empty, it just jumps to the chat.
+- This replaces the one-line "Ask Mark" link added on Dec 17. The full chat section is unchanged. Test: `test/ask30.py`.
