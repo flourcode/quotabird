@@ -658,10 +658,10 @@ export const CATALOG = [
  },
  {
   "slug": "market",
-  "name": "Market Check",
+  "name": "Follow the Money",
   "kind": "market",
-  "question": "Who's buying, and what's ending?",
+  "question": "Who pays, and who holds the contract?",
   "url": "/market/",
-  "desc": "Searches federal contract awards from USAspending.gov by product, company or agency. Shows which agencies and offices are buying, which companies hold the contracts, what was obligated in the last 12 months, and which contracts reach their end date soon. A seller can save an account, star target awards and copy a brief for a QBR."
+  "desc": "Searches federal contract awards from USAspending.gov by product, company or agency. Shows which agencies and offices are buying, which companies hold the contracts, what was obligated in the last 12 months, whether a VAR, the incumbent prime or the maker holds the money at each agency, and where FedRAMP records show a cloud product is authorized. A seller can save an account, star target awards and copy a brief for a QBR."
  }
 ];

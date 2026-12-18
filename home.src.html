@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>QuotaBird: Follow the Federal Money</title>
+<title>QuotaBird: Follow the Money</title>
 <meta name="description" content="See which agency funds the work, who holds the contract, and how an agency buys what you sell. Live federal contract data from USAspending.gov, plus Ask Mark and free sales calculators.">
 <link rel="canonical" href="https://quotabird.com/">
 <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://quotabird.com/">
-<meta property="og:title" content="QuotaBird: Follow the Federal Money">
+<meta property="og:title" content="QuotaBird: Follow the Money">
 <meta property="og:description" content="See which agency funds the work, who holds the contract, and how an agency buys what you sell. Live federal contract data from USAspending.gov, plus Ask Mark and free sales calculators.">
 <meta property="og:site_name" content="QuotaBird">
 <meta property="og:image" content="https://quotabird.com/card-market.jpg">
@@ -20,7 +20,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Who is buying what you sell? Live federal contract data.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="QuotaBird: Follow the Federal Money">
+<meta name="twitter:title" content="QuotaBird: Follow the Money">
 <meta name="twitter:description" content="See which agency funds the work, who holds the contract, and how an agency buys what you sell. Live federal contract data from USAspending.gov, plus Ask Mark and free sales calculators.">
 <meta name="twitter:image" content="https://quotabird.com/card-market.jpg">
 <meta name="twitter:image:alt" content="Manage up before you're managed out. A seller asks the AI version of Mark what they can pull forward.">
@@ -204,7 +204,7 @@
    <div class="hero2">
     <div class="hero-find">
     <!-- Follow the Money is the front door (Mark, Dec 17 2026). Ask Mark sits below the market experience and stays in the menu. -->
-    <h1>Follow the federal money.</h1>
+    <h1>Follow the money.</h1>
     <p class="dek">See who funds the work, who holds the contract, and how an agency buys what you sell.</p>
     <form class="mh-form" id="mh-form" action="/market/" method="get">
       <label for="mh-q">Search a product, company, or agency</label>
@@ -356,7 +356,7 @@
       <div class="p5-top">
         <div>
           <h2 class="home-h p5-h" id="five-h">One product, five answers.</h2>
-          <p class="p5-dek">What you'd want to know before the meeting, shown here for AWS. Search what you sell and Market Check gives you the same five.</p>
+          <p class="p5-dek">What you'd want to know before the meeting, shown here for AWS. Search what you sell and Follow the Money gives you the same five.</p>
         </div>
       </div>
       <p class="mh-try">Or try: <a href="/market/?kw=ServiceNow">ServiceNow</a> <a href="/market/?kw=Zscaler">Zscaler</a> <a href="/market/?kw=Splunk">Splunk</a> <a href="/market/?kw=CrowdStrike">CrowdStrike</a></p>
@@ -406,8 +406,8 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
 </script>
 <script>
 /* The federal market on the home page. First visit: an example market saved into the page at build time
-   (market-snapshot.json, so nothing is fetched). After someone saves a territory in Market Check: their own
-   territory, from the summary Market Check keeps in this browser. Searching goes to /market/. */
+   (market-snapshot.json, so nothing is fetched). After someone saves a territory in Follow the Money: their own
+   territory, from the summary Follow the Money keeps in this browser. Searching goes to /market/. */
 (() => {
   'use strict';
   const SNAP = __MARKET__;
@@ -436,7 +436,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
     const strip = el('p', { class: 'mh-mine' }, el('span', {}, accts.length === 1 ? 'Your account:' : 'Your accounts:'), ...links.values(),
       accts.length > 3 ? el('a', { href: '/market/?view=territory' }, 'and ' + (accts.length - 3) + ' more') : null);
     body.before(strip);
-    (async () => {                               /* new awards since each was last opened: the comparison Market Check makes, against the snapshot it keeps in this browser */
+    (async () => {                               /* new awards since each was last opened: the comparison Follow the Money makes, against the snapshot it keeps in this browser */
       const iso = (d) => d.toISOString().slice(0, 10), since = new Date(); since.setDate(since.getDate() - 90); let any = 0;
       for (const a of shown.filter(x => x.flt)) {
         let snap = null; try { snap = JSON.parse(localStorage.getItem('fs.snap.' + a.id) || 'null'); } catch (e) {}
@@ -457,7 +457,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
     ask: "Here's one of my federal accounts: " + sum.name + '. ' + money(sum.sum) + ' in contracts ends in the next 12 months across ' + sum.n + (sum.n === 1 ? ' contract and ' : ' contracts and ') + sum.offices + (sum.offices === 1 ? ' buying organization.' : ' buying organizations.') + (sum.quota ? ' My quota is ' + money(sum.quota) + '.' : '') +
       (Array.isArray(sum.top) && sum.top.length ? '\n\nThe awards I am looking at:\n' + sum.top.map((x, i) => (i + 1) + '. ' + x.v + ', ' + money(x.a) + ', ' + x.o + (x.e ? ', current end date ' + day(x.e) : '') + (x.step ? '. My next step: ' + x.step : '') + '. https://www.usaspending.gov/award/' + encodeURIComponent(x.id)).join('\n') + '\n\nName the first move you would make on one of them, and what I should verify before I pursue it.' : ' What would you do first?') } : null;
   /* The whole page follows one product. The chart at the top and the five answers below draw from the same single request. */
-  /* Exactly the search Market Check runs when someone types AWS (its rules, from fedmo and fedhoo): look for the long name, two pages of the
+  /* Exactly the search Follow the Money runs when someone types AWS (its rules, from fedmo and fedhoo): look for the long name, two pages of the
      largest; ask for the acronym separately and keep only the hits where it stands as a whole word, so junk can't crowd out the real ones. */
   const WALK = { product: true, label: 'AWS', kw: 'AWS', what: 'Amazon Web Services', keywords: ['amazon web services'], acr: ['AWS'] };
   const tell = (detail) => { window.QB_WALK = detail; document.dispatchEvent(new CustomEvent('qb-walk', { detail })); };      /* the five answers listen for this */
@@ -514,7 +514,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
       const end = c === last, vendor = lv[c] === 2, room = roomOf(c);
       const href = o.other || cur.plain ? link : vendor ? '/market/?company=' + encodeURIComponent(cap(o.name)) : link + (o.top && o.top !== o.name ? '&office=' + encodeURIComponent(o.name) + '&officeTop=' + encodeURIComponent(o.top) : '&agency=' + encodeURIComponent(o.name));
       const two = o.h >= 34, cy = o.y + o.h / 2, tx = end ? o.x - 6 : o.x + nw + 6, anchor = end ? 'end' : 'start', amt = money(o.v);
-      const a = sv('a', { href, 'aria-label': cap(o.name) + ', ' + amt + '. Open in Market Check.' },
+      const a = sv('a', { href, 'aria-label': cap(o.name) + ', ' + amt + '. Open in Follow the Money.' },
         sv('rect', { class: 'hit', x: end ? o.x - room : o.x, y: o.y - 3, width: nw + room, height: o.h + 6, rx: 4, fill: 'transparent' }),
         sv('rect', { x: o.x, y: o.y, width: nw, height: o.h, rx: 3, fill: o.c < 0 ? 'var(--ink)' : 'var(--mhc' + o.c + ')' }),
         two ? sv('text', { x: tx, y: cy - 2, 'text-anchor': anchor, 'font-style': o.other ? 'italic' : null }, fit(o, vendor, room))
@@ -543,7 +543,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
     const ags = group(0), vendors = group(2), exp = rows.filter(r => r[4] && r[4] >= today && r[4] <= cut), expSum = exp.reduce((t, r) => t + r[3], 0);
     const top3 = [...rows].sort((a, b) => b[3] - a[3]).slice(0, 3).map((r, i) => (i + 1) + '. ' + cap(r[0]) + ', held by ' + cap(r[2]) + ', ' + money(r[3]) + (r[4] ? ', current end date ' + day(r[4]) : '')).join('\n');
     const top3pct = Math.round(vendors.slice(0, 3).reduce((t, o) => t + o.v, 0) / total * 100);
-    /* Market Check's rule: the office column shows only when it splits the buyers. One office per agency would repeat the column to its left. */
+    /* Follow the Money's rule: the office column shows only when it splits the buyers. One office per agency would repeat the column to its left. */
     const splits = (() => { const g = new Map(); for (const r of rows) { const k = r[0] || 'Not reported', c = r[5] || k; const o = g.get(k) || { t: 0, by: {} }; o.t += r[3]; o.by[c] = (o.by[c] || 0) + r[3]; g.set(k, o); }
       let v = 0; for (const o of g.values()) if (Math.max(...Object.values(o.by)) < o.t * .9) v += o.t; return v / (total || 1) >= .15; })();
     cur = { m, rows, total, left: ags, mid: splits ? group(5) : null, right: vendors, heads: { 0: m.account ? 'Buyers' : 'Agencies', 5: 'Offices', 2: m.account ? 'Incumbents' : 'Contractors' }, link, plain: !!m.account, ask: m.account ? m.ask : "Here are the federal " + what + ': ' + money(total) + ' in active contracts across ' + ags.length + ' agencies and ' + vendors.length + ' vendors. ' +
@@ -557,7 +557,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
       exp.length && !m.account ? el('li', {}, money(expSum) + ' of it ends in the next 12 months. Some will be extended, some recompeted.') : null,
       vendors.length > 3 ? el('li', {}, 'The top 3 vendors hold ' + top3pct + '%. ' + cap(vendors[0].name) + ' leads with ' + money(vendors[0].v) + '.') : null].filter(Boolean)));
     open.href = link;
-    document.getElementById('mh-note').textContent = m.account ? 'Your account as of your last visit to Market Check on ' + day(m.asOf) + '. Saved in this browser only. Amounts are obligated to date on each contract.' : 'Live from USAspending.gov today: the largest active ' + what + '. This page and your searches ask it directly.';
+    document.getElementById('mh-note').textContent = m.account ? 'Your account as of your last visit to Follow the Money on ' + day(m.asOf) + '. Saved in this browser only. Amounts are obligated to date on each contract.' : 'Live from USAspending.gov today: the largest active ' + what + '. This page and your searches ask it directly.';
     draw();
   };
   askBtn.addEventListener('click', () => { if (cur) askMark(cur.ask, 'home_market_ask'); });
@@ -596,7 +596,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
       const none = { results: [] }, more = (d) => !!(d.page_metadata && d.page_metadata.hasNext);
       const id = (r) => r.generated_internal_id || String(r.internal_id), res = m.acr.map(wordRe);
       const hay = (r) => [r['Description'] || '', r['Recipient Name'] || '', r['NAICS'] ? (r['NAICS'].code || '') + ' ' + (r['NAICS'].description || '') : ''].join(' ');
-      const toRows = (all) => all.filter(r => r['Award Amount'] > 0 && (!r['End Date'] || String(r['End Date']).slice(0, 10) >= today)).map(r => { const paid = r['Funding Agency'] || '', top = paid || r['Awarding Agency'] || '', sub = paid ? r['Funding Sub Agency'] || '' : r['Awarding Sub Agency'] || '';      /* the agency that pays, as in Market Check; the signer only when no payer is on record */
+      const toRows = (all) => all.filter(r => r['Award Amount'] > 0 && (!r['End Date'] || String(r['End Date']).slice(0, 10) >= today)).map(r => { const paid = r['Funding Agency'] || '', top = paid || r['Awarding Agency'] || '', sub = paid ? r['Funding Sub Agency'] || '' : r['Awarding Sub Agency'] || '';      /* the agency that pays, as in Follow the Money; the signer only when no payer is on record */
         return [/defense/i.test(top) && sub ? sub : top, top, String(r['Recipient Name'] || '').toUpperCase().replace(/\s+&\s+/g, ' AND ').replace(SUFFIX, '').trim(), Math.round(r['Award Amount']), r['End Date'] ? String(r['End Date']).slice(0, 10) : '', sub || top]; });
       /* Draw from the first answer (the 100 largest, nearly all the dollars), then once more when everything is in: the number moves up a little the second time. Mark chose this on Dec 15 2026. */
       const p1 = await page(m.keywords, 1), first = toRows(p1.results || []);
@@ -622,14 +622,14 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
 </script>
 <script>
 /* One product, five answers: the five things a seller wants before a meeting, shown for one product (AWS).
-   Always live, and never a search of its own: it draws from the rows the chart at the top fetched (Market Check's own AWS search).
-   It is a demonstration, not a second search engine: typing a product goes to Market Check, which answers the same five for anything. */
+   Always live, and never a search of its own: it draws from the rows the chart at the top fetched (Follow the Money's own AWS search).
+   It is a demonstration, not a second search engine: typing a product goes to Follow the Money, which answers the same five for anything. */
 (() => {
   'use strict';
   const box = document.getElementById('p5-body'); if (!box) return;
-  const SEC = __SEC__;                             /* [SEC number, name, ticker, names in award data, [revenue, % on a year earlier, q|y, period end] or null, fiscal year end month or null]: the same table Market Check uses, copied in at build time */
+  const SEC = __SEC__;                             /* [SEC number, name, ticker, names in award data, [revenue, % on a year earlier, q|y, period end] or null, fiscal year end month or null]: the same table Follow the Money uses, copied in at build time */
   const WALK = { name: 'AWS', term: 'Amazon Web Services', kw: 'AWS', maker: 'amazon' };
-  const RESELLER = __RESELLER__;                   /* Market Check's own list of resellers, copied in at build time */
+  const RESELLER = __RESELLER__;                   /* Follow the Money's own list of resellers, copied in at build time */
   const track = (n) => { if (typeof window.qbTrack === 'function') window.qbTrack(n); else (window.qbTrackQ = window.qbTrackQ || []).push(n); };
   const el = (tag, attrs, ...kids) => { const n = document.createElement(tag); for (const k in attrs || {}) { if (attrs[k] != null) n.setAttribute(k, attrs[k]); } n.append(...kids.flat().filter(x => x != null)); return n; };
   const money = (n) => { const a = Math.abs(n), t = (v, d) => d ? v.toFixed(d).replace(/\.?0+$/, '') : v.toFixed(0);
@@ -639,7 +639,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
   const SMALL = new Set(['AND', 'OF', 'FOR', 'THE']), PLAIN = new Set(['WEB', 'ONE', 'NEW', 'RED', 'SKY', 'LAB', 'AIR', 'SEA', 'BAY', 'BIG', 'TOP', 'KEY', 'BY']);
   const cap = (s) => String(s).replace(/\b[A-Z][A-Z'&.]+\b/g, (w, at) => SMALL.has(w) ? (at ? w.toLowerCase() : w[0] + w.slice(1).toLowerCase()) : w.length <= 3 && !PLAIN.has(w) ? w : w[0] + w.slice(1).toLowerCase());
   const short = (n) => cap(n).replace(/^Department of (the )?/, '');
-  /* the public company behind a name, or null: exact, or a known name followed only by plain corporate words (the rule Market Check uses) */
+  /* the public company behind a name, or null: exact, or a known name followed only by plain corporate words (the rule Follow the Money uses) */
   const BY = new Map(); for (const c of SEC) for (const n of c[3]) BY.set(n, c);
   const GENERIC = new Set('federal government gov public sector services service solutions technologies technology systems system software usa us north america americas international global enterprise enterprises group usg nss information mission integrated business network networks holdings industries company'.split(' '));
   const secOf = (name) => { const raw = String(name || '').toLowerCase().replace(/at&t/g, 'att').replace(/\./g, '').replace(/&/g, ' and ').replace(/[,()]/g, ' ').replace(/\s-\s/g, ' ').replace(/\s+/g, ' ').trim();
@@ -652,7 +652,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
   const out = (href, text, ev, cls) => { const a = el('a', { href, target: '_blank', rel: 'noopener', class: cls }, text); a.addEventListener('click', () => track(ev)); return a; };
   const step = (q, why, ...kids) => el('div', { class: 'p5-step' }, el('div', { class: 'p5-q' }, el('h3', {}, q), el('p', {}, why)), el('div', { class: 'p5-a' }, ...kids));
   const group = (rows, i) => { const g = new Map(); for (const r of rows) { const k = r[i] || 'Not reported', o = g.get(k) || { name: k, v: 0, n: 0, top: r[1] }; o.v += r[3]; o.n++; g.set(k, o); } return [...g.values()].sort((a, b) => b.v - a.v); };
-  /* Army, Navy and the like sit under the Department of Defense: Market Check narrows to them as an office inside it, not as a department of their own */
+  /* Army, Navy and the like sit under the Department of Defense: Follow the Money narrows to them as an office inside it, not as a department of their own */
   const buyer = (o) => mk + (o.top && o.top !== o.name ? '&office=' + encodeURIComponent(o.name) + '&officeTop=' + encodeURIComponent(o.top) : '&agency=' + encodeURIComponent(o.name));
   const li = (name) => { const co = '"' + name.replace(/ (USG|Enterprises|Government Services|Marketing|Holdings)$/i, '') + '"', add = name.toLowerCase().includes(WALK.term.toLowerCase()) ? '' : ' "' + WALK.term + '"';
     return [out('https://www.linkedin.com/search/results/people/?keywords=' + encodeURIComponent(co + add), 'People', 'home_five_people', 'p5-pill'), out('https://www.linkedin.com/jobs/search/?keywords=' + encodeURIComponent(co + add), 'Jobs', 'home_five_jobs', 'p5-pill')]; };
@@ -694,7 +694,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
     box.replaceChildren(
       step('Who has the money?', 'The agencies spending on ' + WALK.name + ': ' + money(total) + ' across ' + rows.length + ' contracts still running that mention ' + WALK.term + '.',
         ags.slice(0, 6).map(o => el('div', { class: 'p5-row bars' }, el('a', { class: 'n', href: buyer(o) }, short(o.name)), bar(o, ags[0].v), el('span', { class: 'v' }, money(o.v)))),
-        ags.length > 6 ? more(mk, 'All ' + ags.length + ' agencies in Market Check') : null),
+        ags.length > 6 ? more(mk, 'All ' + ags.length + ' agencies in Follow the Money') : null),
       step('Who holds the contract now?', 'Most of it reaches the government through someone else’s contract. These companies hold the most.',
         vendors.slice(0, 5).map(o => el('div', { class: 'p5-row bars' }, el('a', { class: 'n', href: '/market/?company=' + encodeURIComponent(cap(o.name)) }, cap(o.name)), bar(o, vendors[0].v), el('span', { class: 'v' }, money(o.v))))),
       cos.length ? step('What pressure is the incumbent under?', 'Public companies tell their investors what they won’t tell you: revenue, direction and the filings behind them.', cos.slice(0, 3).map(coEl)) : null,
@@ -702,13 +702,13 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
         vendors.filter(o => !cap(o.name).toLowerCase().includes(WALK.term.toLowerCase())).slice(0, 3).map(o => el('div', { class: 'p5-row call' }, el('span', { class: 'n' }, cap(o.name)), ...li(cap(o.name))))),
       step('When does it come up again?', ending.length ? money(endSum) + ' ends in the next 18 months. Each one is a recompete, a renewal or an opening.' : 'Contracts reaching their current end date in the next 18 months.',
         ending.length ? ending.slice(0, 5).map(r => el('div', { class: 'p5-row end' }, el('span', { class: 'd' }, day(r[4])), el('span', { class: 'n' }, short(r[0])), el('span', { class: 'w' }, cap(r[2])), el('span', { class: 'v' }, money(r[3])))) : el('div', { class: 'p5-row' }, 'None of the largest contracts end in the next 18 months.'),
-        ending.length > 5 ? more(mk + '&mode=ending&horizon=18', 'All ' + ending.length + ' in Market Check') : null),
-      el('div', { class: 'p5-end' }, el('div', {}, el('h3', {}, 'Now what do you do with it?'), el('p', {}, 'See all of it in Market Check, down to each contract, or ask what I’d do first.')),
-        el('div', { class: 'acts' }, el('a', { class: 'go', href: mk }, 'Open it in Market Check'), ask)),
-      el('p', { class: 'p5-cap' }, 'The ' + rows.length + ' largest active contracts that mention ' + WALK.term + ', obligated to date. USAspending.gov, today. It’s the same search Market Check runs for ' + WALK.name + '.'));
+        ending.length > 5 ? more(mk + '&mode=ending&horizon=18', 'All ' + ending.length + ' in Follow the Money') : null),
+      el('div', { class: 'p5-end' }, el('div', {}, el('h3', {}, 'Now what do you do with it?'), el('p', {}, 'See all of it in Follow the Money, down to each contract, or ask what I’d do first.')),
+        el('div', { class: 'acts' }, el('a', { class: 'go', href: mk }, 'Open it in Follow the Money'), ask)),
+      el('p', { class: 'p5-cap' }, 'The ' + rows.length + ' largest active contracts that mention ' + WALK.term + ', obligated to date. USAspending.gov, today. It’s the same search Follow the Money runs for ' + WALK.name + '.'));
     track('home_five_shown_' + (live ? 'live' : 'saved'));
   }
-  function fail(why) { box.replaceChildren(el('p', { class: 'p5-wait' }, (why || 'USAspending.gov didn’t answer just now.') + ' ', el('a', { href: mk }, 'See ' + WALK.name + ' in Market Check'), '.')); track('home_five_failed'); }
+  function fail(why) { box.replaceChildren(el('p', { class: 'p5-wait' }, (why || 'USAspending.gov didn’t answer just now.') + ' ', el('a', { href: mk }, 'See ' + WALK.name + ' in Follow the Money'), '.')); track('home_five_failed'); }
 
   const waiting = () => box.replaceChildren(el('p', { class: 'p5-wait' }, 'Asking USAspending.gov about ' + WALK.name + '\u2026'));
   const on = (d) => { if (!d) return; if (d.rows) render({ rows: d.rows }, true); else if (d.failed) fail(d.why); else waiting(); };

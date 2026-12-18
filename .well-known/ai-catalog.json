@@ -129,10 +129,10 @@
     },
     {
       "identifier": "urn:air:quotabird.com:tools:market-check",
-      "displayName": "Market Check",
+      "displayName": "Follow the Money",
       "type": "text/html",
       "url": "https://quotabird.com/market/",
-      "description": "Market Check: search any federal market by keyword, agency, company or code and see who buys, who holds the work and what ends by fiscal quarter, from live USAspending.gov data. Save a territory to check whether the spend supports your number. Searches go to USAspending.gov.",
+      "description": "Follow the Money: search a product, company or agency and see who funds the work, who holds the contract and whether a VAR or the incumbent has it, from live USAspending.gov data. Save a territory to check whether the spend supports your number. Searches go to USAspending.gov.",
       "tags": [
         "your-number",
         "sales",
@@ -140,7 +140,7 @@
         "no-login"
       ],
       "capabilities": [
-        "MarketCheck"
+        "FollowtheMoney"
       ],
       "representativeQueries": [
         "who holds this federal contract",

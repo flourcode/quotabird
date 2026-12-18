@@ -15,7 +15,7 @@ let n = 0; const t = async (name, fn) => { await fn(); n++; console.log('ok', na
 
 await t('health check', async () => {
   const r = await NEW.bufferedHandler({ headers: {}, requestContext: { http: { method: 'GET' } } }); const b = JSON.parse(r.body);
-  assert.equal(b.service, 'quotabird'); assert.equal(b.version, '3.2.3'); assert.ok(b.catalog); assert.equal(b.stream, false); assert.equal(b.model, 'gemini-3.5-flash-lite');
+  assert.equal(b.service, 'quotabird'); assert.equal(b.version, '3.2.4'); assert.ok(b.catalog); assert.equal(b.stream, false); assert.equal(b.model, 'gemini-3.5-flash-lite');
 });
 await t('origin not allowed is refused', async () => {
   const r = await NEW.bufferedHandler({ headers: { origin: 'https://evil.example' }, requestContext: { http: { method: 'POST', sourceIp: '9.9.9.9' } }, body: '{"kind":"qb_route","text":"hello there"}' });
@@ -236,23 +236,23 @@ await t("the chat brief is short, in Mark's words, and the same for every questi
   await call({ kind: 'qb_mark', messages: [{ role: 'user', text: 'My partner at a federal SI never brings deals.' }] }); assert.equal(calls.at(-1).body.systemInstruction.parts[0].text, one);
 });
 console.log(`\n${n} lambda tests passed`);
-await t('ask mark: knows Market Check and opens it on what they asked about', async () => {
+await t('ask mark: knows Follow the Money and opens it on what they asked about', async () => {
   const q = (await import('../lambda/quotabird.mjs'))._qbInternal;
-  assert.ok(/Market Check/.test(q.CHAT_BRIEF) && !/built QuotaBird and Govhoo/.test(q.CHAT_BRIEF));
+  assert.ok(/Follow the Money/.test(q.CHAT_BRIEF) && !/built QuotaBird and Govhoo/.test(q.CHAT_BRIEF));
   assert.ok(!/^market \|/m.test(q.ROUTE_SYSTEM()), 'the router only picks calculators, checks and workflows');
-  reply = { reply: 'Start in Market Check.', tool: 'market', search: 'Zscaler <b>', followups: [] };
+  reply = { reply: 'Start in Follow the Money.', tool: 'market', search: 'Zscaler <b>', followups: [] };
   const r = await call({ kind: 'qb_mark', messages: [{ role: 'user', text: 'How do I find out who is actually spending on Zscaler right now?' }] });
   assert.equal(r.body.tool.slug, 'market'); assert.equal(r.body.tool.url, '/market/?kw=Zscaler%20b'); assert.equal(r.body.tool.cta, 'Look it up');
-  reply = { reply: 'Start in Market Check.', tool: 'market', search: 'Splunk', agency: 'Army', followups: [] };
+  reply = { reply: 'Start in Follow the Money.', tool: 'market', search: 'Splunk', agency: 'Army', followups: [] };
   const rA = await call({ kind: 'qb_mark', messages: [{ role: 'user', text: 'I sell Splunk and just got the Army. Where do I start?' }] });
-  assert.equal(rA.body.tool.url, '/market/?kw=Splunk%20AND%20Army'); assert.equal(rA.body.tool.name, 'Market Check: Splunk at Army');
-  reply = { reply: 'Start in Market Check.', tool: 'market', search: '', agency: 'DISA', followups: [] };
+  assert.equal(rA.body.tool.url, '/market/?kw=Splunk%20AND%20Army'); assert.equal(rA.body.tool.name, 'Follow the Money: Splunk at Army');
+  reply = { reply: 'Start in Follow the Money.', tool: 'market', search: '', agency: 'DISA', followups: [] };
   const rB = await call({ kind: 'qb_mark', messages: [{ role: 'user', text: 'What is up for recompete at DISA?' }] }); assert.equal(rB.body.tool.url, '/market/?kw=DISA');
   const sys = calls.at(-1).body.systemInstruction.parts[0].text;
   assert.ok(/Commission Check/.test(sys) && /Deal Check/.test(sys) && /Never work out what a comp plan/.test(sys) && !/Meeting Prep \(/.test(sys), 'the chat knows the tools by name');
-  reply = { reply: 'Start in Market Check.', tool: 'market', search: '', followups: [] };
+  reply = { reply: 'Start in Follow the Money.', tool: 'market', search: '', followups: [] };
   const r2 = await call({ kind: 'qb_mark', messages: [{ role: 'user', text: 'How do I find out who is actually spending right now?' }] });
-  assert.equal(r2.body.tool.url, '/market/'); assert.equal(r2.body.tool.name, 'Market Check');
+  assert.equal(r2.body.tool.url, '/market/'); assert.equal(r2.body.tool.name, 'Follow the Money');
   reply = { reply: 'Run it.', tool: 'deal', search: 'Zscaler', followups: [] };
   const r3 = await call({ kind: 'qb_mark', messages: [{ role: 'user', text: 'Is this deal real?' }] }); assert.equal(r3.body.tool.url, '/deal/'); assert.equal(r3.body.tool.cta, 'Five questions');
 });

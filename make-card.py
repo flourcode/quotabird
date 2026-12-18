@@ -193,52 +193,61 @@ if arg in ASKCARDS:
     save(im, A['out']); sys.exit(0)
 
 # Market Check: the same white page and chunky headline, with a treemap where the other cards carry a result.
-# The blocks are sized from market-snapshot.json (cloud, by department). No dollar figures: they'd be stale by the time the link is shared.
+# Follow the Money: the pitch on the left, and on the right the page's own chart: agency to office to contractor, for the AWS search.
+# The proportions are from a real search (Dec 17, 2026) so the shape is true to what a visitor will see. No dollar figures: they'd be stale
+# by the time the link is opened. Redraw from a fresh search if the big holders change.
 if arg == 'market':
-    import json
     W, H, M = 1200, 630, 64
     im = Image.new('RGB', (W, H), WHITE); d = ImageDraw.Draw(im); brand(im, d, M, M - 6)
-    LW = 560; y = 150
-    d.text((M, y), 'MARKET CHECK', font=font(700, 22), fill=MUT); y += 44
-    lines = ["Who's buying", 'what you sell?']; s = 84
+    LW = 500; y = 176
+    lines = ['Follow the', 'money.']; s = 92
     while s > 44 and max(d.textlength(l, font=font(900, s)) for l in lines) > LW: s -= 2
     for l in lines: d.text((M - 3, y), l, font=font(900, s), fill=INK); y += int(s * 1.02)
-    ty = y + 18; df = font(500, 26)
-    for tl in wrap(d, 'Type a product, a partner or an agency. Live federal contract data.', df, LW)[:3]: d.text((M, ty), tl, font=df, fill=MUT); ty += 34
+    ty = y + 22; df = font(500, 26)
+    for tl in wrap(d, 'See who funds the work, who holds the contract, and how an agency buys what you sell.', df, LW)[:4]: d.text((M, ty), tl, font=df, fill=MUT); ty += 34
     d.text((M, H - M - 28), 'quotabird.com/market', font=font(700, 28), fill=INK)
-    SHORT = {'Department of Health and Human Services': 'HHS', 'Department of Veterans Affairs': 'VA', 'Department of Commerce': 'Commerce', 'Department of Defense': 'Defense', 'Department of Agriculture': 'USDA',
-             'Department of the Treasury': 'Treasury', 'General Services Administration': 'GSA', 'Department of State': 'State', 'National Aeronautics and Space Administration': 'NASA', 'Department of Energy': 'Energy',
-             'Department of Homeland Security': 'DHS', 'Department of Labor': 'Labor', 'Department of Justice': 'Justice', 'Department of the Interior': 'Interior', 'Social Security Administration': 'SSA'}
-    rows = next(m for m in json.load(open('market-snapshot.json'))['markets'] if m['label'] == 'Cloud')['rows']
-    tot = {}
-    for r in rows: tot[r[1]] = tot.get(r[1], 0) + r[3]
-    items = sorted(tot.items(), key=lambda kv: -kv[1]); top = items[:9]; top.append(('Other', sum(v for _, v in items[9:])))
-    box = (W - M - 470, M + 20, W - M, H - M - 20); d.rounded_rectangle(box, radius=34, fill=hexc('#EEF2F8'))
-    pad = 22; x, y0, w, h = box[0] + pad, box[1] + pad, box[2] - box[0] - 2 * pad, box[3] - box[1] - 2 * pad
-    total = sum(v for _, v in top); rest = [(k, v * w * h / total) for k, v in top]; out = []
-    while rest:                                    # squarified treemap, the same layout the page draws
-        side = min(w, h)
-        def worst(r):
-            sm = sum(a for _, a in r); return max(side * side * max(a for _, a in r) / (sm * sm), sm * sm / (side * side * min(a for _, a in r)))
-        k = 1
-        while k < len(rest) and worst(rest[:k + 1]) <= worst(rest[:k]): k += 1
-        row, sm = rest[:k], sum(a for _, a in rest[:k])
-        if w >= h:
-            rw = sm / h; p = y0
-            for name, a in row: out.append((name, x, p, rw, a / rw)); p += a / rw
-            x += rw; w -= rw
-        else:
-            rh = sm / w; p = x
-            for name, a in row: out.append((name, p, y0, a / rh, rh)); p += a / rh
-            y0 += rh; h -= rh
-        rest = rest[k:]
-    PAL = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647', '#3aa0b8']
-    for i, (name, tx, ty2, tw, th) in enumerate(out):
-        col = '#9AA6A0' if name == 'Other' else PAL[i % len(PAL)]
-        d.rounded_rectangle((tx + 3, ty2 + 3, tx + tw - 3, ty2 + th - 3), radius=10, fill=hexc(col))
-        lab = SHORT.get(name, name); fs = int(max(18, min(40, (tw * th) ** .5 / 5.2)))
-        while fs > 16 and d.textlength(lab, font=font(800, fs)) > tw - 26: fs -= 2
-        if d.textlength(lab, font=font(800, fs)) <= tw - 22 and th >= fs + 22: d.text((tx + 15, ty2 + 12), lab, font=font(800, fs), fill=WHITE)
+    # the chart, drawn at twice the size and scaled down so the ribbons' edges are smooth
+    PX, PY, PW, PH, S = 600, 56, 548, 518, 2
+    BG = hexc('#EEF1F8'); GREY = '#9AA6A0'
+    pan = Image.new('RGB', (PW * S, PH * S), WHITE); pd = ImageDraw.Draw(pan)
+    pd.rounded_rectangle((0, 0, PW * S - 1, PH * S - 1), radius=30 * S, fill=BG)
+    COL = {'HHS': '#257de0', 'VA': '#f47230', 'DHS': '#00b894', 'Navy': '#f2a600', 'SSA': '#ee7fac', 'Army': '#008a17', 'Other': GREY}
+    A = ['HHS', 'VA', 'DHS', 'Navy', 'SSA', 'Army', 'Other']                              # agencies
+    O = [('CMS', 'HHS'), ('Veterans Affairs', 'VA'), ('Navy', 'Navy'), ('SSA', 'SSA'), ('Customs', 'DHS'), ('Army', 'Army'), ('Other', 'Other')]   # offices, and whose color they wear
+    C = ['Four Points', 'AWS', 'GDIT', 'Other']                                             # contractors
+    L1 = [('HHS', 0, 593), ('HHS', 6, 47), ('VA', 1, 522), ('DHS', 4, 227), ('DHS', 6, 137), ('Navy', 2, 238), ('SSA', 3, 235), ('Army', 5, 187), ('Other', 6, 706)]
+    L2 = [(0, 'GDIT', 593), (1, 'Four Points', 522), (2, 'AWS', 238), (3, 'Four Points', 235), (4, 'Four Points', 227), (5, 'AWS', 187), (6, 'Four Points', 176), (6, 'AWS', 534), (6, 'Other', 180)]
+    TOT = sum(v for _, _, v in L1); TOP, BOT, BAR = 58, 26, 13
+    XS = [28, PW // 2 - 22, PW - 28 - BAR]
+    def stack(n, gap):                                        # node tops and heights for one column
+        unit = (PH - TOP - BOT - gap * (len(n) - 1)) / TOT; out = []; yy = TOP
+        for v in n: out.append((yy, v * unit)); yy += v * unit + gap
+        return out, unit
+    av = [sum(v for a, _, v in L1 if a == n) for n in A]; ov = [sum(v for _, o, v in L1 if o == i) for i in range(len(O))]; cv = [sum(v for _, c, v in L2 if c == n) for n in C]
+    (ap, au), (op, ou), (cp, cu) = stack(av, 9), stack(ov, 9), stack(cv, 16)
+    def ribbon(x0, y0, h0, x1, y1, h1, col):                  # a band whose edges are S-curves, tinted toward the panel
+        r, g, b = hexc(col); fill = tuple(int(c + (e - c) * .52) for c, e in zip((r, g, b), BG)); top, bot = [], []
+        for k in range(49):
+            u = k / 48; e = u * u * (3 - 2 * u); x = x0 + (x1 - x0) * u
+            top.append((x * S, (y0 + (y1 - y0) * e) * S)); bot.append((x * S, (y0 + h0 + (y1 + h1 - y0 - h0) * e) * S))
+        lay = Image.new('RGBA', pan.size, (0, 0, 0, 0)); ImageDraw.Draw(lay).polygon(top + bot[::-1], fill=fill + (205,)); pan.paste(lay, (0, 0), lay)
+    ao = [p[0] for p in ap]; oi = [p[0] for p in op]; oo = [p[0] for p in op]; ci = [p[0] for p in cp]
+    for a, o, v in sorted(L1, key=lambda l: (l[1], A.index(l[0]))):       # into each office in agency order, so ribbons cross as little as they can
+        i = A.index(a); ribbon(XS[0] + BAR, ao[i], v * au, XS[1], oi[o], v * ou, COL[a]); ao[i] += v * au; oi[o] += v * ou
+    for o, c, v in sorted(L2, key=lambda l: (C.index(l[1]), l[0])):
+        i = C.index(c); ribbon(XS[1] + BAR, oo[o], v * ou, XS[2], ci[i], v * cu, COL[O[o][1]]); ci[i] += v * cu
+    pd = ImageDraw.Draw(pan); hf = font(600, 15 * S); lf = font(800, 17 * S)
+    for x, t, right in ((XS[0], 'Agencies', False), (XS[1], 'Offices', False), (XS[2] + BAR, 'Contractors', True)):
+        pd.text((x * S - (pd.textlength(t, font=hf) if right else 0), 26 * S), t, font=hf, fill=MUT)
+    def node(x, top, h, col, label, right=False):
+        pd.rounded_rectangle((x * S, top * S, (x + BAR) * S, (top + h) * S), radius=4 * S, fill=hexc(col))
+        if h < 15: return
+        ly = (top + h / 2) * S - 11 * S
+        pd.text(((x - 9) * S - pd.textlength(label, font=lf), ly) if right else ((x + BAR + 9) * S, ly), label, font=lf, fill=INK)
+    for n, (t, h) in zip(A, ap): node(XS[0], t, h, COL[n], n)
+    for (n, own), (t, h) in zip(O, op): node(XS[1], t, h, COL[own], n)
+    for n, (t, h) in zip(C, cp): node(XS[2], t, h, GREY if n == 'Other' else '#12161A', n, right=True)
+    im.paste(pan.resize((PW, PH), Image.LANCZOS), (PX, PY))
     save(im, 'card-market.jpg'); sys.exit(0)
 
 if arg == 'banner':

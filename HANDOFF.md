@@ -1136,3 +1136,22 @@ Tests: test/ctl26.py (control view, holder click, VA likely route, an agency wit
   the home page and puts the cursor in the question box (event `home_ask_jump`). Test: `test/ask29.py`.
 - For the record: the home chat and `/ask-mark/` are the same chat. Both load `ask.js`, post to the same Lambda, and send the same request with
   no page name, so the Lambda's instructions are identical. Only the job pages (Meeting Prep and the like) send a page name.
+
+## Dec 18, 2026: renamed to Follow the Money; new share picture; FedCatalog findings go to Ask Mark
+
+- The tool at `/market/` is now named "Follow the Money" everywhere a person or Ask Mark reads it (pages, titles, share tags, how-to, privacy,
+  the Lambda's instructions and the button under an answer). The address stays `/market/` and the header link still reads "Market". Older notes
+  in this file say "Market Check"; it is the same tool. Page heading: "Who pays, and who holds the contract?"
+- `card-market.jpg` (the share picture for the home page and `/market/`) is redrawn by `python3 make-card.py market`: "Follow the federal money."
+  and three bars, Navy/Direct, HHS/Incumbent, VA/VAR. No company names or dollar figures, so it can't go stale.
+- "Ask Mark about this buying path" now includes the "Where is it cleared to run?" findings (`clearedLines`, set in `drawCleared()`), cut down
+  to the facts. To fit them the handoff limit went from 2,400 to 2,800 characters (`askMark` in port.py) and ask.js accepts 2,900.
+- Lambda is 3.2.4: the rename, and its description of what the page shows now covers the VAR/incumbent/direct view, subawards and FedRAMP
+  authorizations. It must be uploaded for Ask Mark to use the new name.
+
+## Dec 18, 2026 (later): "Follow the money." and a real chart on the share picture
+
+- The home headline is "Follow the money." and the home title and share titles read "QuotaBird: Follow the Money" ("federal" dropped).
+- `card-market.jpg` now draws the page's own agency-to-office-to-contractor chart for the AWS search, with proportions taken from a real
+  search on Dec 17, 2026 and no dollar figures. The numbers are the `L1` and `L2` lists in `make-card.py`; redraw with
+  `python3 make-card.py market` if the big holders change.

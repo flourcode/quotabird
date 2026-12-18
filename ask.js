@@ -159,7 +159,7 @@
     document.querySelectorAll('[data-example]').forEach(b => b.onclick = () => { text.value = b.dataset.example; fit(); track('ask_example'); form.requestSubmit(); });
     // A starter (a [data-starter] button lower on the page, or /page/#draft=<words>): the words go in the box,
     // ready to finish, and nothing is sent until the person sends it.
-    const draft = (t) => { text.value = t.slice(0, 2500); fit(); form.scrollIntoView({ behavior: 'smooth', block: 'center' }); text.focus({ preventScroll: true }); try { text.setSelectionRange(text.value.length, text.value.length); } catch (e) {} };
+    const draft = (t) => { text.value = t.slice(0, 2900); fit(); form.scrollIntoView({ behavior: 'smooth', block: 'center' }); text.focus({ preventScroll: true }); try { text.setSelectionRange(text.value.length, text.value.length); } catch (e) {} };
     document.querySelectorAll('[data-starter]').forEach(b => b.onclick = () => { draft(b.dataset.starter); track('ask_starter'); });
     function startOver(why) {
       run++; archive(history.slice(), last);
@@ -244,7 +244,7 @@
       }
     } catch (e) {}
     showPrev();
-    if (seed.trim().length >= 3) { text.value = seed.slice(0, 2500); fit(); track('ask_from_tool'); form.requestSubmit(); }
+    if (seed.trim().length >= 3) { text.value = seed.slice(0, 2900); fit(); track('ask_from_tool'); form.requestSubmit(); }
     else if (starter.trim()) { draft(starter); track('ask_from_starter'); }
   }
 

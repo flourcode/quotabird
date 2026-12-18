@@ -9,7 +9,7 @@ TOOLS = [   # the one map: the menu, /tools/, the home page and the 404 shelf al
     ('Your number', '/quota-case/', 'Quota Case', 'When you need to push back, or a new territory'),
     ('Your number', '/pipeline/', 'Pipeline Check', 'Before the review: the size and the shape'),
     ('Your number', '/discount/', 'Discount Check', 'When they ask you to sharpen the pencil'),
-    ('Your number', '/market/', 'Market Check', 'Before you size a federal territory'),
+    ('Your number', '/market/', 'Follow the Money', 'Before you size a federal territory'),
     ('Your pay', '/pay/', 'Pay Check', 'What the plan really pays, and the fine print'),
     ('Your pay', '/commission/', 'Commission Check', 'When it closes'),
     ('Your pay', '/offer/', 'Offer Check', 'Is the offer worth the jump?'),
@@ -27,7 +27,7 @@ TOOL_Q = {   # the question each tool answers, as the cards show it
     '/discount/': 'They want a discount.', '/pay/': 'What does this plan actually pay?', '/commission/': 'It closed. What do you actually keep?',
     '/offer/': 'Is this offer worth the jump?', '/deal/': 'Is it real, or is it hopium?', '/meeting-prep/': 'Got a meeting that matters?',
     '/account-plan/': 'Do you have a plan for this account?', '/commit/': 'Will they burn the commit?', '/federal-readiness/': 'Is there a federal business here?',
-    '/market/': "Who's buying, and what's ending?",
+    '/market/': "Who pays, and who holds the contract?",
     '/rep/': 'Is it the rep, or the territory?', '/update-upward/': 'What are you telling your boss?', '/partner/': 'Is this partner doing anything?'}
 HOME_PICKS = ['/quota/', '/pipeline/', '/pay/', '/offer/', '/deal/', '/meeting-prep/', '/rep/', '/update-upward/']   # two per group on the home page
 GROUP_ORDER = ['Your number', 'Your pay', 'Your deal', 'Your team']
@@ -1015,7 +1015,7 @@ def shorts_strip():
 # the rows in market-snapshot.json are a record of what the search returned when it was tuned, never shown.
 try: _market = json.dumps({'markets': [{k: m[k] for k in ('label', 'kw', 'what', 'naics', 'naicsLabel') if k in m} for m in json.load(open('market-snapshot.json', encoding='utf-8')).get('markets', [])]}, separators=(',', ':')).replace('</', '<\\/')
 except FileNotFoundError: _market = 'null'
-# The public-company table for the home page's five answers: one source, Market Check's own constants in market.src.html.
+# The public-company table for the home page's five answers: one source, Follow the Money's own constants in market.src.html.
 def _sec_table():
     src = open('market.src.html', encoding='utf-8').read()
     def const(name):
@@ -1038,7 +1038,7 @@ open('tools/index.html', 'w').write(open('tools.src.html').read().replace('__BUI
 os.makedirs('pipeline', exist_ok=True)
 open('pipeline/index.html', 'w').write(open('pipeline.src.html').read().replace('__BUILD__', BUILD))
 open('deal/index.html', 'w').write(open('deal.src.html', encoding='utf-8').read())   # Deal Check's page is hand-written in deal.src.html (Nov 18)
-# Market Check: live USAspending.gov search, charts and the territory view. market.src.html is produced from the standalone app.
+# Follow the Money: live USAspending.gov search, charts and the territory view. market.src.html is produced from the standalone app.
 os.makedirs('market', exist_ok=True)
 open('market/index.html', 'w', encoding='utf-8').write(open('market.src.html', encoding='utf-8').read().replace('__BUILD__', BUILD))
 inject_folds('pipeline/index.html', [FOLD_RISK])                   # the shape of the pipeline, after the size
@@ -2961,7 +2961,7 @@ _privacy = note_head('Privacy', 'What QuotaBird counts, what stays in your brows
   <p class="fine">Last updated {PRIVACY_UPDATED}. Questions: <a href="mailto:mark@quotabird.com">mark@quotabird.com</a>.</p>
 
   <h2>The short version</h2>
-  <p>QuotaBird has no accounts, no ads and no sign-up. The numbers and answers you type into the tools are worked out in your browser and never sent to QuotaBird or anyone else. The pages that use AI are different: Ask Mark (and the chat on the home page), Meeting Prep, Account Plan, Update Upward, Partner Check and Federal Readiness Check. What you type on those goes to Google's Gemini through QuotaBird's server, which doesn't keep it. Market Check is different again: your searches go from your browser straight to USAspending.gov, a public government site. QuotaBird counts page views and which tools get used, so it knows what's worth improving.</p>
+  <p>QuotaBird has no accounts, no ads and no sign-up. The numbers and answers you type into the tools are worked out in your browser and never sent to QuotaBird or anyone else. The pages that use AI are different: Ask Mark (and the chat on the home page), Meeting Prep, Account Plan, Update Upward, Partner Check and Federal Readiness Check. What you type on those goes to Google's Gemini through QuotaBird's server, which doesn't keep it. Follow the Money is different again: your searches go from your browser straight to USAspending.gov, a public government site. QuotaBird counts page views and which tools get used, so it knows what's worth improving.</p>
 
   <h2>What QuotaBird counts</h2>
   <p>QuotaBird uses Google Analytics 4 to count visits. Google Analytics records the pages you visit and the usual technical details that come with any visit, such as your browser, device type, approximate location and the site that sent you. It sets cookies in your browser to tell visits apart.</p>
@@ -2975,9 +2975,9 @@ _privacy = note_head('Privacy', 'What QuotaBird counts, what stays in your brows
     <li><strong>Base, variable and quota.</strong> If you type them into one tool, your browser remembers them so the next tool can fill them in. They're stored only in your browser's local storage, on your device. Use "Clear them" on any tool that shows them, or clear your browser's site data for quotabird.com.</li>
   </ul>
 
-  <h2 id="market">Market Check and USAspending.gov</h2>
-  <p>Market Check, and the federal market figures on the home page, get their contract data from <a href="https://www.usaspending.gov/" rel="noopener">USAspending.gov</a>, a public U.S. government site. Your browser asks it directly. That means the words you search for, and the agencies and companies you pick, go to USAspending.gov. They don't go to QuotaBird, and QuotaBird never sees them.</p>
-  <p>The accounts you save in Market Check, your named targets and next steps, and the quota and share you type there are stored only in your browser's local storage, on your device. A link you copy from an account carries what's in its three boxes, so anyone you send it to can open the same account. Remove an account from its More menu, or clear your browser's site data for quotabird.com.</p>
+  <h2 id="market">Follow the Money and USAspending.gov</h2>
+  <p>Follow the Money, and the federal market figures on the home page, get their contract data from <a href="https://www.usaspending.gov/" rel="noopener">USAspending.gov</a>, a public U.S. government site. Your browser asks it directly. That means the words you search for, and the agencies and companies you pick, go to USAspending.gov. They don't go to QuotaBird, and QuotaBird never sees them.</p>
+  <p>The accounts you save in Follow the Money, your named targets and next steps, and the quota and share you type there are stored only in your browser's local storage, on your device. A link you copy from an account carries what's in its three boxes, so anyone you send it to can open the same account. Remove an account from its More menu, or clear your browser's site data for quotabird.com.</p>
 
   <h2 id="ai">The pages that use AI</h2>
   <p>Ask Mark (and the chat on the home page), Meeting Prep, Account Plan, Update Upward, Partner Check and Federal Readiness Check send what you type, when you press the button, to a small QuotaBird server, which passes it to Google's Gemini API and sends the answer back to your browser. The server doesn't log or store what you typed or what came back, and QuotaBird never reads it. Google processes it under the <a href="https://ai.google.dev/gemini-api/terms" rel="noopener">Gemini API terms</a>.</p>
@@ -3010,20 +3010,20 @@ open('privacy/index.html', 'w').write(_privacy)
 
 # ────────────────────────────── HOW TO USE MARKET CHECK (/market/how/) ───────────────────────────
 # One worked example, start to finish. Every button named here is the label on the page; change both together.
-_how = note_head('How to use Market Check', 'A worked example in ten steps: from a search for AWS to a QBR brief with named targets. What each part of Market Check does and what the numbers mean.', 'https://quotabird.com/market/how/') + '''</head>
+_how = note_head('How to use Follow the Money', 'A worked example in ten steps: from a search for AWS to a QBR brief with named targets. What each part of Follow the Money does and what the numbers mean.', 'https://quotabird.com/market/how/') + '''</head>
 <body>
 
 <div class="wrap">
   <header class="appbar"></header>
 </div>
 <article class="note">
-  <span class="overline">Market Check</span>
-  <h1>How to use Market Check</h1>
+  <span class="overline">Follow the Money</span>
+  <h1>How to use Follow the Money</h1>
   <p class="dek">One example, start to finish. You sell AWS through GDIT, and your QBR is Thursday.</p>
-  <p><a class="btn btn-primary" href="/market/">Open Market Check</a></p>
+  <p><a class="btn btn-primary" href="/market/">Open Follow the Money</a></p>
 
   <h2>1. Search the way you'd say it</h2>
-  <p>Type <strong>aws</strong> in the search box. Market Check searches for "Amazon Web Services", not the letters, so you don't get contracts that just happen to contain "aws". It knows the common vendors, resellers and integrators by their short names. If a short term had to be matched as a whole word, you'll see how many results were hidden and a link to show them.</p>
+  <p>Type <strong>aws</strong> in the search box. Follow the Money searches for "Amazon Web Services", not the letters, so you don't get contracts that just happen to contain "aws". It knows the common vendors, resellers and integrators by their short names. If a short term had to be matched as a whole word, you'll see how many results were hidden and a link to show them.</p>
 
   <h2>2. Follow the money</h2>
   <p>The page leads with one number and the <strong>money flow</strong> chart: who pays on the left, who holds the contract on the right. When the buying offices split an agency's money they get a column in the middle; when they'd only repeat the agency, they don't. Tap an agency or an office to go inside it. Inside one agency the chart starts a level down, at its sub-agencies.</p>
@@ -3050,7 +3050,7 @@ _how = note_head('How to use Market Check', 'A worked example in ten steps: from
   <p>Star the two or three awards you're going after, and give each a next step and a date. They move to the top of the account. Tap any award to open its details: what it's for, the recipient, any subcontractors on record, and a draft opener you can copy.</p>
 
   <h2>6. Check it against your number</h2>
-  <p>Enter your quota on the account. Market Check compares it with what was obligated in that account over the last 12 months, a year against a year, and shows the share you'd need to win.</p>
+  <p>Enter your quota on the account. Follow the Money compares it with what was obligated in that account over the last 12 months, a year against a year, and shows the share you'd need to win.</p>
 
   <h2>7. Take the brief to the meeting</h2>
   <p><strong>Copy the brief</strong> gives you a plain summary to paste into your QBR notes: your targets and next steps, what reaches its end date by quarter, and the 12-month figure. <strong>Print this page</strong>, under <strong>More</strong>, gives you the account on paper. Deal Check, Pipeline Check and the calculators have their own Copy the brief and Print buttons.</p>
@@ -3072,7 +3072,7 @@ _how = note_head('How to use Market Check', 'A worked example in ten steps: from
     <li><strong>Agencies are the ones paying.</strong> A contract is counted under the agency whose money it is, which isn't always the office that signed it: one Defense office signs cloud orders the Navy and Air Force pay for. Open a contract to see both. Where the record names no payer, the signer is used.</li>
     <li>The data comes from <a href="https://www.usaspending.gov/">USAspending.gov</a>. Your searches go straight there from your browser. See <a href="/privacy/">Privacy</a>.</li>
   </ul>
-  <p><a class="btn btn-primary" href="/market/">Open Market Check</a></p>
+  <p><a class="btn btn-primary" href="/market/">Open Follow the Money</a></p>
 </article>
 
 <section class="band" id="about"></section>
@@ -3201,7 +3201,7 @@ _fed = note_head('Federal GTM', "Trying to figure out whether there's a real fed
   <h2>Some free places to start</h2>
   <ul>
     <li><a href="/federal-readiness/">Federal Readiness Check</a>: tell the AI version of Mark what you sell and who wants it, and get a skeptical read on whether there's a federal business here.</li>
-    <li><a href="/market/">Market Check</a>: search what you sell and see which agencies pay for it, who holds the contracts and what ends in the next 18 months.</li>
+    <li><a href="/market/">Follow the Money</a>: search what you sell and see which agencies pay for it, who holds the contracts and what ends in the next 18 months.</li>
     <li><a href="/deal/">Deal Check</a>: pressure-test one federal opportunity on customer, money, power, path and timing.</li>
     <li><a href="/seller/#s-sep30">Working back from September 30</a>: the federal year-end chapter of the Seller's Field Kit.</li>
     <li><a href="https://fedhoo.com" rel="noopener">FedHoo</a>: federal market data tools I built.</li>
@@ -3357,7 +3357,7 @@ def chrome(path):
     if path in ('index.html', 'market/index.html') and 'api.usaspending.gov" crossorigin' not in s:
         s = s.replace('<meta name="viewport"', '<link rel="preconnect" href="https://api.usaspending.gov" crossorigin>\n<meta name="viewport"', 1)
     s = re.sub(r'<header class="appbar">.*?</header>', lambda m: header(path), s, count=1, flags=re.S)
-    nav = f'<p class="foot-nav"><a href="/ask-mark/">Ask Mark</a><a href="/market/">Market</a><a href="/market/how/">How to use Market Check</a><a href="/edition/">The Edition</a><a href="/tools/">Tools</a><a href="/notes/">Field Notes</a><a href="/about/">About</a><a href="/federal/">Federal GTM</a><a href="/work-with-mark/">Work with Mark</a><a href="/privacy/">Privacy</a></p>'
+    nav = f'<p class="foot-nav"><a href="/ask-mark/">Ask Mark</a><a href="/market/">Market</a><a href="/market/how/">How to use Follow the Money</a><a href="/edition/">The Edition</a><a href="/tools/">Tools</a><a href="/notes/">Field Notes</a><a href="/about/">About</a><a href="/federal/">Federal GTM</a><a href="/work-with-mark/">Work with Mark</a><a href="/privacy/">Privacy</a></p>'
     s = re.sub(r'\s*<p class="foot-nav">.*?</p>', '', s, count=1, flags=re.S)          # the footer nav is regenerated every build, so every page matches
     s = s.replace('<footer class="sitefoot">', '<footer class="sitefoot">\n  ' + nav, 1)
     # one contact line in every footer, for questions and security issues
@@ -3443,7 +3443,7 @@ for _p in PAGES:
 # ai-catalog.json follows the ARD ai-catalog schema 1.0 (ards-project/ard-spec); each tool is a text/html entry.
 DESC = {'/pipeline/': 'Pipeline Check: target, pipeline and win rate in, the gap out. 3X is a rule of thumb; your win rate says what you actually need. Then five questions on the shape: spread, motion, next steps, timing, creation.',
         '/deal/': 'Deal Check: five questions (customer, money, power, path, now) that separate proof from hopium in a federal deal, then whether you know the account and why they would pick you.',
-        '/market/': 'Market Check: search any federal market by keyword, agency, company or code and see who buys, who holds the work and what ends by fiscal quarter, from live USAspending.gov data. Save a territory to check whether the spend supports your number. Searches go to USAspending.gov.'}
+        '/market/': 'Follow the Money: search a product, company or agency and see who funds the work, who holds the contract and whether a VAR or the incumbent has it, from live USAspending.gov data. Save a territory to check whether the spend supports your number. Searches go to USAspending.gov.'}
 for t in (REP,): DESC['/' + t['slug'] + '/'] = t['name'] + ': ' + t['desc']
 for c in CALCS: DESC['/' + c['slug'] + '/'] = c['name'] + ': ' + c['desc']
 for w in WORKFLOWS: DESC[w['url']] = w['name'] + ': ' + w['desc']

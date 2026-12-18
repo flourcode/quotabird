@@ -5,8 +5,8 @@
 <meta charset="utf-8">
 <link rel="preconnect" href="https://api.usaspending.gov" crossorigin>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Market Check: Who's Buying, and What's Ending?</title>
-<meta name="description" content="Search any federal market by keyword, agency, company or code. See who buys, who holds the work, what's ending by fiscal quarter, and whether your territory supports your number.">
+<title>Follow the Money: Who Pays, and Who Holds the Contract?</title>
+<meta name="description" content="Search a product, company or agency. See who funds the work, who holds the contract, whether a VAR or the incumbent has it, and where the product is cleared to run.">
 <!-- No canonical or og:url in the markup: LinkedIn and Facebook send a shared link's preview card to whatever those name, so a shared search (/market/?kw=...) opened the bare page. The canonical is added by script, which search engines run and link previews don't. -->
 <script>(function(){var l=document.createElement("link");l.rel="canonical";l.href="https://quotabird.com/market/";document.head.appendChild(l);})();</script>
 <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
@@ -14,18 +14,18 @@
 <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Market Check: Who's buying, and what's ending?">
-<meta property="og:description" content="Search any federal market by keyword, agency, company or code. See who buys, who holds the work, what's ending by fiscal quarter, and whether your territory supports your number.">
+<meta property="og:title" content="Follow the Money: who pays, and who holds the contract?">
+<meta property="og:description" content="Search a product, company or agency. See who funds the work, who holds the contract, whether a VAR or the incumbent has it, and where the product is cleared to run.">
 <meta property="og:site_name" content="QuotaBird">
-<meta property="og:image" content="https://quotabird.com/card-market.jpg?v=b0646a2f">
+<meta property="og:image" content="https://quotabird.com/card-market.jpg?v=3d2d2b2f">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Market Check: Who's buying, and what's ending?">
+<meta property="og:image:alt" content="Follow the Money: who pays, and who holds the contract?">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Market Check: Who's buying, and what's ending?">
-<meta name="twitter:description" content="Search any federal market by keyword, agency, company or code. See who buys, who holds the work, what's ending by fiscal quarter, and whether your territory supports your number.">
-<meta name="twitter:image" content="https://quotabird.com/card-market.jpg?v=b0646a2f">
-<meta name="twitter:image:alt" content="Market Check: Who's buying, and what's ending?">
+<meta name="twitter:title" content="Follow the Money: who pays, and who holds the contract?">
+<meta name="twitter:description" content="Search a product, company or agency. See who funds the work, who holds the contract, whether a VAR or the incumbent has it, and where the product is cleared to run.">
+<meta name="twitter:image" content="https://quotabird.com/card-market.jpg?v=3d2d2b2f">
+<meta name="twitter:image:alt" content="Follow the Money: who pays, and who holds the contract?">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FFFFFF">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0B1215">
@@ -53,11 +53,11 @@
       <a class="toplink" href="/about/">About</a>
     </nav>
   </header>
-  <span class="overline tool-name">Market Check</span>
-  <h1>Who's buying, and what's ending?</h1>
-  <p class="dek">Search any federal market. See who buys, who holds the work and what's coming up. <a href="/market/how/">How to use it</a></p>
+  <span class="overline tool-name">Follow the Money</span>
+  <h1>Who pays, and who holds the contract?</h1>
+  <p class="dek">Search a product, company or agency. See who funds the work, who holds the contract, and whether a VAR or the incumbent has it. <a href="/market/how/">How to use it</a></p>
   <div id="market-app"></div>
-  <noscript><p>Market Check needs JavaScript to search USAspending.gov.</p></noscript>
+  <noscript><p>Follow the Money needs JavaScript to search USAspending.gov.</p></noscript>
 </div>
 
 <section class="band" id="about" aria-labelledby="madeby-h">
@@ -72,7 +72,7 @@
 </section>
 
 <footer class="sitefoot">
-  <p class="foot-nav"><a href="/ask-mark/">Ask Mark</a><a href="/market/">Market</a><a href="/market/how/">How to use Market Check</a><a href="/edition/">The Edition</a><a href="/tools/">Tools</a><a href="/notes/">Field Notes</a><a href="/about/">About</a><a href="/federal/">Federal GTM</a><a href="/work-with-mark/">Work with Mark</a><a href="/privacy/">Privacy</a></p>
+  <p class="foot-nav"><a href="/ask-mark/">Ask Mark</a><a href="/market/">Market</a><a href="/market/how/">How to use Follow the Money</a><a href="/edition/">The Edition</a><a href="/tools/">Tools</a><a href="/notes/">Field Notes</a><a href="/about/">About</a><a href="/federal/">Federal GTM</a><a href="/work-with-mark/">Work with Mark</a><a href="/privacy/">Privacy</a></p>
   <a href="/">QuotaBird</a> is a pile of free sales tools. I built them because they helped me, and maybe they'll help you.
   <p class="foot-also">Also from Mark: <a href="https://dibjobs.com/">DIB Jobs</a>, a free job search, tracker and resume reverse-engineering tool for defense sales, BD and capture roles.</p>
   <p>Questions or security issues: <a href="mailto:mark@quotabird.com">mark@quotabird.com</a></p>
@@ -734,7 +734,7 @@ input.blank::placeholder{color:var(--mut);opacity:1}
     <button class="plain" id="r-print">Print</button>
   </div>
   <article class="rbody">
-    <p class="rover">Market Check report</p>
+    <p class="rover">Follow the Money report</p>
     <h1 id="r-title"></h1>
     <p class="rsub" id="r-sub"></p>
     <div id="r-body"></div>
@@ -937,7 +937,7 @@ const $ = id => root.getElementById(id);
 const track = n => { if (typeof window.qbTrack === "function") window.qbTrack(n); else (window.qbTrackQ = window.qbTrackQ || []).push(n); };
 // base, variable and quota are remembered by the other QuotaBird tools under this key; the territory reads and writes the quota
 const qbNumbers = () => { try { return JSON.parse(localStorage.getItem("qb-numbers") || "{}") || {}; } catch { return {}; } };
-const askMark = words => "/ask-mark/#draft=" + encodeURIComponent(words.slice(0, 2400));
+const askMark = words => "/ask-mark/#draft=" + encodeURIComponent(words.slice(0, 2800));
 const el = (tag, attrs = {}, ...kids) => {
   const n = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
@@ -1396,6 +1396,7 @@ const qa = (box, q, why, ...kids) => { box.classList.add("step"); box.replaceChi
    what the spending records can't: where a product is cleared to run whether or not any contract names it. It is a nightly file, not a live call, so
    its date is shown. An authorization is not a purchase, and the section says so. If the file can't be read the section stays hidden and nothing else changes. */
 const FC = "https://fedcatalog.com"; let fcData = null, fcState = "";
+let clearedLines = [];          // the section's findings as plain text, for the Ask Mark handoff
 function fcLoad() {
   if (fcState) return; fcState = "loading";
   const sc = document.createElement("script"); sc.src = FC + "/data/quotabird.js"; sc.async = true;
@@ -1419,6 +1420,7 @@ const fcLink = (href, text) => el("a", {class:"fc", href, target:"_blank", rel:"
 const fcDay = d => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(d || ""); return m ? ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+m[2] - 1] + " " + +m[3] + ", " + m[1] : ""; };
 function drawCleared() {
   const box = $("cleared"); if (!box) return;
+  clearedLines = [];
   const q = parseKw();
   if (view !== "search" || !productCtx(false) || f.mode !== "market" || q.psc.length || q.naics.length) { box.hidden = true; return; }
   if (fcState !== "ok") { box.hidden = true; fcLoad(); return; }
@@ -1460,6 +1462,7 @@ function drawCleared() {
   }
   for (const g of (vs && fcData.og && fcData.og[vs]) || []) kids.push(el("p", {class:"rule"}, el("b", {}, g.v + " has a GSA OneGov agreement"), g.e ? " through " + fcDay(g.e) : "", g.d ? ": " + g.d : "", ". Agencies can buy on it direct from the maker, which loosens a VAR’s hold. ", fcLink(FC + "/onegov/", "OneGov agreements")));
   if (!kids.length) { box.hidden = true; return; }
+  clearedLines = kids.filter(k => k).map(k => k.classList.contains("via") ? "(" + [...k.children].filter(c => c.tagName === "BUTTON").slice(0, 6).map(c => c.textContent).join(", ") + (k.children.length > 6 ? " and others" : "") + ")" : k.textContent.replace(/\s+/g, " ").replace(/ ?(Pick one to see who holds its money here:|OneGov agreements$)/, "").replace(/: follow the .*$/, ".").replace(/ (Agencies don’t always file one\.|Their contracts bring .*? spend with them\.|That money is inside a VAR’s or a prime’s contract:|Open an agency to see which ones are cleared there\.|Agencies can buy on it direct from the maker, which loosens a VAR’s hold\.|Ask the holders listed on this page\.)/g, "").trim()).reduce((a, t) => (t[0] === "(" && a.length ? a[a.length - 1] += " " + t : a.push(t), a), []);
   qa(box, rawWhere ? "Is it cleared to run here?" : "Where is it cleared to run?", ["FedRAMP authorization records from ", fcLink(FC + (vs ? "/vendors/" + vs + "/" : "/"), "FedCatalog"), ", rebuilt " + fcDay(fcData.built) + ". An authorization isn’t a purchase. It says the product is approved to run there."].reduce((p, x) => (p.append(x), p), el("p", {})), ...kids);
 }
 /* ---------- Who controls the money ----------
@@ -2785,11 +2788,12 @@ function askBrief(d, subs) {
   const makers = (d.q.maker || makerOf(d.q.keywords)).split("|").filter(Boolean);
   const tag = n => makers.some(m => (nice(n).toLowerCase() + " ").startsWith(m)) ? " (sells direct)" : RESELLER.test(n) ? " (VAR)" : "";
   const path = [...$("v-steps").querySelectorAll("li")].map(li => { const c = li.cloneNode(true); c.querySelectorAll(".src").forEach(x => x.remove()); return c.textContent.replace(/\s+/g, " ").trim().replace(/^(Funded by|Awarded by|Held by|Goes next)/, "$1: "); }).filter(t => !/Checking reported/.test(t));
-  const L = ["I ran this in Market Check, so I already have the data. Don’t send me back there. These are public records from USAspending. Using the names, dollars and dates below: what might this buying path mean for someone selling into it, who would you call first, and what should I verify about who actually shapes the decision?", "",
+  const L = ["I ran this in Follow the Money, so I already have the data. Don’t send me back there. These are public records from USAspending. Using the names, dollars and dates below: what might this buying path mean for someone selling into it, who would you call first, and what should I verify about who actually shapes the decision?", "",
     d.title + " " + describe(f) + ". USAspending.gov, " + day(d.today) + ".",
     money(d.total) + " obligated to date on the " + d.data.length + " largest active " + d.K.label.toLowerCase() + ", across " + d.ags.length + " agencies and " + d.recs.length + " holders." + (yearOk() ? " " + money(yearNow) + " obligated in the last 12 months across every match." : ""), "",
     ...(!$("v-trail").hidden && path.length ? ["The buying path the records show:", ...path, ""] : []),
     ...(controlRows.length ? ["Who controls the money, by agency (VAR, incumbent prime or direct):", ...controlRows, ""] : []),
+    ...(clearedLines.length && !$("cleared").hidden ? ["Where it’s cleared to run (FedRAMP authorization records via FedCatalog; an authorization isn’t a purchase):", ...clearedLines, ""] : []),
     "Who holds it:"];
   d.recs.slice(0, path.length ? 4 : 5).forEach((o, i) => { const at = Object.keys(o.by).sort((x, y) => o.by[y] - o.by[x]).slice(0, 2).map(short);
     L.push((i + 1) + ". " + nice(o.name) + tag(o.name) + ": " + money(o.value) + ", " + pct(o.value) + ", " + o.count + (o.count === 1 ? " contract" : " contracts") + ", mostly " + at.join(" and ") + "."); });
