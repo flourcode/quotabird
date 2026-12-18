@@ -5,8 +5,8 @@
 <link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://api.usaspending.gov" crossorigin>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>QuotaBird: Ask the Hard Questions Before Your Boss Does</title>
-<meta name="description" content="Tell the AI version of Mark Flournoy what's going on with a deal, your pipeline, quota, comp or a partner, and get what he'd do next. Free calculators run the numbers.">
+<title>QuotaBird: Follow the Federal Money</title>
+<meta name="description" content="See which agency funds the work, who holds the contract, and how an agency buys what you sell. Live federal contract data from USAspending.gov, plus Ask Mark and free sales calculators.">
 <link rel="canonical" href="https://quotabird.com/">
 <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -14,17 +14,17 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://quotabird.com/">
-<meta property="og:title" content="QuotaBird: Manage up before you're managed out">
-<meta property="og:description" content="Preflight your hard conversations: the forecast call, a slipped deal, your quota pushback. An AI version of a federal sales leader, plus free quota, pipeline, deal and pay calculators.">
+<meta property="og:title" content="QuotaBird: Follow the Federal Money">
+<meta property="og:description" content="See which agency funds the work, who holds the contract, and how an agency buys what you sell. Live federal contract data from USAspending.gov, plus Ask Mark and free sales calculators.">
 <meta property="og:site_name" content="QuotaBird">
-<meta property="og:image" content="https://quotabird.com/card.jpg?v=ff60cd0c">
+<meta property="og:image" content="https://quotabird.com/card-market.jpg?v=b0646a2f">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Manage up before you're managed out. A seller asks the AI version of Mark what they can pull forward.">
+<meta property="og:image:alt" content="Who is buying what you sell? Live federal contract data.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="QuotaBird: Manage up before you're managed out">
-<meta name="twitter:description" content="Preflight your hard conversations: the forecast call, a slipped deal, your quota pushback. An AI version of a federal sales leader, plus free quota, pipeline, deal and pay calculators.">
-<meta name="twitter:image" content="https://quotabird.com/card.jpg?v=ff60cd0c">
+<meta name="twitter:title" content="QuotaBird: Follow the Federal Money">
+<meta name="twitter:description" content="See which agency funds the work, who holds the contract, and how an agency buys what you sell. Live federal contract data from USAspending.gov, plus Ask Mark and free sales calculators.">
+<meta name="twitter:image" content="https://quotabird.com/card-market.jpg?v=b0646a2f">
 <meta name="twitter:image:alt" content="Manage up before you're managed out. A seller asks the AI version of Mark what they can pull forward.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FFFFFF">
@@ -227,33 +227,24 @@
       <a class="toplink" href="/about/">About</a>
     </nav>
   </header>
-  <div class="front front-ask" id="front">
+  <div class="front front-ask front-find" id="front">
    <div class="hero2">
-    <div class="hero-ask">
-    <p class="tagline">Helping federal sellers follow the money.</p>
-    <h1>Ask the hard questions before your boss does.</h1>
-    <div class="mark-intro"><img src="mark.jpg" alt="Mark Flournoy" width="44" height="44" loading="eager"><p class="dek">Deal going sideways? Pipeline looking thin? Quota, comp, partners? Tell the digital version of me what's going on. It'll tell you what I'd do.</p></div>
-    <div class="chat-bar" id="chatBar" hidden><span class="chat-bar-l">This conversation stays in this tab.</span><button class="btn-start" id="askNew" type="button"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Start over</button></div>
-    <div class="chat" id="chat" role="log" aria-live="polite" aria-relevant="additions"></div>
-    <div class="ask-next" id="askNext" role="group" aria-label="Ask next" hidden></div>
-    <form class="composer" id="askForm" autocomplete="off" novalidate>
-      <div class="composer-box">
-        <textarea id="askText" rows="2" maxlength="3000" placeholder="What&#x27;s going on?" aria-label="Ask Mark"></textarea>
-        <button class="send" id="askBtn" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    <div class="hero-find">
+    <!-- Follow the Money is the front door (Mark, Dec 17 2026). Ask Mark sits below the market experience and stays in the menu. -->
+    <h1>Follow the federal money.</h1>
+    <p class="dek">See who funds the work, who holds the contract, and how an agency buys what you sell.</p>
+    <form class="mh-form" id="mh-form" action="/market/" method="get">
+      <label for="mh-q">Search a product, company, or agency</label>
+      <div class="mh-row">
+        <input id="mh-q" name="kw" type="search" enterkeyhint="search" placeholder="AWS, Carahsoft, Veterans Affairs" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button class="mh-go" type="submit">Follow the money</button>
       </div>
-      <p class="startnote ask-note">AI can be wrong. <a href="/privacy/#ai">Nothing is stored on our servers.</a></p>
     </form>
-    <div class="ask-examples" id="askExamples" role="group" aria-label="Examples"><span class="ask-ex-h"></span>
-    </div>
+    <div class="mh-obs" id="mh-obs" hidden></div>
     </div>
     <section class="mh hero-flow" id="market" aria-labelledby="market-h">
-      <h2 class="home-h" id="market-h">Where the AWS money goes</h2>
-      <!-- The market search sits on the chart it changes: questions go in the box on the left, products go here. -->
-      <form class="mh-form" id="mh-form" action="/market/" method="get">
-        <input id="mh-q" name="kw" type="search" enterkeyhint="search" placeholder="What do you sell?" aria-label="Search a product, a company or an agency" autocomplete="off" autocapitalize="off" spellcheck="false">
-        <button class="mh-go" type="submit">Follow the money</button>
-      </form>
-      <p class="mh-ed"><span>Showing AWS. Search yours.</span> <a href="/edition/01/">Edition 01: Who really sells AWS to the government?</a></p>
+      <h2 class="home-h" id="market-h">An example: where the AWS money goes</h2>
+      <p class="mh-ed"><span>Live from USAspending.gov. Tap an agency to follow it.</span> <a href="/edition/01/">Edition 01: Who really sells AWS to the government?</a></p>
       <div id="mh-body"></div>
       <p class="mh-note" id="mh-note"></p>
     </section>
@@ -263,13 +254,28 @@
     /* the fold: the question on the left, the money on the right; stacked on anything narrower */
     .hero2 { display:grid; gap:26px; }
     .hero-flow .home-h { margin:0 0 10px; }
-    .hero-flow { min-width:0; } .hero-flow .mh-form { margin:0 0 8px; }
+    .hero-flow { min-width:0; }
+    .hero-find { min-width:0; }
+    .front-find .hero-find h1 { margin:6px 0 12px; }
+    .front-find .hero-find .dek { margin:0 0 20px; font-size:19px; line-height:1.4; max-width:30em; }
+    .hero-find .mh-form { display:block; margin:0; }
+    .hero-find .mh-form label { display:block; margin:0 0 6px; font-size:15px; font-weight:600; }
+    .hero-find .mh-row { display:flex; gap:8px; }
+    .mh-obs { margin:26px 0 0; padding-top:20px; border-top:1px solid var(--line); }
+    .mh-obs h2 { margin:0 0 8px; font-size:20px; line-height:1.25; }
+    .mh-obs ul { list-style:none; margin:0; padding:0; }
+    .mh-obs li { padding:5px 0; font-size:16px; line-height:1.45; }
+    .mh-obs li a { font-weight:650; color:inherit; text-underline-offset:3px; }
+    .mh-obs .fine { margin:10px 0 0; font-size:14px; line-height:1.45; color:var(--mut); }
+    .mh-obs .fine a { color:inherit; text-underline-offset:3px; }
+    .ask-sec .ask-h { margin-bottom:12px; }
+    .ask-sec .mark-intro, .ask-sec .composer, .ask-sec .chat, .ask-sec .chat-bar { max-width:760px; }
     .mh-ed { display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 16px; margin:0 2px 12px; font-size:15px; color:var(--mut); }
     .mh-ed a { color:inherit; text-decoration:underline; text-underline-offset:3px; }
     @media (min-width:1040px) {
       .wrap.wide.home { max-width:1320px !important; }
       .hero2 { grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); gap:44px; align-items:start; }
-      .front-ask .hero-ask h1 { font-size:46px; }
+      .front-find .hero-find h1 { font-size:52px; }
       .hero-flow { padding-top:8px; }
     }
     /* one product, five answers */
@@ -378,6 +384,22 @@
       </div>
       <p class="mh-try">Or try: <a href="/market/?kw=ServiceNow">ServiceNow</a> <a href="/market/?kw=Zscaler">Zscaler</a> <a href="/market/?kw=Splunk">Splunk</a> <a href="/market/?kw=CrowdStrike">CrowdStrike</a></p>
       <div id="p5-body"></div>
+    </section>
+    <section class="home-sec ask-sec" id="ask" aria-labelledby="ask-h">
+      <h2 class="home-h ask-h" id="ask-h">Ask the hard questions before your boss does.</h2>
+    <div class="mark-intro"><img src="mark.jpg" alt="Mark Flournoy" width="44" height="44" loading="eager"><p class="dek">Deal going sideways? Pipeline looking thin? Quota, comp, partners? Tell the digital version of me what's going on. It'll tell you what I'd do.</p></div>
+    <div class="chat-bar" id="chatBar" hidden><span class="chat-bar-l">This conversation stays in this tab.</span><button class="btn-start" id="askNew" type="button"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Start over</button></div>
+    <div class="chat" id="chat" role="log" aria-live="polite" aria-relevant="additions"></div>
+    <div class="ask-next" id="askNext" role="group" aria-label="Ask next" hidden></div>
+    <form class="composer" id="askForm" autocomplete="off" novalidate>
+      <div class="composer-box">
+        <textarea id="askText" rows="2" maxlength="3000" placeholder="What&#x27;s going on?" aria-label="Ask Mark"></textarea>
+        <button class="send" id="askBtn" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+      <p class="startnote ask-note">AI can be wrong. <a href="/privacy/#ai">Nothing is stored on our servers.</a></p>
+    </form>
+    <div class="ask-examples" id="askExamples" role="group" aria-label="Examples"><span class="ask-ex-h"></span>
+    </div>
     </section>
     <section class="home-sec" id="numbers" aria-labelledby="numbers-h">
       <h2 class="home-h" id="numbers-h">Already know the problem? Run the numbers.</h2>
@@ -652,6 +674,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
   const box = document.getElementById('p5-body'); if (!box) return;
   const SEC = [["0001467373","Accenture","ACN",["accenture","accenture federal services"],[74183445000,6,"y","2026-08-31"],8],["0000796343","Adobe","ADBE",["adobe"],[6760000000,13,"q","2026-08-28"],11],["0000868857","AECOM","ACM",["aecom"],[15096370000,-6,"y","2026-09-30"],9],["0001368622","AeroVironment","AVAV",["aerovironment"],[480490000,6,"q","2026-08-01"],4],["0001086222","Akamai","AKAM",["akamai","akamai technologies"],[1121961000,6,"q","2026-09-30"],12],["0001652044","Alphabet","GOOGL",["alphabet","google"],[127577000000,25,"q","2026-09-30"],12],["0001018724","Amazon","AMZN",["amazon","amazon web services"],[201944000000,12,"q","2026-09-30"],12],["0000002488","AMD","AMD",["advanced micro devices","amd"],[13377000000,45,"q","2026-09-26"],12],["0002011286","Amentum","AMTM",["amentum","amentum holdings"],[13825000000,-4,"y","2026-10-02"],9],["0001441683","Appian","APPN",["appian","appian corporation"],[234632000,25,"q","2026-09-30"],12],["0001596532","Arista Networks","ANET",["arista","arista networks"],[3657600000,58,"q","2026-09-30"],12],["0000732717","AT&T","T",["at&t","att"],[32322000000,5,"q","2026-09-30"],12],["0001650372","Atlassian","TEAM",["atlassian"],[1772150000,24,"q","2026-09-30"],6],["0000012927","Boeing","BA",["boeing"],[24188000000,4,"q","2026-09-30"],12],["0001443646","Booz Allen Hamilton","BAH",["booz allen","booz allen hamilton"],[2778000000,-4,"q","2026-09-30"],3],["0001372612","Box","BOX",["box"],[333049000,11,"q","2026-10-31"],1],["0001730168","Broadcom","AVGO",["broadcom"],[29591000000,86,"q","2026-08-02"],10],["0001486957","BWX Technologies","BWXT",["bwx technologies","bwxt"],[952972000,10,"q","2026-09-30"],12],["0000016058","CACI International","CACI",["caci","caci international"],[2474597000,8,"q","2026-09-30"],6],["0001402057","CDW","CDW",["cdw"],[6754500000,18,"q","2026-09-30"],12],["0000858877","Cisco Systems","CSCO",["cisco","cisco systems","splunk"],[18517000000,24,"q","2026-10-24"],7],["0001477333","Cloudflare","NET",["cloudflare"],[782513000,39,"q","2026-09-30"],12],["0001058290","Cognizant","CTSH",["cognizant"],[5664000000,5,"q","2026-09-30"],12],["0001535527","CrowdStrike","CRWD",["crowdstrike"],[1583419000,28,"q","2026-10-31"],1],["0000026324","Curtiss-Wright","CW",["curtiss wright","curtiss-wright"],[952590000,10,"q","2026-09-30"],12],["0001561550","Datadog","DDOG",["datadog"],[1197090000,35,"q","2026-09-30"],12],["0001571996","Dell Technologies","DELL",["dell","dell technologies"],[46971000000,58,"q","2026-07-31"],1],["0001261333","DocuSign","DOCU",["docusign"],[875746000,9,"q","2026-07-31"],1],["0001467623","Dropbox","DBX",["dropbox"],[637300000,0,"q","2026-09-30"],12],["0001688568","DXC Technology","DXC",["dxc technology"],[3034000000,-4,"q","2026-09-30"],3],["0001707753","Elastic","ESTC",["elastic"],[495947000,17,"q","2026-10-31"],4],["0001048695","F5","FFIV",["f5","f5 networks"],[3416669000,11,"y","2026-09-30"],9],["0001262039","Fortinet","FTNT",["fortinet"],[2078400000,20,"q","2026-09-30"],12],["0000040545","GE","GE",["general electric"],[14118000000,16,"q","2026-09-30"],12],["0001932393","GE HealthCare","GEHC",["ge healthcare"],[5513000000,7,"q","2026-09-30"],12],["0001996810","GE Vernova","GEV",["ge vernova"],[12642000000,27,"q","2026-09-30"],12],["0000040533","General Dynamics","GD",["general dynamics"],[14566000000,13,"q","2026-10-04"],12],["0001645590","Hewlett Packard Enterprise","HPE",["hewlett packard enterprise","hpe"],[12213000000,34,"q","2026-07-31"],10],["0000773840","Honeywell","HON",["honeywell"],[4994000000,1,"q","2026-09-30"],12],["0000047217","HP Inc","HPQ",["hp inc"],[15677000000,13,"q","2026-07-31"],10],["0001501585","Huntington Ingalls","HII",["hii","huntington ingalls","huntington ingalls industries"],[3537000000,11,"q","2026-09-30"],12],["0000051143","IBM","IBM",["ibm","international business machines","confluent"],[17103000000,5,"q","2026-09-30"],12],["0001362004","ICF International","ICFI",["icf international","icf"],[470497000,1,"q","2026-09-30"],12],["0000050863","Intel","INTC",["intel"],[16513000000,21,"q","2026-09-26"],12],["0000052988","Jacobs Solutions","J",["jacobs","jacobs solutions"],[15776851000,31,"y","2026-10-02"],9],["0001800667","JFrog","FROG",["jfrog"],[179170000,31,"q","2026-09-30"],12],["0001357615","KBR","KBR",["kbr"],[2028000000,5,"q","2026-10-02"],12],["0001069258","Kratos Defense","KTOS",["kratos"],[471800000,36,"q","2026-09-27"],12],["0000202058","L3Harris Technologies","LHX",["l-3","l-3 communications","l3","l3harris","l3harris technologies"],[6060000000,7,"q","2026-10-02"],12],["0001336920","Leidos","LDOS",["leidos","leidos holdings","dynetics","qtc medical","qtc management","gibbs and cox"],[4630000000,4,"q","2026-10-02"],12],["0000936468","Lockheed Martin","LMT",["lockheed","lockheed martin"],[20711000000,11,"q","2026-09-27"],12],["0001032220","Maximus","MMS",["maximus"],[5230792000,-4,"y","2026-09-30"],9],["0001049521","Mercury Systems","MRCY",["mercury systems"],[253153000,12,"q","2026-10-02"],6],["0000789019","Microsoft","MSFT",["microsoft"],[92279000000,19,"q","2026-09-30"],6],["0001441816","MongoDB","MDB",["mongodb"],[781702000,24,"q","2026-10-31"],1],["0000068505","Motorola Solutions","MSI",["motorola solutions"],[3376000000,12,"q","2026-10-03"],12],["0001002047","NetApp","NTAP",["netapp"],[2300000000,35,"q","2026-10-30"],4],["0001133421","Northrop Grumman","NOC",["northrop","northrop grumman"],[11122000000,7,"q","2026-09-30"],12],["0001045810","Nvidia","NVDA",["nvidia"],[96221000000,106,"q","2026-07-26"],1],["0001660134","Okta","OKTA",["okta"],[834000000,12,"q","2026-10-31"],1],["0001341439","Oracle","ORCL",["oracle","oracle america","oracle health","oracle health government services"],[19345000000,30,"q","2026-08-31"],5],["0001321655","Palantir","PLTR",["palantir","palantir technologies"],[2313411000,96,"q","2026-09-30"],12],["0001327567","Palo Alto Networks","PANW",["palo alto","palo alto networks"],[3445000000,39,"q","2026-10-31"],7],["0000275880","Parsons","PSN",["parsons"],[1650548000,2,"q","2026-09-30"],12],["0001050377","PC Connection","CNXN",["pc connection"],[874313000,23,"q","2026-09-30"],12],["0001474432","Everpure","P",["pure storage","everpure"],[1185898000,38,"q","2026-08-02"],1],["0001107843","Qualys","QLYS",["qualys"],[188049000,11,"q","2026-09-30"],12],["0001560327","Rapid7","RPD",["rapid7"],[212404000,-3,"q","2026-09-30"],12],["0000101829","RTX Corp","RTX",["raytheon","rtx","rtx corporation"],[24965000000,11,"q","2026-09-30"],12],["0001571123","SAIC","SAIC",["saic","science applications international"],[1880000000,6,"q","2026-07-31"],1],["0002030781","SailPoint","SAIL",["sailpoint"],[308813000,17,"q","2026-07-31"],1],["0001108524","Salesforce","CRM",["salesforce"],[11630000000,13,"q","2026-10-31"],1],["0001583708","SentinelOne","S",["sentinelone"],[291981000,21,"q","2026-07-31"],1],["0001373715","ServiceNow","NOW",["servicenow"],[4106000000,21,"q","2026-09-30"],12],["0001640147","Snowflake","SNOW",["snowflake"],[1546793000,35,"q","2026-07-31"],1],["0001094285","Teledyne","TDY",["teledyne"],[1684900000,9,"q","2026-09-27"],12],["0001660280","Tenable","TENB",["tenable"],[276387000,9,"q","2026-09-30"],12],["0000831641","Tetra Tech","TTEK",["tetra tech"],[5076737000,-7,"y","2026-09-27"],9],["0000217346","Textron","TXT",["textron"],[3751000000,4,"q","2026-10-03"],12],["0000860731","Tyler Technologies","TYL",["tyler technologies"],[647566000,9,"q","2026-09-30"],12],["0001601548","V2X","VVX",["v2x"],[1271463000,9,"q","2026-10-02"],12],["0001393052","Veeva Systems","VEEV",["veeva","veeva systems"],[927963000,18,"q","2026-07-31"],1],["0000732712","Verizon","VZ",["verizon"],[34313000000,1,"q","2026-09-30"],12],["0001327811","Workday","WDAY",["workday"],[2705000000,11,"q","2026-10-31"],1],["0001713683","Zscaler","ZS",["zscaler"],[949326000,20,"q","2026-10-31"],7]];                             /* [SEC number, name, ticker, names in award data, [revenue, % on a year earlier, q|y, period end] or null, fiscal year end month or null]: the same table Market Check uses, copied in at build time */
   const WALK = { name: 'AWS', term: 'Amazon Web Services', kw: 'AWS', maker: 'amazon' };
+  const RESELLER = /CARAHSOFT|\bCDW\b|\bSHI\b|INSIGHT PUBLIC|DLT SOLUTIONS|IMMIX|THUNDERCAT|WORLD WIDE TECH|IRON BOW|RED RIVER|PRESIDIO|MYTHICS|EPLUS|FOUR POINTS|TD SYNNEX|INGRAM|\bFCN\b|V3GATE|AFFIGENT|GOVPLACE|SWISH DATA|MERLIN INTERNATIONAL|GOVSMART|WESTWIND/i;                   /* Market Check's own list of resellers, copied in at build time */
   const track = (n) => { if (typeof window.qbTrack === 'function') window.qbTrack(n); else (window.qbTrackQ = window.qbTrackQ || []).push(n); };
   const el = (tag, attrs, ...kids) => { const n = document.createElement(tag); for (const k in attrs || {}) { if (attrs[k] != null) n.setAttribute(k, attrs[k]); } n.append(...kids.flat().filter(x => x != null)); return n; };
   const money = (n) => { const a = Math.abs(n), t = (v, d) => d ? v.toFixed(d).replace(/\.?0+$/, '') : v.toFixed(0);
@@ -700,18 +723,31 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
       if (!t) { location.href = '/ask-mark/#draft=' + encodeURIComponent(words); return; }
       t.value = words; t.dispatchEvent(new Event('input', { bubbles: true })); t.scrollIntoView({ behavior: 'smooth', block: 'center' }); t.focus({ preventScroll: true }); track('home_five_ask'); });
     const more = (href, text) => el('p', { class: 'p5-more' }, el('a', { href }, text));
+    /* One observation beside the chart: the same product reaches different agencies by different routes. For each of the biggest buyers, who holds most of its
+       contracts that name the product, and whether that's the maker, a reseller or another prime. Up to three buyers, one per route, each linked to its contracts. */
+    { const obs = document.getElementById('mh-obs'), seen = new Set(), lines = [];
+      const route = (n) => cap(n).toLowerCase().startsWith(WALK.maker) ? 'direct' : RESELLER.test(n) ? 'reseller' : 'prime';
+      for (const a of ags) { if (lines.length === 3) break;
+        const hs = group(rows.filter(r => r[0] === a.name), 2), h = hs[0]; if (!h || h.v < a.v * 0.5) continue;      // only where one holder has most of that agency's dollars
+        const k = route(h.name); if (seen.has(k)) continue; seen.add(k);
+        const who = el('a', { href: buyer(a) }, short(a.name)), amt = h.v >= a.v * 0.995 ? 'all ' + money(a.v) + '.' : money(h.v) + ' of its ' + money(a.v) + '.';
+        lines.push(el('li', {}, ...(k === 'direct' ? [who, ' buys it direct from ' + cap(h.name) + ': ' + amt] : k === 'reseller' ? [who, ' buys it through a VAR, ' + cap(h.name) + ': ' + amt] : ['At ', who, ' the incumbent holds it, ' + cap(h.name) + ': ' + amt]))); }
+      if (obs && lines.length >= 2) { obs.replaceChildren(el('h2', {}, 'Same product, ' + (lines.length === 3 ? 'three' : 'two') + ' different hands on the money.'), el('ul', {}, ...lines),
+          el('p', { class: 'fine' }, 'From the ' + rows.length + ' largest active contracts that mention ' + WALK.term + ', obligated to date. Each agency opens its contracts. ', el('a', { href: '/edition/01/' }, 'Read the ' + WALK.name + ' Edition')));
+        obs.hidden = false; }
+      else if (obs) obs.hidden = true; }
     box.replaceChildren(
       step('Who has the money?', 'The agencies spending on ' + WALK.name + ': ' + money(total) + ' across ' + rows.length + ' contracts still running that mention ' + WALK.term + '.',
         ags.slice(0, 6).map(o => el('div', { class: 'p5-row bars' }, el('a', { class: 'n', href: buyer(o) }, short(o.name)), bar(o, ags[0].v), el('span', { class: 'v' }, money(o.v)))),
         ags.length > 6 ? more(mk, 'All ' + ags.length + ' agencies in Market Check') : null),
       step('Who holds the contract now?', 'Most of it reaches the government through someone else’s contract. These companies hold the most.',
         vendors.slice(0, 5).map(o => el('div', { class: 'p5-row bars' }, el('a', { class: 'n', href: '/market/?company=' + encodeURIComponent(cap(o.name)) }, cap(o.name)), bar(o, vendors[0].v), el('span', { class: 'v' }, money(o.v))))),
-      step('When does it come up again?', ending.length ? money(endSum) + ' ends in the next 18 months. Each one is a recompete, a renewal or an opening.' : 'Contracts reaching their current end date in the next 18 months.',
-        ending.length ? ending.slice(0, 5).map(r => el('div', { class: 'p5-row end' }, el('span', { class: 'd' }, day(r[4])), el('span', { class: 'n' }, short(r[0])), el('span', { class: 'w' }, cap(r[2])), el('span', { class: 'v' }, money(r[3])))) : el('div', { class: 'p5-row' }, 'None of the largest contracts end in the next 18 months.'),
-        ending.length > 5 ? more(mk + '&mode=ending&horizon=18', 'All ' + ending.length + ' in Market Check') : null),
       cos.length ? step('What pressure is the incumbent under?', 'Public companies tell their investors what they won’t tell you: revenue, direction and the filings behind them.', cos.slice(0, 3).map(coEl)) : null,
       step('Who do I call?', 'LinkedIn, already narrowed to the company and your product: the reseller’s rep who carries your line, and the jobs that show where a prime is staffing the work.',
         vendors.filter(o => !cap(o.name).toLowerCase().includes(WALK.term.toLowerCase())).slice(0, 3).map(o => el('div', { class: 'p5-row call' }, el('span', { class: 'n' }, cap(o.name)), ...li(cap(o.name))))),
+      step('When does it come up again?', ending.length ? money(endSum) + ' ends in the next 18 months. Each one is a recompete, a renewal or an opening.' : 'Contracts reaching their current end date in the next 18 months.',
+        ending.length ? ending.slice(0, 5).map(r => el('div', { class: 'p5-row end' }, el('span', { class: 'd' }, day(r[4])), el('span', { class: 'n' }, short(r[0])), el('span', { class: 'w' }, cap(r[2])), el('span', { class: 'v' }, money(r[3])))) : el('div', { class: 'p5-row' }, 'None of the largest contracts end in the next 18 months.'),
+        ending.length > 5 ? more(mk + '&mode=ending&horizon=18', 'All ' + ending.length + ' in Market Check') : null),
       el('div', { class: 'p5-end' }, el('div', {}, el('h3', {}, 'Now what do you do with it?'), el('p', {}, 'See all of it in Market Check, down to each contract, or ask what I’d do first.')),
         el('div', { class: 'acts' }, el('a', { class: 'go', href: mk }, 'Open it in Market Check'), ask)),
       el('p', { class: 'p5-cap' }, 'The ' + rows.length + ' largest active contracts that mention ' + WALK.term + ', obligated to date. USAspending.gov, today. It’s the same search Market Check runs for ' + WALK.name + '.'));

@@ -1057,3 +1057,75 @@ Mark decided against it the same day: too much to set up and keep running (a Lam
 ## 2026-12-15: market search on the home page's chart card
 
 The "What do you sell? / Follow the money" search moved from the five-answers section to the top of the chart card, under "Where the AWS money goes", with "Showing AWS. Search yours." beneath it (the Edition link shares that line). "Open this market" is now a text link after "Ask Mark about this market". Reason: people didn't know the old button led to a search, and some would type a product into the Ask Mark box. The headline and the Ask Mark box didn't move. The field has `width:0; flex:1 1 0` and `.hero-flow` has `min-width:0`, or the phone layout scrolls sideways.
+
+## 2026-12-17: Follow the Money is the primary experience
+
+Mark's brief: the front door is the market, not the chat. This lifts the old rule that the "Ask the hard questions" hero stays above the fold.
+
+Home page (home.src.html)
+- Top left: h1 "Follow the federal money.", subhead, a labeled search ("Search a product, company, or agency", button "Follow the money"), then one live observation (`#mh-obs`): for up to three of the biggest AWS buyers, one per route, who holds most of that agency's contracts and whether that's the maker, a reseller or another prime ("Same product, three ways to buy it."). Only agencies where one holder has at least half the dollars; hidden unless two routes are found. Each agency links to its contracts in Market Check; the line under it links to the Edition. `RESELLER` is copied from Market Check at build time (`__RESELLER__`).
+- Top right: the AWS chart card, now titled "An example: where the AWS money goes".
+- Ask Mark (`#ask`: its headline, photo and the chat box) sits after the five answers and before the calculators. Still "Ask Mark" in the menu. The page's Ask buttons still fill and scroll to it.
+- Title, description and share tags now say Follow the Federal Money; the share picture is card-market.jpg.
+
+Market Check (the readout, `drawTrail` / `paintTrailNext`)
+- "What the records show" sits between the number and the chart: four lines in the order the money moves.
+  1. Funded by: the top funding agency (or sub-agency inside one agency) and its share. Says so when the funding agency isn't in the records.
+  2. Awarded by: the largest awarding office; the vehicle when the award number matches a known pattern (`VEHICLES`), otherwise "no vehicle identified"; and the dollars where the signing agency isn't the paying one.
+  3. Held by: the top prime, tagged maker or reseller, with its share of what's shown.
+  4. Goes next: filled in when the subaward search answers (`drawPrimes` calls `tell()`): "Reported subawards show X paying Y $Z in the past 12 months", none reported, not checked for this kind of search, or failed to load. When the top holder is also a reporting prime it says the records support the path. When the contracts name a product and someone other than its maker holds them, it says that and that what the holder pays the maker isn't in the records.
+- Every line links to its contracts: the name and "See its N contracts" narrow the search (product and filters kept, same `pick()` as the chart); "N contracts below" scrolls to the table; a claim resting on one contract links to its USAspending record; the subaward line links to the section and the prime's record.
+- Foot: dollars are prime obligations to date; who owns the requirement and who shaped the decision aren't in the records; "Ask Mark about this buying path".
+- Fixed rules, no AI. Hidden for subcontract searches and the Accounts view. The old one-sentence lead (`drawLead`) is no longer called.
+- Subcontract searches now label their total "in reported subawards (what primes say they paid, not prime obligations)".
+- Ask Mark handoff (`askBrief`): the four lines are included, and the question is what the path might mean for a seller and what to verify about who shapes the decision. The button is "Ask Mark about this buying path". No Lambda change.
+
+Checked on mock data (test/trail24.py, home25.py): AWS, a funder drilldown, an office drilldown, a holder drilldown with a dollar floor set (filters kept), a company view, a one-contract result, the HHS view where the holder is the reporting prime, 1280 and 390 wide, source links, the home search and observation links, the home Ask handoff, saved accounts (acct.py), and the repo's node tests. Not checked against live USAspending.
+Known: office names come through `nice()` and lose their capitals ("Ditco-Scott"), as they always have in the chart. The home share picture still says "Who's buying what you sell?".
+
+## 2026-12-17: next direction, a search that doesn't depend on the product's name
+
+Mark asked whether this is the best prospecting tool it could be. Answer given: no. Biggest gap: Market Check only finds contracts whose description names the product, and most resale doesn't. Chosen fix: when name hits are thin, show who holds the product's CATEGORY (product/service codes, or NAICS) at the agency, labelled as the likely route and not as proof.
+Constraints restated: no SAM.gov (key needed), only public data with no key or limit, still live.
+Before building (standing rule: measure first): `route-check.console.js` (QB_ROUTE). For AWS and Zscaler at Army, VA and HHS it compares named contracts with every active contract in the same top three product/service codes, and with the same top three NAICS. It reports holders, how many are resellers, whether the named holders show up, and sample descriptions. One request at a time. Waiting on Mark's run.
+Other open sources looked at: FedRAMP Marketplace (which agencies authorized which cloud product; JSON/CSV export, no API), GSA Acquisition Gateway forecast and agency forecasts (public, mixed formats). FPDS's public site and feed are retired; its replacement needs a key.
+
+## 2026-12-17: built around how Mark sold: who controls the money
+
+Mark: "I don't give a shit about contract dates, ceilings, or extensions. I focused on who controlled the money, was it the incumbent or a VAR. Following the money to who made buying decisions was how I closed." CALC, Site Scanning, IT Collect and option-date ideas are dropped. Don't propose date or ceiling features again.
+
+Market Check
+- **Who controls the money?** (`drawControl`, in the `#pays` slot, product searches only): one row per agency (sub-agency inside one agency). The holder of at least half that buyer's dollars decides the route (`routeOf`): **Direct** (the maker), **VAR** (matches `RESELLER`), **Incumbent** (anyone else), or **Split** when no one has half. Each row shows the holder and its share (click: that holder at that agency) and Mark's rule for where the decision sits (`routeRule`): VAR, the program office chose the product, ask the VAR's rep who the buyer is, sell to the agency; Incumbent, its PM or architect decides, sell to the prime; Direct, the decision is inside the agency. The dek gives the mix across all dollars shown and says the rule is a rule of thumb, not a record. Company and agency-only searches keep the old buyer list.
+- **Who else holds this kind of buying here?** (`drawLikely`, `#likely`): inside one agency on a product search, asks for every active contract there in the product's top two product/service codes (taken from the named contracts; if fewer than three, from the product's contracts across government), drops the ones already shown, and lists the holders with VAR/Direct tags. Shows even when no contract at that agency names the product. Labelled "likely routes, not proof". Clicking a holder opens its contracts there in those codes. **Not measured live**: the category may be too broad to be useful; `route-check.console.js` parts A to C answer that (ignore D and E).
+- "reseller" reads "VAR" in the readout, holder tags and the Ask Mark brief. The brief now carries "who controls the money, by agency" and drops the ending-contracts list when it has that.
+- "When does it come up again?" moved to the bottom. "Who do I call first?" lost its date-based line; the VAR line is now "They hold the paper on $X here. Ask their rep who the buyer is."
+Home page: the observation reads "Same product, three different hands on the money" with VAR / incumbent / direct wording; the date question is last of the five.
+Not renamed: the tool is still called Market Check in the menu, titles and Ask Mark's instructions.
+Tests: test/ctl26.py (control view, holder click, VA likely route, an agency with no named contracts, company view, the brief, 1280 and 390), plus the full set and the node tests.
+
+## Dec 17, 2026: FedCatalog links (links only, no data moved)
+
+- "Who controls the money?" rows link to that agency's FedCatalog page ("What Army has authorized"), and the section foot links the product's maker
+  page ("Which agencies have authorized Amazon Web Services"). "Who else holds this kind of buying here?" links the same agency page.
+- A link is drawn only when the FedCatalog page exists. `FC_AG` (240 agency addresses) and `FC_VN` (648 vendor addresses) in the Market Check source
+  come from FedCatalog's sitemaps dated Oct 7, 2026. `fcAgency()` maps USAspending names to them (`FC_ALIAS` covers Army, Air Force, USAID). The
+  Department of Defense as a whole has no FedCatalog page, so it gets no link. Refresh the two lists if FedCatalog adds agencies or vendors.
+- No FedCatalog number is shown on QuotaBird. Every link carries the label that an authorization isn't a purchase.
+- Not built: the join ("authorized here, no contract names it"). It needs FedCatalog's `src/` folder (`src/data/snapshot.js`, `src/build.py`) so
+  FedCatalog can publish one small file QuotaBird reads. Test: `test/fc27.py`.
+
+## Dec 17, 2026 (later): "Where is it cleared to run?" from FedCatalog data
+
+- Replaces the FedCatalog link lines added earlier today (and the two embedded address lists, which are gone).
+- New section `#cleared` after `#likely`, product searches only (`drawCleared()` in the Market Check source). It loads
+  `https://fedcatalog.com/data/quotabird.js` with a script tag the first time a product search is drawn (`fcLoad()`), so no key, server or CORS
+  setting is involved. If the file can't be read, the section stays hidden and nothing else changes.
+- Across government: how many departments and agencies have authorized the maker's offerings, and which of those have no contract among the
+  ones shown that names it (each narrows the search to that agency). Inside one agency: whether it's authorized there, the offerings by name,
+  and whether a contract names it.
+- Cloud searches (AWS, Azure, Google Cloud, Oracle Cloud): the software vendors authorized at that agency that run on that cloud; each one
+  searches that vendor inside the agency. Software searches: which clouds the maker runs on, with a button to follow that cloud's money.
+- OneGov: a line when the maker has a current GSA OneGov agreement (discount, expiry).
+- This is the one part of Market Check that is not a live call. It is a nightly file; the section shows the rebuild date and says an
+  authorization isn't a purchase. A department's list is the union of its bureaus' records. Agency names are matched by `fcAgency()`.
+- Depends on FedCatalog's `quotabird_file()` in its `src/build.py`. Test: `test/fc28.py` (uses a real generated file, mock spending data).

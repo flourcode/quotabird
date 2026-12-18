@@ -1028,7 +1028,8 @@ def _sec_table():
 EDITIONS = [dict(no='01', month='December 2026', asof='December 5, 2026', title='How AWS gets sold to government',
                  dek="One market a month: what the contracts say, how to work it, and who's hiring.")]
 _cover = {'01': 'Who really sells AWS to the government?'}
-home = open('home.src.html').read().replace('__SEC__', _sec_table()).replace('__EDITION__', f'<a href="/edition/{EDITIONS[-1]["no"]}/">Edition {EDITIONS[-1]["no"]}: {_cover[EDITIONS[-1]["no"]]}</a>').replace('__MARKET__', _market).replace('__NOTES__', home_notes()).replace('__NOTECOUNT__', str(len(NOTES))).replace('__BUILD__', BUILD).replace('<!--shorts-->', shorts_strip())
+_reseller = re.search(r'const RESELLER = (/.*?/[a-z]*);', open('market.src.html', encoding='utf-8').read()).group(1)
+home = open('home.src.html').read().replace('__SEC__', _sec_table()).replace('__RESELLER__', _reseller).replace('__EDNO__', EDITIONS[-1]['no']).replace('__EDITION__', f'<a href="/edition/{EDITIONS[-1]["no"]}/">Edition {EDITIONS[-1]["no"]}: {_cover[EDITIONS[-1]["no"]]}</a>').replace('__MARKET__', _market).replace('__NOTES__', home_notes()).replace('__NOTECOUNT__', str(len(NOTES))).replace('__BUILD__', BUILD).replace('<!--shorts-->', shorts_strip())
 open('index.html', 'w').write(home)
 # /tools/: every calculator and check, the shelves that used to be the home page (Ask Mark is the front door now)
 os.makedirs('tools', exist_ok=True)
@@ -3027,17 +3028,20 @@ _how = note_head('How to use Market Check', 'A worked example in ten steps: from
   <h2>2. Follow the money</h2>
   <p>The page leads with one number and the <strong>money flow</strong> chart: who pays on the left, who holds the contract on the right. When the buying offices split an agency's money they get a column in the middle; when they'd only repeat the agency, they don't. Tap an agency or an office to go inside it. Inside one agency the chart starts a level down, at its sub-agencies.</p>
 
+  <p>Between the number and the chart, <strong>What the records show</strong> says it in four lines, in the order the money moves: who funds it, which office awards it (and on which contract vehicle, when the award number gives it away), who holds the contract, and where it goes next. The last line reads the subaward reports: when a prime reports paying your product's maker, it says so; when nothing is reported, it says the trail stops there. Each line links to the contracts behind it, and following one keeps your product and filters. It's written by fixed rules, not by AI.</p>
+
   <h2>3. Read the answers</h2>
   <p>Under the chart the page answers the questions you'd ask before a meeting, in order.</p>
   <ul>
-    <li><strong>Who has the money?</strong> The agencies paying, largest first, and who mostly holds each one's contracts.</li>
+    <li><strong>Who controls the money?</strong> For a product search, one row per agency: who holds most of its contracts that name your product, and whether that's a <strong>VAR</strong>, an <strong>Incumbent</strong> prime or the agency buying <strong>Direct</strong> from the maker. Under each is a rule of thumb for where the decision sits. The route comes from the records; the rule of thumb is Mark's, from selling this way.</li>
+    <li><strong>Who else holds this kind of buying here?</strong> Once you're inside one agency. Most resale never names the product, so this lists who holds every active contract there in the same product codes, named or not. Likely routes, not proof.</li>
     <li><strong>Who holds the contract now?</strong> The companies carrying your product, with the agencies each one sells into and <strong>People</strong> and <strong>Jobs</strong> links to LinkedIn, already narrowed to the product or agency you searched. The maker is tagged <strong>Direct</strong>. Most resale and marketplace buying never names the product, so read this as who to call, not as market share.</li>
     <li><strong>Which primes buy it as a sub?</strong> For a product, the prime contractors that report paying its maker as a subcontractor, and the agencies that work is for. Primes don't report every subcontract, so it's a floor.</li>
-    <li><strong>When does it come up again?</strong> What ends in the next 18 months, by federal quarter, then the next contracts to end. An end date isn't a recompete date, so check each one.</li>
     <li><strong>What pressure is the incumbent under?</strong> When a company in the view is publicly traded: its latest revenue and whether it's up or down on a year earlier, with links to its filings on SEC.gov, its stock chart and recent news.</li>
     <li><strong>Who do I call first?</strong> A few places to start, picked from the contracts by fixed rules, not written by AI.</li>
+    <li><strong>When does it come up again?</strong> What ends in the next 18 months, by federal quarter, then the next contracts to end. An end date isn't a recompete date, so check each one.</li>
   </ul>
-  <p><strong>Copy as text</strong> puts the whole view on your clipboard for an email or a QBR doc. <strong>Ask Mark about this market</strong> sends him the names, dollars and dates and asks what he'd go after first.</p>
+  <p><strong>Copy as text</strong> puts the whole view on your clipboard for an email or a QBR doc. <strong>Ask Mark about this buying path</strong> sends him those public facts and asks what they might mean for a seller and what to verify about who shapes the decision.</p>
 
   <h2>4. Save it as an account</h2>
   <p>Tap <strong>Save as an account</strong>. An account is any mix of what you sell, a partner and a place: "AWS through GDIT at HHS" is one account, and so is "Zscaler at DoD". Keep as many as you carry. <strong>All accounts</strong> puts them on one screen, which is the view for a manager with several teams or partners.</p>

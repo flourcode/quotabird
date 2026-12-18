@@ -143,6 +143,12 @@ a{color:var(--stamp)}
 .chan.step>.sa>ol>li:first-child,.chan.step>.sa>ul>li:first-child{border-top:0}
 .chan.step>.sa ol.moves{margin:14px 0 4px}
 .chan.step>.sa .seclist{margin-top:0}
+.chan .rule{margin:6px 0 0;font-size:.875rem;line-height:1.4;color:var(--muted)}
+.chan .rule b{color:var(--ink);font-weight:650}
+.chan .rule a.fc,.chan .via a.fc,.chan .sq a.fc{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+.chan .rule button.plain{font:inherit;color:var(--ink);text-decoration:underline;text-underline-offset:2px;padding:0;min-height:0}
+#cleared .via{margin-top:8px}
+#cleared .rule+.rule{margin-top:12px}
 .chan .sh{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line);font-weight:650;font-size:.9375rem}
 .chan .when{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
 .chan .when .d{flex:0 0 76px;font-weight:650;font-variant-numeric:tabular-nums}
@@ -194,6 +200,19 @@ a{color:var(--stamp)}
 .vyear{margin:12px 0 0;font-size:.875rem;color:var(--muted);max-width:none}
 .vyear b{color:var(--ink)}
 .vlead{margin:8px 0 0;font-size:1rem;max-width:62ch}.vlead button{margin-left:6px}
+.trail{margin:14px 0 16px;padding:12px 0 0;border-top:1px solid var(--line)}
+.trail h3{margin:0 0 6px;font-size:.8125rem;font-weight:650;color:var(--muted)}
+.trail ol{list-style:none;margin:0;padding:0;counter-reset:tr}
+.trail li{display:grid;grid-template-columns:118px 1fr;gap:2px 12px;padding:5px 0;font-size:.9375rem;line-height:1.4;counter-increment:tr}
+.trail li>b{font-weight:650;white-space:nowrap}.trail li>b::before{content:counter(tr) ". ";color:var(--muted);font-weight:500}
+.trail li>span{min-width:0}
+.trail .tl{background:none;border:0;padding:0;font:inherit;font-weight:650;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
+.trail a{color:inherit;text-underline-offset:3px}
+.trail .src{white-space:nowrap;color:var(--muted);font-size:.875rem;margin-left:4px}
+.trail .src .tl,.trail .src a{font-weight:500}
+.trail .gap{color:var(--muted)}
+.trail-end{margin:6px 0 0;font-size:.875rem;color:var(--muted)}
+@media (max-width:600px){.trail li{grid-template-columns:1fr;padding:7px 0}}
 .vacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 @media print{.vacts{display:none}}
 .vacts a.plain{text-decoration:none;display:inline-flex;align-items:center}
@@ -633,10 +652,17 @@ input.blank::placeholder{color:var(--mut);opacity:1}
           </div>
         </div>
       </div>
+      <!-- What the records show, in the order the money moves: who funds it, where it's bought, who holds the contract, where it goes next.
+           Written by fixed rules from the rows on this page (drawTrail); no AI. Every line links to the contracts behind it. -->
+      <div class="trail" id="v-trail" hidden>
+        <h3>What the records show</h3>
+        <ol id="v-steps"></ol>
+        <p class="trail-end" id="v-trail-end"></p>
+      </div>
       <div id="v-chart"></div>
       <ul class="vlegend" id="v-legend" aria-label="Agency colors"></ul>
       <p class="vsrc" id="v-src"></p>
-      <div class="vacts"><a class="plain" id="v-ask" href="#" hidden>Ask Mark about this market</a><button class="plain" id="v-report">Copy as text</button><button class="plain" id="v-save">Save as an account</button><button class="plain" id="v-share">Share this view</button></div>
+      <div class="vacts"><a class="plain" id="v-ask" href="#" hidden>Ask Mark about this buying path</a><button class="plain" id="v-report">Copy as text</button><button class="plain" id="v-save">Save as an account</button><button class="plain" id="v-share">Share this view</button></div>
       <p class="vyear" id="v-year" hidden></p>
       <p class="vsub" id="v-sub" hidden></p>
       <p class="vnote" id="v-note"></p>
@@ -644,12 +670,14 @@ input.blank::placeholder{color:var(--mut);opacity:1}
 
     <section class="take" id="take" aria-label="Quick take" hidden></section>
     <!-- the answers, in the order a seller asks them. Each is a question on the left and its answer in a card on the right, like the home page. -->
-    <section class="chan" id="pays" aria-label="Who has the money" hidden></section>
+    <section class="chan" id="pays" aria-label="Who controls the money" hidden></section>
+    <section class="chan" id="likely" aria-label="Who else holds this kind of buying here" hidden></section>
+    <section class="chan" id="cleared" aria-label="Where it is cleared to run" hidden></section>
     <section class="chan" id="chan" aria-label="Who holds the contract now" hidden></section>
     <section class="chan" id="primes" aria-label="Who gets paid underneath" hidden></section>
-    <section class="chan" id="when" aria-label="When it comes up again" hidden></section>
     <section class="chan sec" id="sec" aria-label="What pressure the incumbent is under" hidden></section>
     <section class="chan" id="moves" aria-label="Who to call first" hidden></section>
+    <section class="chan" id="when" aria-label="When it comes up again" hidden></section>
     <section class="terr" id="terr" aria-label="Your accounts" hidden></section>
 
     <section class="sheet" aria-label="Results">
@@ -1362,9 +1390,152 @@ function pick(i, o, sub) {                     // tapping a tile or a node narro
 /* The page reads top to bottom like the report: the number, a sentence or two, the money flow, who holds the work, how it flows down, first moves, the contracts.
    drawLead is the sentence: who holds the most and how concentrated it is, then what ends within 12 months. It replaced four "quick take" cards. */
 const qa = (box, q, why, ...kids) => { box.classList.add("step"); box.replaceChildren(el("div", {class:"sq"}, el("h2", {}, q), typeof why === "string" ? el("p", {}, why) : why), el("div", {class:"sa"}, ...kids)); box.hidden = false; };
+/* ---------- FedCatalog: where a product is cleared to run ----------
+   FedCatalog (Mark's other site) rebuilds nightly from the FedRAMP Marketplace and GSA OneGov and publishes one small file for this page,
+   fedcatalog.com/data/quotabird.js: which agencies have authorized which cloud offerings, what each runs on, and current OneGov agreements. It answers
+   what the spending records can't: where a product is cleared to run whether or not any contract names it. It is a nightly file, not a live call, so
+   its date is shown. An authorization is not a purchase, and the section says so. If the file can't be read the section stays hidden and nothing else changes. */
+const FC = "https://fedcatalog.com"; let fcData = null, fcState = "";
+function fcLoad() {
+  if (fcState) return; fcState = "loading";
+  const sc = document.createElement("script"); sc.src = FC + "/data/quotabird.js"; sc.async = true;
+  sc.onload = () => { const d = window.FC_QB; fcData = d && Array.isArray(d.p) && d.a && typeof d.a === "object" ? d : null; fcState = fcData ? "ok" : "fail"; if (fcData) drawCleared(); };
+  sc.onerror = () => { fcState = "fail"; };
+  document.head.appendChild(sc);
+}
+const FC_ALIAS = {"department-of-the-army": "united-states-army", "department-of-the-air-force": "united-states-air-force", "agency-for-international-development": "united-states-agency-for-international-development"};
+const FC_FAM = {"amazon web services": ["aws", "AWS"], "microsoft azure": ["azure", "Azure"], "google cloud": ["google", "Google Cloud"], "oracle cloud": ["oci", "Oracle Cloud"]};
+const FC_FAM_KW = {aws: "AWS", azure: "Azure", google: "Google Cloud", oci: "Oracle Cloud"};
+const fcSlug = s => String(s || "").toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+/* An agency as USAspending names it -> FedCatalog's records for it and for the agencies under it (a department's list is the union of its bureaus'). */
+function fcAgency(name) {
+  const A = fcData.a, s = fcSlug(name), bare = s.replace(/^(u-s|us|united-states)-/, ""), cands = [FC_ALIAS[s], s, bare, "united-states-" + bare, "u-s-" + bare, "us-" + bare].filter(Boolean);
+  const own = cands.find(x => A[x]), top = own || cands.find(x => Object.keys(A).some(k => A[k].d === x)); if (!top) return null;
+  const keys = [own, ...Object.keys(A).filter(k => A[k].d === top)].filter(Boolean);
+  return {slug: own || "", ids: new Set(keys.flatMap(k => A[k].p))};
+}
+const fcVendor = (q, makers) => { const have = new Set(fcData.p.map(p => p[2])); return [...makers, q.canon, ...(q.keywords.length === 1 ? q.keywords : [])].map(fcSlug).find(x => x && have.has(x)) || ""; };
+const fcLink = (href, text) => el("a", {class:"fc", href, target:"_blank", rel:"noopener"}, text);
+const fcDay = d => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(d || ""); return m ? ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+m[2] - 1] + " " + +m[3] + ", " + m[1] : ""; };
+function drawCleared() {
+  const box = $("cleared"); if (!box) return;
+  const q = parseKw();
+  if (view !== "search" || !productCtx(false) || f.mode !== "market" || q.psc.length || q.naics.length) { box.hidden = true; return; }
+  if (fcState !== "ok") { box.hidden = true; fcLoad(); return; }
+  const makers = (q.maker || makerOf(q.keywords)).split("|").filter(Boolean), vs = fcVendor(q, makers), P = fcData.p, name = q.canon || f.kw.trim();
+  const fam = FC_FAM[(q.canon || "").toLowerCase()] || null;      // the search is for a cloud itself: what runs on it matters as much as where it's cleared
+  if (!vs && !fam) { box.hidden = true; return; }
+  const vName = vs && !fam ? P.find(p => p[2] === vs)[1] : name, short = n => nice(n).replace(/^Department of (the )?/, "");
+  const rawWhere = f.office || (q.agencies[0] && q.agencies[0].name) || f.agency || "", where = short(rawWhere), data = vizData(), kids = [];
+  const offer = i => fcLink(FC + "/software/" + P[i][3] + "/", P[i][0]);
+  const go = fn => () => { fn(); f.bo = ""; f.recipient = f.recipientName = ""; view = "search"; commit(); };
+  if (rawWhere) {                       // inside one agency: is it cleared here, and does a contract name it
+    const ag = fcAgency(rawWhere); if (!ag) { box.hidden = true; return; }
+    const mine = vs ? [...ag.ids].filter(i => P[i][2] === vs) : [];
+    if (vs) kids.push(mine.length
+      ? el("p", {class:"rule"}, el("b", {}, where), " has authorized " + (mine.length === 1 ? "" : mine.length + " " + vName + " offerings: "), ...mine.slice(0, 4).flatMap((i, n) => [n ? ", " : "", offer(i)]), mine.length > 4 ? " and " + (mine.length - 4) + " more" : "", ". ",
+          data.length ? data.length + (data.length === 1 ? " contract here names it." : " contracts here name it.") : "No contract here names it, so the money is inside someone else’s contract. Ask the holders listed on this page.")
+      : el("p", {class:"rule"}, "FedRAMP lists no " + where + " authorization record for " + vName + (data.length ? ", though " + data.length + (data.length === 1 ? " contract here names it" : " contracts here name it") + ". Agencies don’t always file one." : ". It may run under a parent agency’s authorization, or not be in use here.")));
+    if (fam) {                          // who brings this cloud in: the software authorized here that runs on it
+      const by = new Map(); for (const i of ag.ids) if (P[i][2] !== vs && (" " + P[i][4] + " ").includes(" " + fam[0] + " ")) { const v = by.get(P[i][2]) || {name: P[i][1], n: 0}; v.n++; by.set(P[i][2], v); }
+      const vend = [...by.values()].sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
+      if (vend.length) kids.push(el("p", {class:"rule"}, el("b", {}, vend.length + " software vendors"), " authorized at " + where + " run on " + fam[1] + ". Their contracts bring " + fam[1] + " spend with them. Pick one to see who holds its money here:"),
+        el("div", {class:"via"}, ...vend.slice(0, 14).map(v => el("button", {class:"tag", onclick: go(() => { f.kw = v.name; })}, v.name)), vend.length > 14 ? (ag.slug ? fcLink(FC + "/agencies/" + ag.slug + "/", "+" + (vend.length - 14) + " more on FedCatalog") : el("span", {}, "+" + (vend.length - 14) + " more")) : null));
+    }
+  } else {                              // across government: where it's cleared and none of the contracts shown names it
+    if (vs) {
+      const named = new Set(data.map(r => r.agency)), opts = [...$("f-agency").options].map(o => o.value).filter(Boolean);
+      const auth = opts.filter(a => { const g = fcAgency(a); return g && [...g.ids].some(i => P[i][2] === vs); }), gap = auth.filter(a => !named.has(a));
+      if (auth.length) kids.push(el("p", {class:"rule"}, el("b", {}, vName), " is authorized at " + auth.length + (auth.length === 1 ? " department or agency" : " departments and agencies") + ". ",
+          gap.length ? "At " + gap.length + " of them, none of the contracts shown names it. That money is inside a VAR’s or a prime’s contract:" : "Every one of them has a contract shown that names it."),
+        gap.length ? el("div", {class:"via"}, ...gap.slice(0, 14).map(a => el("button", {class:"tag", onclick: go(() => { f.agency = a; f.office = f.officeTop = ""; })}, short(a))), gap.length > 14 ? el("span", {}, "+" + (gap.length - 14) + " more") : null) : null);
+    }
+    if (fam) { const n = P.filter(p => p[2] !== vs && (" " + p[4] + " ").includes(" " + fam[0] + " ")).length;
+      if (n) kids.push(el("p", {class:"rule"}, n + " authorized offerings from other vendors run on " + fam[1] + ". Open an agency to see which ones are cleared there.")); }
+  }
+  if (vs && !fam) {                     // a software maker: the cloud it runs on is a second route in
+    const fams = [...new Set(P.filter(p => p[2] === vs).flatMap(p => p[4].split(" ").filter(Boolean)))].filter(k => FC_FAM_KW[k]);
+    if (fams.length) kids.push(el("p", {class:"rule"}, vName + " runs on " + fams.map(k => FC_FAM_KW[k]).join(", ").replace(/, ([^,]*)$/, " and $1") + ". Whoever holds that cloud" + (rawWhere ? " here" : "") + " is a second route in: ",
+      ...fams.flatMap((k, n) => [n ? ", " : "", el("button", {class:"plain", onclick: go(() => { f.kw = FC_FAM_KW[k]; })}, "follow the " + FC_FAM_KW[k] + " money")]), "."));
+  }
+  for (const g of (vs && fcData.og && fcData.og[vs]) || []) kids.push(el("p", {class:"rule"}, el("b", {}, g.v + " has a GSA OneGov agreement"), g.e ? " through " + fcDay(g.e) : "", g.d ? ": " + g.d : "", ". Agencies can buy on it direct from the maker, which loosens a VAR’s hold. ", fcLink(FC + "/onegov/", "OneGov agreements")));
+  if (!kids.length) { box.hidden = true; return; }
+  qa(box, rawWhere ? "Is it cleared to run here?" : "Where is it cleared to run?", ["FedRAMP authorization records from ", fcLink(FC + (vs ? "/vendors/" + vs + "/" : "/"), "FedCatalog"), ", rebuilt " + fcDay(fcData.built) + ". An authorization isn’t a purchase. It says the product is approved to run there."].reduce((p, x) => (p.append(x), p), el("p", {})), ...kids);
+}
+/* ---------- Who controls the money ----------
+   How Mark sold: find who controls the money at an agency, a VAR, the incumbent prime, or the agency buying direct, because that says where the buying
+   decision sits. The route is read from the records (who holds most of a buyer's contracts that name the product, and whether that holder is the maker,
+   a known reseller, or neither). Where the decision sits is his rule of thumb, shown as such:
+     VAR        the program office picked the product and the VAR is the paper. Ask the VAR's rep who the buyer is, then sell to the agency.
+     Incumbent  the prime's program manager or architect decides what goes in. Sell to the prime.
+     Direct     the decision is inside the agency. */
+const routeOf = (name, makers) => makers.some(m => (nice(name).toLowerCase() + " ").startsWith(m)) ? "direct" : RESELLER.test(String(name).toUpperCase()) ? "var" : "incumbent";
+const ROUTE_TAG = {var: "VAR", incumbent: "Incumbent", direct: "Direct", split: "Split"};
+const routeRule = (route, holder) => route === "var" ? [el("b", {}, holder), " is a VAR holding the paper. The program office likely chose the product. Ask the VAR’s rep who the buyer is, then sell to the agency."]
+  : route === "incumbent" ? [el("b", {}, holder), " is the incumbent. Its program manager or architect likely decides what goes in. Sell to the prime."]
+  : route === "direct" ? ["Bought direct from ", el("b", {}, holder), ". The decision sits inside the agency."] : [];
+const productCtx = sub => { const q = parseKw(); return !sub && CAN_END.includes(f.kind) && q.keywords.length > 0 && !f.recipient && !q.recipients.length && !q.notes.some(n => n.startsWith("Company: ")); };
+let controlRows = [];            // what the section last showed, for the Ask Mark handoff
+function drawControl(data, total, sub) {
+  const box = $("pays"), q = parseKw(), K = KINDS[f.kind], makers = (q.maker || makerOf(q.keywords)).split("|").filter(Boolean);
+  const first = flowPlan(data, sub)[0], lv = first === .5 ? .5 : 0, list = agg(data, lv), pct = (v, of) => (Math.round(v / of * 100) || "<1") + "%"; let all = false;
+  const byRoute = {var: 0, incumbent: 0, direct: 0}; for (const r of data) byRoute[routeOf(r.vendor || r.recipient, makers)] += r.amount;
+  const rows = list.map(o => { const mine = data.filter(r => (lvName(r, lv) || "Not reported") === o.name), hold = new Map();
+    for (const r of mine) { const k = r.vendor || r.recipient, h = hold.get(k) || {name: k, v: 0, row: r}; h.v += r.amount; hold.set(k, h); }
+    const hs = [...hold.values()].sort((x, y) => y.v - x.v), h = hs[0], share = h.v / (o.value || 1);
+    return {o, hs, h, share, route: share >= .5 ? routeOf(h.name, makers) : "split"}; });
+  controlRows = rows.slice(0, 5).map(x => nice(x.o.name).replace(/^Department of (the )?/, "") + ": " + (x.route === "split" ? "split, " + x.hs.slice(0, 2).map(h => nice(h.name) + " " + pct(h.v, x.o.value)).join(" and ") : nice(x.h.name) + " (" + ROUTE_TAG[x.route] + ") holds " + pct(x.h.v, x.o.value)) + " of " + money(x.o.value));
+  const row = x => { const o = x.o, go = list.length > 1 ? pick(0, o, sub) : null;
+    const toHolder = h => () => { const r = h.row; if (list.length > 1) { if (r.agency === o.name || !r.subAgency) { f.agency = o.name; f.office = f.officeTop = ""; } else { f.agency = ""; f.office = o.name; f.officeTop = r.agency; } f.bo = ""; } onlyRecipient(r.uei || r.recipient, r.recipient); };
+    return el("li", {}, el("div", {class:"top"}, el("span", {}, go ? el("button", {class:"who", onclick: go}, nice(o.name)) : el("span", {class:"who"}, nice(o.name)), el("span", {class:"tag"}, ROUTE_TAG[x.route])),
+        el("span", {class:"amt"}, money(o.value), el("small", {}, pct(o.value, total)))),
+      el("div", {class:"cbar"}, el("i", {style:"width:" + Math.max(1, o.value / list[0].value * 100) + "%"})),
+      el("div", {class:"via"}, ...(x.route === "split" ? [el("span", {}, "No one holds most of it:"), ...x.hs.slice(0, 3).map(h => el("button", {class:"tag", onclick: toHolder(h)}, nice(h.name) + " " + pct(h.v, o.value)))]
+        : [el("span", {}, "Held by"), el("button", {class:"tag", onclick: toHolder(x.h)}, nice(x.h.name) + " " + pct(x.h.v, o.value)), x.hs.length > 1 ? el("span", {}, "+" + (x.hs.length - 1) + " more") : null])),
+      x.route === "split" ? el("p", {class:"rule"}, "Work it holder by holder.") : el("p", {class:"rule"}, ...routeRule(x.route, nice(x.h.name)))); };
+  const mix = [["VARs hold", byRoute.var], ["incumbents hold", byRoute.incumbent], ["bought direct", byRoute.direct]].filter(m => m[1] > 0).sort((a, b) => b[1] - a[1]).map(m => m[0] === "bought direct" ? pct(m[1], total) + " is bought direct" : m[0] + " " + pct(m[1], total));
+  const name = q.canon || f.kw.trim();
+  const paint = () => qa(box, "Who controls the money?", "Of the dollars shown, " + mix.join(", ") + ". Read from who holds the " + K.label.toLowerCase() + " that name " + name + ". Where the decision sits is a rule of thumb from selling this way, not a record.",
+    el("ol", {}, ...rows.slice(0, all ? 40 : 6).map(row)),
+    rows.length > 6 ? el("button", {class:"plain more", onclick: () => { all = !all; paint(); }}, all ? "Show fewer" : "Show " + Math.min(rows.length, 40) + " " + (lv === .5 ? "sub-agencies" : "agencies")) : null);
+  paint();
+}
+/* ---------- Who else holds this kind of buying here ----------
+   Most resale never names the product, so a search by name misses the VAR that carries it. Inside one agency, this asks for every active contract in the
+   same product and service codes, named or not, and lists who holds them. It's a list of who to ask, labelled as likely and not as proof. */
+let likelyKey = "", likelyRun = 0; const likelyMemo = new Map();
+async function drawLikely() {
+  const box = $("likely"), q = parseKw(), K = KINDS[f.kind];
+  const where = nice(f.bo || f.office || (q.agencies[0] && q.agencies[0].name) || (f.agency ? optText("f-agency", f.agency) : ""));
+  if (view !== "search" || f.kind !== "contracts" || f.mode !== "market" || !productCtx(false) || q.psc.length || q.naics.length || q.must.length || !where || f.bo) { box.hidden = true; likelyKey = ""; ++likelyRun; return; }
+  const base = filters(true), key = JSON.stringify(base); if (key === likelyKey) return; likelyKey = key; box.hidden = true; const run = ++likelyRun;
+  const fields = [...BASE_FIELDS, K.date, K.amount, ...K.extra], today = iso(new Date()), active = r => !r.endDate || r.endDate >= today, makers = (q.maker || makerOf(q.keywords)).split("|").filter(Boolean);
+  if (!likelyMemo.has(key)) likelyMemo.set(key, (async () => {
+    const tally = rows => { const m = {}; for (const r of rows) if (r.psc) m[r.psc] = (m[r.psc] || 0) + r.amount; return Object.keys(m).sort((a, b) => m[b] - m[a]); };
+    let codes = tally(vizData());                 // the codes on the contracts here that do name it; if there are too few, the codes it carries across government
+    if (codes.length < 1 || vizData().length < 3) { const wide = {...base}; delete wide.agencies;
+      const d = await awardSearch({filters: wide, fields, sort: K.amount, order: "desc", limit: 100, page: 1, subawards: false}); codes = tally((d.results || []).map(r => normalize(r, "contracts")).filter(active)); }
+    codes = codes.slice(0, 2); if (!codes.length) return null;
+    const flt = {...base, psc_codes: codes}; delete flt.keywords;
+    const d = await awardSearch({filters: flt, fields, sort: K.amount, order: "desc", limit: 100, page: 1, subawards: false});
+    return {codes, rows: (d.results || []).map(r => normalize(r, "contracts")).filter(active), more: !!(d.page_metadata && d.page_metadata.hasNext)}; })().catch(() => null));
+  const got = await likelyMemo.get(key); if (run !== likelyRun) return; if (!got) { likelyMemo.delete(key); return; }
+  const named = new Set(vizData().map(r => r.id)), namedHolders = new Set(vizData().map(r => r.vendor || r.recipient)), rest = got.rows.filter(r => !named.has(r.id));
+  const hs = agg(rest, 2); if (hs.length < 2) return;
+  const tot = rest.reduce((t, r) => t + r.amount, 0), name = q.canon || f.kw.trim();
+  const open = o => () => { f.kw = got.codes.join(", "); onlyRecipient(o.row.uei || o.row.recipient, o.row.recipient); };
+  qa(box, "Who else holds this kind of buying here?", money(tot) + " on " + rest.length + (got.more ? " of the largest" : "") + " active contracts at " + where.replace(/^Department of (the )?/, "") + " in the same product codes (" + got.codes.join(", ") + ") that don’t name " + name + ". It may be in some of them. Likely routes, not proof: these are who to ask.",
+    el("ol", {}, ...hs.slice(0, 8).map(o => { const rt = routeOf(o.name, makers);
+      return el("li", {}, el("div", {class:"top"}, el("span", {}, el("button", {class:"who", onclick: open(o)}, nice(o.name)), rt !== "incumbent" ? el("span", {class:"tag"}, ROUTE_TAG[rt]) : null),
+          el("span", {class:"amt"}, money(o.value), el("small", {}, o.count + (o.count === 1 ? " contract" : " contracts")))),
+        el("div", {class:"cbar"}, el("i", {style:"width:" + Math.max(1, o.value / hs[0].value * 100) + "%"})),
+        namedHolders.has(o.name) ? el("div", {class:"via"}, el("span", {}, "Also holds contracts here that do name " + name + ".")) : null); })));
+}
 /* 1. Who has the money? The buyers, at whatever level the chart starts on: agencies, or sub-agencies or offices once the search sits inside one agency. */
 function drawPays(data, total, sub) {
-  const box = $("pays"); if (view !== "search" || data.length < 2) { box.hidden = true; return; }
+  const box = $("pays"); controlRows = []; if (view !== "search" || !data.length) { box.hidden = true; return; }
+  if (productCtx(sub)) return drawControl(data, total, sub);
+  if (data.length < 2) { box.hidden = true; return; }
   const lv = flowPlan(data, sub)[0], list = agg(data, lv); if (list.length < 2) { box.hidden = true; return; }
   const word = lv === 0 ? "agencies" : lv === .5 ? "sub-agencies" : "offices", K = KINDS[f.kind]; let all = false;
   const row = o => { const go = pick(lv === .5 ? 0 : lv, o, sub), hold = {};
@@ -1395,6 +1566,74 @@ function drawWhen(data, total, sub) {
     el("p", {class:"sh"}, "The next to end"),
     el("ol", {}, ...next.map(r => el("li", {class:"when"}, el("span", {class:"d"}, monYear(r.endDate)), el("button", {class:"who", onclick: () => openDrawer(r)}, nice(r.vendor || r.recipient)), el("span", {class:"amt"}, money(r.amount)), el("span", {class:"at"}, "at " + buyer(r))))),
     f.mode !== "ending" ? el("button", {class:"plain more", onclick: show}, "Show all " + ending.length + " ending") : null);
+}
+/* ---------- What the records show ----------
+   Four lines above the chart, in the order the money moves. Each is written by rule from the rows on the page and links to the contracts behind it
+   (the link narrows this search, keeping the product and every filter). Dollar figures are prime obligations to date unless a line says "reported subawards".
+   The fourth line waits for the subaward search (drawPrimes) and says so; where the records stop, it says which ones are missing. */
+let trailNext = {state: "wait"}, trailCtx = null;
+const shortAg = a => nice(a).replace(/^Department of (the )?/, "");
+function drawTrail(data, total, sub) {
+  const box = $("v-trail");
+  if (sub || view !== "search" || !CAN_END.includes(f.kind) || !data.length) { box.hidden = true; trailCtx = null; return; }
+  const q = parseKw(), K = KINDS[f.kind], pct = v => (Math.round(v / total * 100) || "<1") + "%", many = (n, w) => n + " " + (n === 1 ? w : w + "s");
+  const link = (text, go) => go ? el("button", {class:"tl", type:"button", onclick: go}, text) : el("b", {}, text);
+  const rec = r => el("a", {href:"https://www.usaspending.gov/award/" + encodeURIComponent(r.id), target:"_blank", rel:"noopener"}, "Record");
+  const src = (...kids) => el("span", {class:"src"}, " ", ...kids);
+  const toList = () => { const t = $("market").parentNode.querySelector(".sheet"); if (t) t.scrollIntoView({behavior: "smooth", block: "start"}); };
+  const behind = (rows, go) => rows.length === 1 ? rec(rows[0]) : el("button", {class:"tl", type:"button", onclick: go || toList}, go ? "See its " + many(rows.length, K.noun) : many(rows.length, K.noun) + " below");      // the contracts a line rests on
+  const of = (name, d) => data.filter(r => (lvName(r, d) || "Not reported") === name);
+  const makers = (q.maker || makerOf(q.keywords)).split("|").filter(Boolean), isMaker = n => makers.some(m => (nice(n).toLowerCase() + " ").startsWith(m));
+  const steps = [];
+  // 1. who funds it: the agency paying (the funding agency on the award), at the level the chart starts on
+  const first = flowPlan(data, sub)[0], lv = first === .5 ? .5 : 0, funders = agg(data, lv), top = funders[0], fr = of(top.name, lv);
+  steps.push(el("li", {}, el("b", {}, "Funded by"), el("span", {},
+    link(nice(top.name), funders.length > 1 ? pick(0, top, sub) : null), funders.length > 1 ? " funds the most: " + money(top.value) + ", " + pct(top.value) + " of what’s shown. " + many(funders.length - 1, "other") + " fund the rest." : " funds all of it: " + money(top.value) + ".",
+    PAYER ? "" : " The funding agency isn’t in these records, so this is the agency that signed.",
+    src(behind(fr, funders.length > 1 ? pick(0, top, sub) : null)))));
+  // 2. where it's bought: the awarding office, the vehicle when the award number gives it away, and whether someone else signs
+  const offs = agg(data, 1), hasOffice = data.some(r => r.office), o1 = offs[0], or = of(o1.name, 1);
+  const veh = new Map(); for (const r of data) if (r.vehicle) { const v = veh.get(r.vehicle) || {n: 0, v: 0}; v.n++; v.v += r.amount; veh.set(r.vehicle, v); }
+  const v1 = [...veh.entries()].sort((x, y) => y[1].v - x[1].v)[0];
+  const signed = data.filter(r => r.signedBy), sSum = signed.reduce((t, r) => t + r.amount, 0), sBy = {}; for (const r of signed) sBy[r.signedBy] = (sBy[r.signedBy] || 0) + r.amount;
+  const sTop = Object.keys(sBy).sort((x, y) => sBy[y] - sBy[x])[0];
+  steps.push(el("li", {}, el("b", {}, "Awarded by"), el("span", {},
+    hasOffice ? [link(nice(o1.name), offs.length > 1 ? pick(1, o1, sub) : null), offs.length > 1 ? " is the largest awarding office: " + money(o1.value) + ". " : " awards all of it. "] : el("span", {class:"gap"}, "The awarding office isn’t in these records. "),
+    v1 ? "Vehicle, from the award numbers: " + v1[0] + " on " + many(v1[1].n, K.noun) + " (" + money(v1[1].v) + "). " : el("span", {class:"gap"}, "No contract vehicle is identified in these award numbers. "),
+    sSum > 0 ? "On " + money(sSum) + " the agency that signed isn’t the one paying" + (sTop ? " (mostly " + shortAg(sTop) + ")" : "") + "." : "",
+    hasOffice ? src(behind(or, offs.length > 1 ? pick(1, o1, sub) : null)) : "")));
+  // 3. who holds the contract: the prime, and how much of what's shown it holds
+  const recs = agg(data, 2), h = recs[0], hr = of(h.name, 2), isCo = !!f.recipient || q.notes.some(n => n.startsWith("Company: "));
+  const kind = isMaker(h.name) ? " (the maker)" : RESELLER.test(String(h.name).toUpperCase()) ? " (a VAR)" : "";
+  steps.push(el("li", {}, el("b", {}, "Held by"), el("span", {},
+    link(nice(h.name), recs.length > 1 && !isCo ? pick(2, h, sub) : null), kind, recs.length > 1 ? " holds the most: " + money(h.value) + ", " + pct(h.value) + " of what’s shown, on " + many(h.count, K.noun) + "." : " holds " + (h.count === 1 ? "it: one " + K.noun : "all of it, on " + many(h.count, K.noun)) + ".",
+    src(behind(hr, recs.length > 1 && !isCo ? pick(2, h, sub) : null)))));
+  // 4. where it goes next: filled in by paintTrailNext once the subaward search answers
+  const next = el("li", {}, el("b", {}, "Goes next"), el("span", {id: "v-next"}));
+  steps.push(next);
+  trailCtx = {product: q.canon || (q.keywords.length ? f.kw.trim() : ""), maker: makers.length ? makers[0].replace(/^./, c => c.toUpperCase()) : "", makerKnown: !!q.maker, holder: nice(h.name), holderIsMaker: isMaker(h.name), holderIsReseller: RESELLER.test(String(h.name).toUpperCase()), isCo, partial: staging};
+  $("v-steps").replaceChildren(...steps);
+  $("v-trail-end").replaceChildren("Dollars are prime obligations to date" + (staging ? ", from the contracts loaded so far" : "") + ". Not in these records: who owns the requirement and who shaped the decision. ",
+    typeof askMark === "function" && data.length >= 3 ? el("a", {href: "#", onclick: e => { e.preventDefault(); const d = reportData(); if (d) location.href = askMark(askBrief(d, $("primes"))); }}, "Ask Mark about this buying path") : "");
+  box.hidden = false; paintTrailNext();
+}
+function paintTrailNext() {
+  const at = $("v-next"), c = trailCtx, t = trailNext; if (!at || !c) return;
+  const kids = [], gap = s => el("span", {class:"gap"}, s), jump = el("button", {class:"tl", type:"button", onclick: () => { const p = $("primes"); if (!p.hidden) p.scrollIntoView({behavior: "smooth", block: "start"}); }}, "See them");
+  if (c.partial || t.state === "wait") kids.push(gap("Checking reported subawards…"));
+  else if (t.state === "paid") kids.push("Reported subawards show ", el("b", {}, t.prime), " paying " + t.who + " " + money(t.top) + " in the past 12 months" + (t.primes > 1 ? ", and " + (t.primes - 1) + " other prime" + (t.primes > 2 ? "s" : "") + " paying it too (" + money(t.total) + " in all)" : "") + ". Primes don’t report every subaward, so this is a floor. ",
+    el("span", {class:"src"}, jump, t.pid ? [" ", el("a", {href:"https://www.usaspending.gov/award/" + encodeURIComponent(t.pid), target:"_blank", rel:"noopener"}, "Prime’s record")] : ""));
+  else if (t.state === "generic") kids.push("Reported subawards on work matching this search: " + money(t.total) + " in " + t.count + " in the past 12 months. The largest is " + t.a + " to " + t.b + ", " + money(t.top) + ". A floor: primes don’t report them all. ", el("span", {class:"src"}, jump));
+  else if (t.state === "none") kids.push(gap("No subawards " + (t.who ? "to " + t.who + " " : "") + "are reported for this search in the past 12 months. That doesn’t mean none were paid: primes don’t report them all."));
+  else if (t.state === "fail") kids.push(gap("The subaward records didn’t load, so the trail stops at the contract holder for now."));
+  else kids.push(gap("Subaward records aren’t checked for this kind of search. The trail stops at the contract holder."));
+  // an indirect path the prime records themselves point to: the contracts name the product, and someone other than its maker holds them
+  const paidBy = t.state === "paid" ? t.names || [] : [];
+  if (!c.partial && c.product && !c.holderIsMaker && !c.isCo && paidBy.includes(c.holder)) kids.push(" " + c.holder + " is the largest holder here, so the records support this path: agency, to " + c.holder + ", to " + t.who + ".");
+  else if (!c.partial && c.product && c.maker && !c.holderIsMaker && !c.isCo) kids.push(c.makerKnown
+    ? " The contracts name " + c.product + ", and " + c.holder + " holds the most, not " + c.maker + (c.holderIsReseller ? ": it’s bought through a VAR" : "") + ". What " + c.holder + " pays " + c.maker + " isn’t in these records."
+    : " The contracts name " + c.product + ", and the largest holder is " + c.holder + (c.holderIsReseller ? ", a VAR" : "") + ", not a company by that name. What it pays the maker isn’t in these records.");
+  at.replaceChildren(...kids);
 }
 function drawLead(data, total, sub) {
   const box = $("v-lead"); $("take").hidden = true;
@@ -1448,7 +1687,7 @@ function drawChannel(data, total, sub) {       // a product or keyword search, t
       if (r.agency === a || !r.subAgency) { f.agency = a; f.office = f.officeTop = ""; } else { f.agency = ""; f.office = a; f.officeTop = r.agency; }
       f.bo = ""; onlyRecipient(r.uei || r.recipient, r.recipient); };
     return el("li", {},
-      el("div", {class:"top"}, el("span", {}, el("button", {class:"who", onclick: () => onlyRecipient(o.row.uei || o.row.recipient, o.row.recipient)}, nice(o.name)), isDirect(o) ? el("span", {class:"tag"}, "Direct") : null),
+      el("div", {class:"top"}, el("span", {}, el("button", {class:"who", onclick: () => onlyRecipient(o.row.uei || o.row.recipient, o.row.recipient)}, nice(o.name)), isDirect(o) ? el("span", {class:"tag"}, "Direct") : terms.length && RESELLER.test(String(o.name).toUpperCase()) ? el("span", {class:"tag"}, "VAR") : null),
         el("span", {class:"amt"}, money(o.value), el("small", {}, o.count + (o.count === 1 ? " contract" : " contracts")))),
       el("div", {class:"cbar"}, el("i", {style:"width:" + Math.max(1, o.value / recs[0].value * 100) + "%"})),
       el("div", {class:"via"}, el("span", {}, "At"), ...ags.slice(0, 3).map(a => el("button", {class:"chip", onclick: go(a)}, a.replace(/^Department of (the )?/, "") + " " + money(o.by[a]))), ags.length > 3 ? el("span", {}, "+" + (ags.length - 3) + " more") : null),
@@ -1574,18 +1813,19 @@ function drawFlow(box, data, total, labels, sub) {
 function drawViz() {
   const sec = $("market"), data = vizData();
   $("tip").hidden = true;
-  if (view !== "search" || !data.length) { sec.hidden = $("take").hidden = $("pays").hidden = $("chan").hidden = $("primes").hidden = $("when").hidden = $("moves").hidden = $("sec").hidden = $("v-lead").hidden = $("also").hidden = true; return; }
+  if (!staging) { drawLikely(); drawCleared(); }
+  if (view !== "search" || !data.length) { sec.hidden = $("take").hidden = $("pays").hidden = $("chan").hidden = $("primes").hidden = $("when").hidden = $("moves").hidden = $("sec").hidden = $("v-lead").hidden = $("v-trail").hidden = $("also").hidden = true; return; }
   sec.hidden = false;
   const K = KINDS[f.kind], sub = !!K.sub, labels = sub ? ["Agencies","Primes","Subcontractors"] : ["Agencies","Offices", CAN_END.includes(f.kind) ? "Contractors" : "Recipients"];
   const total = data.reduce((t, r) => t + r.amount, 0), ags = agg(data, 0), recs = agg(data, 2);
   for (const a of ags) if (!(a.name in hueOf)) hueOf[a.name] = hueN < 8 ? ++hueN : 0;
-  drawLead(data, total, sub); drawPays(data, total, sub); drawChannel(data, total, sub); if (staging) $("primes").hidden = true; else drawPrimes(sub); drawWhen(data, total, sub); drawSec(data, sub); drawMoves(sub); drawAlso(data);
+  $("v-lead").hidden = true; trailNext = {state: "wait"}; drawTrail(data, total, sub); drawPays(data, total, sub); drawChannel(data, total, sub); if (staging) { $("primes").hidden = true; } else drawPrimes(sub); drawWhen(data, total, sub); drawSec(data, sub); drawMoves(sub); drawAlso(data);
   $("v-total").textContent = money(total); vizTotal = total; showYear();
   { const q = parseKw(), what = q.canon || f.kw.trim(), who = f.recipient ? nice(f.recipientName || f.recipient) : (q.notes.filter(n => n.startsWith("Company: ")).map(n => n.slice(9))[0] || "");
     const where = nice(f.bo || f.office || (q.agencies[0] && q.agencies[0].name) || (f.agency ? optText("f-agency", f.agency) : "")), at = where ? " at " + where.replace(/^Department of (the )?/, "") : "";
     $("v-title").textContent = (sub ? (what || who || where || "Federal") + " subcontract" : who || (what && q.keywords.length ? what : "") || where || "Federal " + K.noun) + " money flow" + ((who || (what && q.keywords.length)) && !sub ? at : "");
     const n = data.length, noun = n === 1 ? K.noun : K.label.toLowerCase();
-    $("v-unit").textContent = "obligated to date on " + (sub ? "the " + n + " largest " + noun + " from the past 12 months" : f.mode === "market" ? "the " + n + " largest active " + noun : f.mode === "ending" ? n + " " + noun + " ending " + optText("f-horizon", f.horizon).replace("the next", "within") : (n >= 100 ? "the 100 largest " : n + " ") + noun) +
+    $("v-unit").textContent = (sub ? "in reported subawards (what primes say they paid, not prime obligations): " : "obligated to date on ") + (sub ? "the " + n + " largest " + noun + " from the past 12 months" : f.mode === "market" ? "the " + n + " largest active " + noun : f.mode === "ending" ? n + " " + noun + " ending " + optText("f-horizon", f.horizon).replace("the next", "within") : (n >= 100 ? "the 100 largest " : n + " ") + noun) +
       ", across " + ags.length + (ags.length === 1 ? " agency and " : " agencies and ") + recs.length + " " + (recs.length === 1 ? labels[2].slice(0, -1) : labels[2]).toLowerCase() + ".";
     if (staging) $("v-unit").textContent += " Still loading the smaller ones.";
     $("v-src").textContent = "Source: USAspending.gov, " + day(iso(new Date())) + ". quotabird.com"; }
@@ -2287,25 +2527,27 @@ async function drawPrimes(sub) {
   // a company view asks the same question about that company: which primes pay it as a subcontractor
   const coRaw = !q.keywords.length ? (f.recipient ? f.recipientName || "" : q.recipients.length === 1 ? q.recipients[0] : "") : "", co = coRaw ? nice(vendorOf(coRaw)).toLowerCase() : "";
   const product = q.keywords.length && (q.canon || makerOf(q.keywords)) && !q.recipients.length && !f.recipient;
-  if (sub || view !== "search" || f.kind !== "contracts" || f.mode !== "market" || q.must.length) { box.hidden = true; return; }
+  const tell = t => { trailNext = t; paintTrailNext(); };
+  if (sub || view !== "search" || f.kind !== "contracts" || f.mode !== "market" || q.must.length) { box.hidden = true; tell({state: "na"}); return; }
   const generic = !(product || co.length >= 4);       // no one company to follow ("cloud", an agency): show who subcontracts to whom on work matching the search
   const needles = generic ? [] : product ? [...new Set([...q.keywords, ...maker.split("|")].map(x => x.toLowerCase().trim()).filter(x => x.length >= 4))] : [co];
-  if (!generic && !needles.length) { box.hidden = true; return; }
+  if (!generic && !needles.length) { box.hidden = true; tell({state: "na"}); return; }
   const flt = filters(false); flt.award_type_codes = KINDS.subs.codes; flt.time_period = [period(true)];
   if (!generic) { flt.keywords = needles.slice(0, 3); delete flt.naics_codes; delete flt.psc_codes; delete flt.recipient_search_text; }
   if (flt.agencies) flt.agencies = flt.agencies.map(a => ({...a, type:"awarding"}));
   const key = JSON.stringify(flt), run = ++primesRun;
-  if (!primesMemo.has(key)) { box.hidden = true;
+  if (!primesMemo.has(key)) { box.hidden = true; tell({state: "wait"});
     primesMemo.set(key, (async () => { const got = await pages(p => ({filters: flt, fields: SUB_FIELDS, sort: "Sub-Award Amount", order: "desc", limit: 100, page: p, subawards: true}), 2);
       const last = got[got.length - 1]; return {rows: got.flatMap(d => d.results || []), more: got.length === 2 && !!(last.page_metadata && last.page_metadata.hasNext)}; })().catch(() => null)); }
   const got = await primesMemo.get(key); if (run !== primesRun) return;
-  if (!got) { primesMemo.delete(key); box.hidden = true; return; }
+  if (!got) { primesMemo.delete(key); box.hidden = true; tell({state: "fail"}); return; }
   if (generic) { const pm = new Map(), names = new Set(), dup = new Set(); let tot = 0, cnt = 0;
     for (const r of got.rows) { const amt = +r["Sub-Award Amount"] || 0, pn = vendorOf(r["Prime Recipient Name"] || ""), sn = vendorOf(r["Sub-Awardee Name"] || ""); if (!(amt > 0) || !pn || !sn || pn === sn) continue;
       const k0 = [r["Prime Award ID"], sn, amt, String(r["Sub-Award Date"] || "").slice(0, 10)].join("|"); if (dup.has(k0)) continue; dup.add(k0);
       tot += amt; cnt++; names.add(sn); const k = pn + "\u0001" + sn; pm.set(k, (pm.get(k) || 0) + amt); }
-    if (cnt < 3) { box.hidden = true; return; }
+    if (cnt < 3) { box.hidden = true; tell({state: "none"}); return; }
     const pairs = [...pm.entries()].map(([k, v]) => { const [a, b] = k.split("\u0001"); return {a, b, v}; }).sort((x, y) => y.v - x.v).slice(0, 6);
+    tell({state: "generic", total: tot, count: cnt + " reported subawards", a: nice(pairs[0].a), b: nice(pairs[0].b), top: pairs[0].v});
     qa(box, "Who are the subs?",
       el("p", {class:"sub"}, money(tot) + " in " + cnt + " reported subcontracts matching this search in the past 12 months" + (got.more ? " (the 200 largest)" : "") + ", to " + names.size + (names.size === 1 ? " company" : " companies") + ". Primes don’t report every subcontract, so this is a floor."),
       el("ol", {}, ...pairs.map(o => el("li", {}, el("div", {class:"top"}, el("span", {class:"who"}, nice(o.a) + " to " + nice(o.b)), el("span", {class:"amt"}, money(o.v))),
@@ -2319,11 +2561,13 @@ async function drawPrimes(sub) {
     if (!(amt > 0) || !pn || !use.some(x => low.includes(x)) || vendorOf(pn) === vendorOf(sn)) continue;
     const dup = [r["Prime Award ID"], low, amt, String(r["Sub-Award Date"] || "").slice(0, 10)].join("|"); if (seen.has(dup)) continue; seen.add(dup);
     total += amt; n++; subs[nice(vendorOf(sn))] = (subs[nice(vendorOf(sn))] || 0) + amt;
-    const k = vendorOf(pn), o = m.get(k) || {name: k, raw: pn, value: 0, count: 0, ag: {}}; o.value += amt; o.count++;
+    const k = vendorOf(pn), o = m.get(k) || {name: k, raw: pn, value: 0, count: 0, ag: {}, big: 0, pid: ""}; o.value += amt; o.count++;
+    if (amt > o.big) { o.big = amt; o.pid = r.prime_award_generated_internal_id || ""; }
     const a = /defense/i.test(r["Awarding Agency"] || "") && r["Awarding Sub Agency"] ? r["Awarding Sub Agency"] : r["Awarding Sub Agency"] || r["Awarding Agency"] || ""; if (a) o.ag[a] = (o.ag[a] || 0) + amt;
     m.set(k, o); }
-  if (n < 2) { box.hidden = true; return; }
+  if (n < 2) { box.hidden = true; tell({state: "none", who: product ? (q.canon || nice(use[0])) : nice(coRaw)}); return; }
   const who = Object.keys(subs).sort((a, b) => subs[b] - subs[a])[0], list = [...m.values()].sort((a, b) => b.value - a.value); let all = false;
+  tell({state: "paid", who, prime: nice(list[0].name), top: list[0].value, total, primes: list.length, pid: list[0].pid, names: list.map(o => nice(o.name))});
   const paint = () => qa(box, "Which primes buy it as a sub?",
     el("p", {class:"sub"}, "Primes that pay " + who + " as a subcontractor: " + money(total) + " in " + n + " subcontracts reported in the past 12 months" + (got.more ? " (the 200 largest)" : "") + ", from " + list.length + (list.length === 1 ? " prime" : " primes") + ". Primes don’t report every subcontract, so this is a floor."),
     el("ol", {}, ...list.slice(0, all ? 20 : 5).map(o => { const ags = Object.keys(o.ag).sort((a, b) => o.ag[b] - o.ag[a]);
@@ -2439,15 +2683,14 @@ function reportData() {
 function reportMoves(d) {            // ranked by fixed rules from the awards in the view
   const moves = [], m = new Map(), name = r => r.vendor || r.recipient, short = a => nice(a).replace(/^Department of (the )?/, "");
   const makers = (d.q.maker || makerOf(d.q.keywords)).split("|").filter(Boolean), self = n => makers.some(k => (nice(n).toLowerCase() + " ").startsWith(k)) || (d.who && nice(n) === d.who);      // the maker or the company searched: no use telling them to call themselves
-  for (const r of d.ending) if (RESELLER.test(name(r))) m.set(name(r), (m.get(name(r)) || 0) + r.amount);
+  for (const r of d.data) if (RESELLER.test(name(r))) m.set(name(r), (m.get(name(r)) || 0) + r.amount);
   const ch = [...m.entries()].sort((a, b) => b[1] - a[1])[0];
-  if (ch) moves.push(["Call " + nice(ch[0]) + ".", " Reseller. " + money(ch[1]) + " of what they hold here ends within 18 months, so renewals are coming."]);
+  if (ch) moves.push(["Call " + nice(ch[0]) + ".", " VAR. They hold the paper on " + money(ch[1]) + " here. Ask their rep who the buyer is."]);
   if (!ch) { const o = d.recs.find(o => !self(o.name)); if (o && d.recs.length > 1) { const at = Object.keys(o.by).sort((x, y) => o.by[y] - o.by[x]).slice(0, 2).map(short);
     moves.push(["Call " + nice(o.name) + ".", " " + money(o.value) + " on " + o.count + (o.count === 1 ? " contract" : " contracts") + ", mostly " + at.join(" and ") + "."]); } }
   const top = d.offs.length > 1 ? d.offs[0] : d.ags[0];
   if (top) { const big = d.data.filter(r => (d.offs.length > 1 ? levelsOf(r)[1] : svc(r)) === top.name).sort((a, b) => b.amount - a.amount)[0];
-    moves.push(["Biggest buyer: " + nice(top.name) + ", " + money(top.value) + ".", big ? " Its largest contract here is " + nice(name(big)) + ", " + money(big.amount) + (big.endDate ? ", ending " + monYear(big.endDate) : "") + ". Find the program office behind it." : ""]); }
-  if (d.soonest) moves.push(["Next to end: " + nice(name(d.soonest)) + " at " + d.buyer(d.soonest) + ", " + money(d.soonest.amount) + ", " + monYear(d.soonest.endDate) + " (" + fq(d.soonest.endDate).key + ").", " Find out now whether that’s an option year or a recompete."]);
+    moves.push(["Biggest buyer: " + nice(top.name) + ", " + money(top.value) + ".", big ? " Its largest contract here is " + nice(name(big)) + ", " + money(big.amount) + ". Find the program office behind it." : ""]); }
   if (d.newest) moves.push(["Newest award: " + nice(name(d.newest)) + " at " + d.buyer(d.newest) + ", " + money(d.newest.amount) + " so far.", " That’s what’s getting funded now."]);
   return moves.length < 2 ? [] : moves.slice(0, 5);
 }
@@ -2540,14 +2783,17 @@ async function reportSubs(d, box, run) {
 function askBrief(d, subs) {
   const pct = v => (Math.round(v / d.total * 100) || "<1") + "%", short = a => nice(a).replace(/^Department of (the )?/, "");
   const makers = (d.q.maker || makerOf(d.q.keywords)).split("|").filter(Boolean);
-  const tag = n => makers.some(m => (nice(n).toLowerCase() + " ").startsWith(m)) ? " (sells direct)" : RESELLER.test(n) ? " (reseller)" : "";
-  const L = ["I ran this in Market Check, so I already have the data. Don’t send me back there. Using the names, dollars and dates below: which one would you go after first and why, who would you call, and what should I verify before I chase it?", "",
+  const tag = n => makers.some(m => (nice(n).toLowerCase() + " ").startsWith(m)) ? " (sells direct)" : RESELLER.test(n) ? " (VAR)" : "";
+  const path = [...$("v-steps").querySelectorAll("li")].map(li => { const c = li.cloneNode(true); c.querySelectorAll(".src").forEach(x => x.remove()); return c.textContent.replace(/\s+/g, " ").trim().replace(/^(Funded by|Awarded by|Held by|Goes next)/, "$1: "); }).filter(t => !/Checking reported/.test(t));
+  const L = ["I ran this in Market Check, so I already have the data. Don’t send me back there. These are public records from USAspending. Using the names, dollars and dates below: what might this buying path mean for someone selling into it, who would you call first, and what should I verify about who actually shapes the decision?", "",
     d.title + " " + describe(f) + ". USAspending.gov, " + day(d.today) + ".",
     money(d.total) + " obligated to date on the " + d.data.length + " largest active " + d.K.label.toLowerCase() + ", across " + d.ags.length + " agencies and " + d.recs.length + " holders." + (yearOk() ? " " + money(yearNow) + " obligated in the last 12 months across every match." : ""), "",
+    ...(!$("v-trail").hidden && path.length ? ["The buying path the records show:", ...path, ""] : []),
+    ...(controlRows.length ? ["Who controls the money, by agency (VAR, incumbent prime or direct):", ...controlRows, ""] : []),
     "Who holds it:"];
-  d.recs.slice(0, 5).forEach((o, i) => { const at = Object.keys(o.by).sort((x, y) => o.by[y] - o.by[x]).slice(0, 2).map(short);
+  d.recs.slice(0, path.length ? 4 : 5).forEach((o, i) => { const at = Object.keys(o.by).sort((x, y) => o.by[y] - o.by[x]).slice(0, 2).map(short);
     L.push((i + 1) + ". " + nice(o.name) + tag(o.name) + ": " + money(o.value) + ", " + pct(o.value) + ", " + o.count + (o.count === 1 ? " contract" : " contracts") + ", mostly " + at.join(" and ") + "."); });
-  const big = [...d.ending].sort((a, b) => b.amount - a.amount).slice(0, 5);
+  const big = controlRows.length ? [] : [...d.ending].sort((a, b) => b.amount - a.amount).slice(0, 3);      // Mark sold on who controls the money, not on end dates
   if (big.length) { L.push("", "Largest contracts reaching their current end date within 18 months (" + money(d.expTotal) + " in all, " + pct(d.expTotal) + "):");
     big.forEach((r, i) => L.push((i + 1) + ". " + nice(r.vendor || r.recipient) + " at " + d.buyer(r) + (short(svc(r)) !== short(d.buyer(r)) ? " (" + short(svc(r)) + ")" : "") + ": " + money(r.amount) + ", ends " + monYear(r.endDate) + "." + (r.description ? " “" + String(r.description).replace(/\s+/g, " ").trim().slice(0, 60).toLowerCase() + "”" : ""))); }
   if (subs && !subs.hidden) { const head = (subs.querySelector(".sq p") || {}).textContent || "", li = [...subs.querySelectorAll(".sa li")].slice(0, 3).map(x => { const t = x.querySelector(".top"); return t ? t.children[0].textContent + ": " + (t.children[1].firstChild || {}).textContent : ""; }).filter(Boolean);
